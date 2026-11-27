@@ -1,7 +1,7 @@
 /**
- * GenePad 1:1 视觉契约（由 team lead 维护，其他模块只读取、不要修改本文件）。
+ * 序列与图谱视觉契约（由 team lead 维护，其他模块只读取、不要修改本文件）。
  *
- * 取色来源：用户提供的 GenePad 安卓截图 + GenePad 官方 docs/shots/*.webp。
+ * 取色来源：实机截图与设计稿。
  * 所有新 UI 一律从这里取色，禁止在组件里散落硬编码色值。
  */
 import type { FeatureType } from '../../types';
@@ -33,7 +33,7 @@ export interface GpPalette {
   blueSoft: string;
   /** 品牌蓝更浅（蓝色特征条） */
   blueBar: string;
-  /** 选区高亮（GenePad 桌面版为蓝色，安卓版为橙黄） */
+  /** 选区高亮（移动端为橙黄） */
   selection: string;
   /** 选区文字 */
   selectionText: string;
@@ -117,7 +117,7 @@ export function gpPalette(mode: GpMode): GpPalette {
 export const GP = LIGHT;
 
 /**
- * GenePad 的注释类型 → 颜色。
+ * 注释类型 → 颜色。
  * 官方截图对应关系：
  *   CDS / Express protein / superfold GFP → 绿
  *   promoter / enhancer / SV40 promoter / CMV enhancer → 橙
@@ -216,14 +216,14 @@ const AA_LETTER_CATEGORY: Readonly<Record<string, AminoAcidCategory>> = {
   Q: 'amide',
 };
 
-/** GenePad 序列块的固定层高（px，逻辑像素） */
+/** 序列块的固定层高（px，逻辑像素） */
 export const GP_SEQ = {
   /** 顶部线性概览轨 */
   overviewH: 64,
   /** 正向链 */
   strandH: 22,
   /**
-   * 刻度尺（GenePad 式：无独立行号行，每 10bp 的坐标数字直接标在尺线上方；
+   * 刻度尺（：无独立行号行，每 10bp 的坐标数字直接标在尺线上方；
    * 数字区 0-11，横线 y=20，数字与线间距 9px 不重叠）
    */
   rulerH: 28,

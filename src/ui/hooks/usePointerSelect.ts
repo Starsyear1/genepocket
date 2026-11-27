@@ -42,7 +42,7 @@ export interface PointerSelectOptions {
   range: Range | null;
   onChange: (range: Range) => void;
   onDraggingChange?: (dragging: boolean) => void;
-  /** 长按 500ms 未移动：1bp 选区 + viewport 坐标（GenePad 式上下文菜单 / 信息泡锚点） */
+  /** 长按 500ms 未移动：1bp 选区 + viewport 坐标（上下文菜单 / 信息泡锚点） */
   onLongPress?: (range: Range, point: { x: number; y: number }) => void;
   /** 长按菜单已弹出后又继续拖动（想接着延长选区）：先关掉菜单再继续框选 */
   onLongPressCancel?: () => void;
@@ -428,7 +428,7 @@ export function usePointerSelect(options: PointerSelectOptions): PointerSelectAp
       begin(base, base, false);
       // 选区锚点：按下即上报（点选 1bp 也能让信息泡就近定位）
       optionsAtDown.onSelectionAnchor?.(downPoint);
-      // 长按 500ms 未移动 → 1bp 选区 + 上下文菜单（GenePad 式），带上 viewport 坐标
+      // 长按 500ms 未移动 → 1bp 选区 + 上下文菜单，带上 viewport 坐标
       if (optionsAtDown.onLongPress !== undefined) {
         stopLongPress();
         longPressRef.current = window.setTimeout(() => {

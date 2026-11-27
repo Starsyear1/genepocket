@@ -1,5 +1,5 @@
 /**
- * GenePad 外壳的轻量文案层（由 team lead 维护，其他模块只调用 gpT，不要修改本文件）。
+ * 本应用外壳的轻量文案层（由 team lead 维护，其他模块只调用 gpT，不要修改本文件）。
  *
  * 为什么不用主字典 zh.ts/en.ts：那两个文件被 4 路并行改造共享，且带
  * `i18nUsage.spec.ts` 的严格约束（含 {{占位符}} 的 key 不得无参调用）。
@@ -28,7 +28,6 @@ const ZH: Readonly<Record<string, string>> = {
   'gp.menu.file': '文件',
   'gp.menu.edit': '编辑',
   'gp.menu.annotation': '注释',
-  'gp.menu.genepadGen': 'GenePad (.gen) 文件',
   'gp.menu.gjson': 'GJSON (.gjson) 文件',
   'gp.menu.genbank': 'GenBank (.gb) 文件',
   'gp.menu.fasta': 'FASTA (.fasta) 文件',
@@ -143,7 +142,6 @@ const EN: Readonly<Record<string, string>> = {
   'gp.menu.file': 'File',
   'gp.menu.edit': 'Edit',
   'gp.menu.annotation': 'Annotation',
-  'gp.menu.genepadGen': 'GenePad (.gen) file',
   'gp.menu.gjson': 'GJSON (.gjson) file',
   'gp.menu.genbank': 'GenBank (.gb) file',
   'gp.menu.fasta': 'FASTA (.fasta) file',
@@ -237,7 +235,7 @@ const EN: Readonly<Record<string, string>> = {
   'gp.common.gcTotal': 'GC',
 };
 
-/** GenePad 文案取值：优先字典，缺失时按当前语言使用调用方给的兜底串。 */
+/** 外壳文案取值：优先字典，缺失时按当前语言使用调用方给的兜底串。 */
 export function gpT(key: string, zh: string, en: string): string {
   const lang = useUiStore.getState().language;
   const dict = lang === 'en' ? EN : ZH;

@@ -33,7 +33,7 @@ export interface SeqBaseProps {
 
 /** 单碱基 */
 export function SeqBase(props: SeqBaseProps): JSX.Element {
-  // GenePad：橙黄选区高亮由 SelectionOverlay 在「碱基之下」统一绘制（跨越正/反链），
+  // 橙黄选区高亮由 SelectionOverlay 在「碱基之下」统一绘制（跨越正/反链），
   // 这里 selected 不画背景，只保持深色文字；highlight / hit 仍走逐碱基背景。
   // 甲基化碱基：浅蓝底 + 深蓝字，比灰色更醒目
   const methylBg = props.methylated === true && props.selected !== true && props.highlighted !== true && props.hit !== true

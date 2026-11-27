@@ -1,6 +1,6 @@
-"""生成用于 GenePad 1:1 视觉对照的 7,603 bp 示例质粒。
+"""生成 7,603 bp 环状示例质粒，用于图谱与序列版式演示。
 
-参考：用户提供的 GenePad 图谱页截图中央文字 `7,603 bp / Circular`，
+参考图谱页中央文字 `7,603 bp / Circular`，
 以及序列页 `3430 / 3440 / 3450 …` 附近的注释与酶切位点。
 序列为合成序列，不对应任何真实质粒；只用于 UI 逐屏验收。
 """
@@ -69,14 +69,14 @@ FEATURES = [
 
 lines = [
     f"LOCUS       {NAME:<24}{LENGTH} bp    DNA     circular SYN 15-NOV-2026",
-    f"DEFINITION  GenePad 1:1 parity reference plasmid (synthetic, 7,603 bp).",
+    f"DEFINITION  Synthetic 7,603 bp circular demo plasmid.",
     "ACCESSION   GP_PARITY_001",
     "VERSION     GP_PARITY_001.1",
-    "KEYWORDS    GenePad; GenePocket; UI parity; demo; synthetic.",
+    "KEYWORDS    GenePocket; demo; synthetic.",
     "SOURCE      synthetic construct",
     "  ORGANISM  synthetic construct",
     "            other sequences; artificial sequences.",
-    "COMMENT     Generated for GenePad 1:1 UI parity verification.",
+    "COMMENT     Generated as a demo plasmid for GenePocket.",
     "            Sequence is synthetic and does not correspond to a real plasmid.",
     "FEATURES             Location/Qualifiers",
 ]

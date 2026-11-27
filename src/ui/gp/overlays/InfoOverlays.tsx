@@ -150,7 +150,7 @@ export function HistoryOverlay(): JSX.Element {
 }
 
 // ---------------------------------------------------------------------------
-// annotations / primers：GenePad 标注表样式
+// annotations / primers：标注表样式
 // ---------------------------------------------------------------------------
 
 type TableTab = 'atlas' | 'enzymes' | 'annotations' | 'primers';

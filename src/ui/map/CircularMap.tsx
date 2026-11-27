@@ -1,7 +1,7 @@
 /**
- * 环状图谱（按 GenePad v0.7.12 安卓版 1:1 重做）。
+ * 环状图谱。
  *
- * 视觉（对照 GenePad 截图 / 反编译源码 SequenceMap.tsx）：
+ * 视觉：
  * - 双链骨架 = 两条同心圆（R ± 1.75，1.5px），不再画单环。
  * - 12 个 bp 数字沿环内侧（R − 14）切向排列；刻度线从 R 向内 6px。
  * - 特征画在骨架内侧的同心泳道（默认最多 3 条）；箭头形色块，长特征名称
@@ -10,7 +10,7 @@
  * - 酶切位点 = 骨架外侧 1.6px 短刻线（单切点红、多切点灰），不再刷屏。
  * - 中心：`N bp` + `Circular`。
  *
- * 交互（与 GenePad 一致）：
+ * 交互：
  * - 单指拖动 = 平移；双指捏合 = 以双指中点为焦点缩放（0.5×–5×）；
  * - 双击 = 复位；点击 = 选中特征 / 引物；
  * - 缩放后仍可任意拖动查看局部（修复「只能在中心放大」）。
@@ -26,7 +26,7 @@ import {
   gpFeatureColorDark,
   gpPalette,
   type GpPalette,
-} from '../genepad/gp';
+} from '../gp/gp';
 import type { MapLayers } from '../../store/uiStore';
 import type { Feature, Primer, Range, SequenceDoc, Topology } from '../../types';
 import type { MapEnzymeSite } from './enzymeDisplay';
@@ -436,7 +436,7 @@ export function CircularMap(props: CircularMapProps): JSX.Element {
     setRotation((current) => norm360(current + rotateDirRef.current * ROTATE_STEP_DEG));
   }, [rotateSeq]);
 
-  // ---- 布局参数（GenePad：环半径按可用空间和标签环反推） ----
+  // ---- 布局参数（环半径按可用空间和标签环反推） ----
   const reserveTop = props.reservedTopPx ?? 0;
   const reserveBottom = props.reservedBottomPx ?? 0;
   const reserveRight = props.reservedRightPx ?? 0;
@@ -1311,7 +1311,7 @@ export function CircularMap(props: CircularMapProps): JSX.Element {
           data-map-content="1"
           transform={`translate(${cx + view.panX},${cy + view.panY}) scale(${view.scale}) translate(${-cx},${-cy})`}
         >
-          {/* 双链骨架：GenePad 两条细圆（R ± 1.75） */}
+          {/* 双链骨架：两条细圆（R ± 1.75） */}
           <circle cx={cx} cy={cy} r={radius + 1.75} fill="none" stroke={pal.text} strokeWidth={1.5 * thinK} />
           <circle cx={cx} cy={cy} r={radius - 1.75} fill="none" stroke={pal.text} strokeWidth={1.5 * thinK} />
 
@@ -1538,7 +1538,7 @@ export function CircularMap(props: CircularMapProps): JSX.Element {
               );
             })}
 
-          {/* 选中特征强调：加一圈深色细线（GenePad 选中态） */}
+          {/* 选中特征强调：加一圈深色细线（选中态） */}
           {selectedFeature !== null &&
             (() => {
               const band = bands.find((item) => item.feature.id === selectedFeature.id);
@@ -1651,7 +1651,7 @@ export function CircularMap(props: CircularMapProps): JSX.Element {
             );
           })}
 
-          {/* 中心：bp + 拓扑（GenePad 同款）；放大时按 1/scale 补偿，避免文字撑满整屏 */}
+          {/* 中心：bp + 拓扑；放大时按 1/scale 补偿，避免文字撑满整屏 */}
           <g transform={`translate(${cx},${cy}) scale(${1 / view.scale}) translate(${-cx},${-cy})`}>
             <text
               x={cx}

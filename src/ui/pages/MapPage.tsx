@@ -1,7 +1,7 @@
 /**
- * 图谱页（GenePad 1:1 复刻）。
+ * 图谱页。
  *
- * 外壳（TopBar / 底部 5 Tab）按要求保留；页面内部换成 GenePad 图谱样式：
+ * 外壳（TopBar / 底部 5 Tab）按要求保留；页面内部使用双环图谱样式：
  * - 内容区顶部一排 3 个 pill：限制酶 → open('enzymeSettings') /
  *   标注表 / 引物表 → open('annotations' | 'primers')。原右上角两个 chips 并入这排。
  * - 底部浮动控制面板：两个下拉读写 useEnzymeDisplayStore（与酶切显示设置浮层完全
@@ -44,7 +44,7 @@ import { useGpOverlayStore } from '../../store/gpOverlayStore';
 import { useMethylStore } from '../../store/methylationStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
-import { gpPalette } from '../genepad/gp';
+import { gpPalette } from '../gp/gp';
 import { enzymeIsVisible, type MapEnzymeSite } from '../map/enzymeDisplay';
 import BottomSheet from '../components/BottomSheet';
 import EmptyState from '../components/EmptyState';

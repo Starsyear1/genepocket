@@ -258,7 +258,7 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
   confirm: { open: false, title: '', body: '', destructive: false, onConfirm: null },
   toast: { open: false, message: '' },
   mapTopology: null,
-  // 与 GenePad 一致：默认只画特征/引物/标签；酶切位点由底部剪刀按钮按需打开
+  // 默认只画特征/引物/标签；酶切位点由底部剪刀按钮按需打开
   mapLayers: { features: true, primers: true, enzymes: false, labels: true },
   longSeqWarningAcknowledged: false,
   booted: false,
@@ -317,7 +317,7 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
   },
 
   back: () => {
-    // GenePad 全局浮层优先级最高：有浮层时只关浮层，不连带退出子页/清选区
+    // 全局浮层优先级最高：有浮层时只关浮层，不连带退出子页/清选区
     if (useGpOverlayStore.getState().id !== null) {
       useGpOverlayStore.getState().close();
       return true;

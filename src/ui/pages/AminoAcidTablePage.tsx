@@ -23,7 +23,7 @@ import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { AminoAcidStructure } from '../aminoAcid/AminoAcidStructure';
-import { gpPalette } from '../genepad/gp';
+import { gpPalette } from '../gp/gp';
 import TopBar from '../components/TopBar';
 
 /** chip / 标签上的深色文字（所有浅色底通用） */

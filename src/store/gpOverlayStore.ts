@@ -1,5 +1,5 @@
 /**
- * GenePad 外壳的浮层总线（由 team lead 维护，其他模块只调用、不要修改本文件）。
+ * 本应用外壳的浮层总线（由 team lead 维护，其他模块只调用、不要修改本文件）。
  *
  * 目的：把「顶部 ⋯ / 长按选区 / 行内酶名 / 图谱 chips」等
  * 分散在不同页面里的触发点，统一接到一个浮层渲染器上，避免并行改造
@@ -20,7 +20,7 @@ export type GpOverlayId =
   | 'context' // 长按选区浮动菜单
   | 'enzyme' // 内切酶详情（全屏弹窗）
   | 'enzymeQuick' // 单击酶名的就近信息卡（酶名 / 位点数 / 识别序列 / 详情入口）
-  | 'enzymeSettings' // 酶切显示设置（GenePad 式：酶池 / 筛选方案 / 添加酶 / 区域开关）
+  | 'enzymeSettings' // 酶切显示设置（酶池 / 筛选方案 / 添加酶 / 区域开关）
   | 'primerEditor' // 手动添加 / 评估引物
   | 'featureEditor' // 添加标注
   | 'replace' // 替换选区

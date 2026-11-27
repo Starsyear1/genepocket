@@ -22,7 +22,7 @@ import { gpT } from '../../i18n/gp';
 import { useCalcLibraryStore, type SavedCalculation } from '../../store/calcLibraryStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
-import { gpPalette } from '../genepad/gp';
+import { gpPalette } from '../gp/gp';
 
 export interface CalcHistoryDialogProps {
   open: boolean;

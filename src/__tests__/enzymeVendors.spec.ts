@@ -1,5 +1,5 @@
 /**
- * 供应商数据（GenePad 内置） + 粘贴解析。
+ * 供应商数据（内置数据） + 粘贴解析。
  */
 import { describe, expect, it } from 'vitest';
 

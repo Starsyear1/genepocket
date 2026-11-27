@@ -1,5 +1,5 @@
 /**
- * 序列页（GenePad 1:1）。
+ * 序列页。
  *
  * 结构（自上而下）：
  *   TopBar（保留） → 可选 SearchBar（保留） → 常驻线性概览轨 GpOverviewTrack
@@ -55,7 +55,7 @@ import GotoDialog from '../dialogs/GotoDialog';
 import MoreMenu from '../dialogs/MoreMenu';
 import SearchBar from '../dialogs/SearchBar';
 import ViewerSettingsSheet from '../dialogs/ViewerSettingsSheet';
-import { gpPalette } from '../genepad/gp';
+import { gpPalette } from '../gp/gp';
 import GpOverviewTrack from '../seq/GpOverviewTrack';
 import { layoutOrfLanes } from '../seq/orfLanes';
 import { layoutPrimerLanes } from '../seq/primerLanes';
@@ -722,7 +722,7 @@ export function SequencePage(): JSX.Element {
     );
   }, [doc, selectionRange, seqView.baseCase]);
 
-  /** GenePad 碱基一律小写黑色（colorBases 打开时也不上彩色） */
+  /** 碱基一律小写黑色（colorBases 打开时也不上彩色） */
   const baseColors = useMemo(
     () => ({ A: palette.text, T: palette.text, G: palette.text, C: palette.text, N: palette.sub }),
     [palette.text, palette.sub],

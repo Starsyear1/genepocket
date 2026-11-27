@@ -36,7 +36,7 @@ import FastaRecordPicker from './dialogs/FastaRecordPicker';
 import StoragePermissionPrompt from './components/StoragePermissionPrompt';
 import Toast from './components/Toast';
 import TabBar from './components/TabBar';
-import GpOverlays from './genepad/GpOverlays';
+import GpOverlays from './gp/GpOverlays';
 import AlignPage from './pages/AlignPage';
 import AnalyzePage from './pages/AnalyzePage';
 import EnzymePage from './pages/EnzymePage';

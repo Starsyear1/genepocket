@@ -1,5 +1,5 @@
 /**
- * impl-ui 验收脚本：标注编辑器（GenePad 化）+ 搜索增强（IUPAC / 氨基酸 / 标签）。
+ * impl-ui 验收脚本：标注编辑器 + 搜索增强（IUPAC / 氨基酸 / 标签）。
  * 用法：node scripts/verify-impl-ui.mjs [devServerUrl]
  */
 import { readFileSync } from 'node:fs';

@@ -1,5 +1,5 @@
 /**
- * GenePad 图谱控制面板（浮动圆角卡，竖屏底部单行 / 横屏右侧单列）。
+ * 图谱控制面板（浮动圆角卡，竖屏底部单行 / 横屏右侧单列）。
  *
  * 单行：旋转/平移（逆时针 / 顺时针）→ 复位视图 → 「⇄ 切换成线性/环形显示」宽按钮
  * → 「⬇ 下载」圆按钮（点开统一导出菜单：PNG / 矢量 PDF / SVG ZIP）。
@@ -22,7 +22,7 @@ import { useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } 
 
 import { gpT } from '../../i18n/gp';
 import type { Topology } from '../../types';
-import type { GpPalette } from '../genepad/gp';
+import type { GpPalette } from '../gp/gp';
 
 export interface GpMapControlsProps {
   palette: GpPalette;
@@ -142,7 +142,7 @@ function SquareButton(props: SquareButtonProps): JSX.Element {
   );
 }
 
-/** GenePad 图谱底部控制面板 */
+/** 图谱底部控制面板 */
 export function GpMapControls(props: GpMapControlsProps): JSX.Element {
   const pal = props.palette;
   const vertical = props.vertical === true;

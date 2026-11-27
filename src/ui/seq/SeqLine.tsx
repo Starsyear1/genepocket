@@ -1,9 +1,9 @@
 /**
- * GenePad 1:1 序列块：从上到下严格 8 层（用户截图 A + GenePad docs/shots）。
+ * 序列块：从上到下严格 8 层。
  *
  *   1 正向链   22px  小写黑色碱基，等宽连排（组间无空隙）
  *   2 刻度尺   28px  细横线 + 每 10bp 长竖刻 / 每 5bp 短竖刻；
- *                    长刻上方标坐标数字（1-based，GenePad 式，无独立行号行）
+ *                    长刻上方标坐标数字（1-based，无独立行号行）
  *   3 反向链   22px  逐列互补（小写黑色），与正向链逐列对齐
  *   4 酶切标注 18px  红色 ▲ + 红色小字酶名（同列多酶分行堆叠）；双击 open('enzyme')，单击 onEnzymeQuick
  *   5 注释条   16px/泳道  gpFeatureColor 取色 + gpArrowClip 箭头形 + 居中深色特征名
@@ -38,7 +38,7 @@ import {
   gpFeatureColor,
   gpFeatureColorDark,
   type GpPalette,
-} from '../genepad/gp';
+} from '../gp/gp';
 import SeqBase from './SeqBase';
 import { layoutOrfLanes } from './orfLanes';
 import { layoutPrimerLanes, PRIMER_SUBLANE_H } from './primerLanes';
@@ -122,7 +122,7 @@ export interface SeqLineProps {
   top: number;
   height: number;
   left?: number;
-  // ---- GenePad 8 层所需 ----
+  // ---- 8 层所需 ----
   palette: GpPalette;
   dark: boolean;
   /** 注释箭头条固定泳道数（决定块高） */
@@ -437,7 +437,7 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
         }}
       />,
     );
-    // GenePad 式：坐标数字直接标在长刻上方（1-based，无独立行号行）
+    // 坐标数字直接标在长刻上方（1-based，无独立行号行）
     if (tall) {
       // 以刻度为中心；最后一个贴右边缘防溢出
       const isLast = index === Math.min(startBase + props.renderCount, seqLength) - 1;
@@ -943,9 +943,9 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
         userSelect: 'none',
       }}
     >
-      {/* GenePad 式：无左侧行号列，gutterWidth 只是原点 padding（数字并入刻度尺） */}
+      {/* ：无左侧行号列，gutterWidth 只是原点 padding（数字并入刻度尺） */}
       <Box sx={{ flex: '0 0 auto', width: contentW, position: 'relative' }}>
-        {/* 1 刻度尺（GenePad 式：坐标数字 / 刻度在碱基上方） */}
+        {/* 1 刻度尺（坐标数字 / 刻度在碱基上方） */}
         <Box sx={{ position: 'relative', height: props.lane.rulerH, width: contentW, overflow: 'hidden' }}>
           {tickNumbers}
           <Box
@@ -1004,7 +1004,7 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
           </Box>
         )}
 
-        {/* 3.5 光标：轻点不选中碱基，只画一条贯穿双链的蓝色竖线（GenePad 式） */}
+        {/* 3.5 光标：轻点不选中碱基，只画一条贯穿双链的蓝色竖线 */}
         {props.caretBase !== null &&
           props.caretBase !== undefined &&
           props.caretBase >= startBase &&
@@ -1066,7 +1066,7 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
             const reverseBottomY = strandBottomY + props.lane.reverseH;
             return (
               <>
-                {/* GenePad 式实线折线：上链切口 → 横向错位 → 下链切口 */}
+                {/* 实线折线：上链切口 → 横向错位 → 下链切口 */}
                 <Box
                   component="svg"
                   viewBox={`0 0 ${contentW} ${pathH}`}

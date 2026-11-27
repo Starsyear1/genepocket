@@ -28,7 +28,7 @@ import { buildXlsx } from '../../core/xlsx';
 import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
-import { gpPalette } from '../genepad/gp';
+import { gpPalette } from '../gp/gp';
 import EmptyState from '../components/EmptyState';
 import TopBar from '../components/TopBar';
 

@@ -1,5 +1,5 @@
 /**
- * 线形图谱（GenePad 1:1 复刻的线性分支）。
+ * 线形图谱（线性分支）。
  *
  * 竖直分层（自上而下，整体在容器内垂直居中）：
  *   坐标尺（每 500 bp 主刻度，1k/2k 简写）
@@ -8,7 +8,7 @@
  *   → 序列轴（等比铺满宽度，左右各 16px 内边距）
  *   → 引物行
  *
- * 特征条颜色改为 GenePad 渲染层映射 `gpFeatureColor()`（不写回 feature.color）。
+ * 特征条颜色改为渲染层映射 `gpFeatureColor()`（不写回 feature.color）。
  * 交互：单指拖动 = 横向平移，双指捏合 = 0.5×–4×，双击复位，点击命中 = 碱基 → 特征。
  * 右下 −/+/↺ 缩放按钮、底部操作提示、右下角文件名均已移除。
  */
@@ -22,7 +22,7 @@ import {
 } from '../../core/geometry';
 import { groupThousands } from '../../core/format';
 import { t } from '../../i18n';
-import { gpFeatureColor, gpPalette, type GpPalette } from '../../ui/genepad/gp';
+import { gpFeatureColor, gpPalette, type GpPalette } from '../../ui/gp/gp';
 import type { MapLayers } from '../../store/uiStore';
 import type { Range, SequenceDoc } from '../../types';
 import type { MapEnzymeSite } from './enzymeDisplay';
@@ -411,7 +411,7 @@ export function LinearMap(props: LinearMapProps): JSX.Element {
     );
   }, [enzymeMarkers]);
 
-  /** 酶名 → 精确切点总数（≥2 时标签用红色，GenePad 惯例） */
+  /** 酶名 → 精确切点总数（≥2 时标签用红色，惯例） */
   const cutCountByName = useMemo(() => {
     const map = new Map<string, number>();
     for (const site of props.enzymeSites) {
@@ -843,7 +843,7 @@ export function LinearMap(props: LinearMapProps): JSX.Element {
           </g>
         ))}
 
-        {/* 酶切位点行（无短刻线：▼ 指针 + 酶名，与 GenePad 一致） */}
+        {/* 酶切位点行（无短刻线：▼ 指针 + 酶名，） */}
         {enzymeMarkers.map((marker) => (
           <g key={`enz-${marker.base}-${marker.x}`}>
             <text x={marker.x} y={enzymeY + 8} fontSize={8} fill={pal.tick} textAnchor="middle">

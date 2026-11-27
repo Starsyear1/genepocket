@@ -1,10 +1,10 @@
 /**
- * 特征弧（环状图谱，GenePad 1:1 复刻）。
+ * 特征弧（环状图谱）。
  *
  * - 颜色由「渲染层」传入：调用方用 `gpFeatureColor(feature.type, feature.strand)`
  *   映射，绝不写回 `feature.color`。
  * - 画在双环带的内侧 / 外侧（半径 r 由调用方按链方向决定），粗描边 + 箭头端，
- *   形成 GenePad 那种「彩色箭头弧贴着黑色圆环」的效果。
+ *   形成 那种「彩色箭头弧贴着黑色圆环」的效果。
  * - 跨原点不需要特判：`endAngle - startAngle` 超过 360 时由 arcPath 自动拆段。
  */
 import { angleOfBase, arrowArcPath, arcPath } from '../../core/geometry';

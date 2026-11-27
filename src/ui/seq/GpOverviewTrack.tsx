@@ -1,5 +1,5 @@
 /**
- * 顶部常驻线性概览轨（GenePad 1:1，约 64px，sticky 在内容区顶部）。
+ * 顶部常驻线性概览轨（约 64px，sticky 在内容区顶部）。
  *
  * - 全序列比例映射：复用 windowXOf({ windowStart:0, windowBases:seqLength })
  * - 蓝色透明视口窗：windowStart/windowBases 由页面随滚动上报，指出当前可见区间
@@ -22,7 +22,7 @@ import {
   gpFeatureColor,
   gpFeatureColorDark,
   type GpPalette,
-} from '../genepad/gp';
+} from '../gp/gp';
 
 /** 刻度候选步长（bp），取「刻度数 ≤ 6」的最小档 */
 const TICK_STEPS: readonly number[] = Object.freeze([

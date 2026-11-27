@@ -1,5 +1,5 @@
 /**
- * 序列虚拟列表（GenePad 8 层块状布局的行虚拟化）。
+ * 序列虚拟列表（8 层块状布局的行虚拟化）。
  *
  * - 多行：行虚拟化，容器总高 = totalLines × rowHeight，只渲染可见行 ± 2
  * - 单行：横向虚拟化（保留，工具栏移除后默认不走此分支）
@@ -19,7 +19,7 @@ import type {
   SeqLayout,
   SeqViewMode,
 } from '../../types';
-import { GP_SEQ, type GpPalette } from '../genepad/gp';
+import { GP_SEQ, type GpPalette } from '../gp/gp';
 import { usePointerSelect } from '../hooks/usePointerSelect';
 import { computeVariableVirtualWindow } from '../hooks/useVirtualWindow';
 import { gpLaneMetrics } from './seqMetrics';
@@ -51,7 +51,7 @@ export interface SeqVirtualListProps {
   sequence: string;
   seqLength: number;
   layout: SeqLayout;
-  /** 每行占用高度（GenePad 8 层块高 = gpRowHeight） */
+  /** 每行占用高度（8 层块高 = gpRowHeight） */
   rowHeight: number;
   mode: SeqViewMode;
   colorBases: boolean;
@@ -78,7 +78,7 @@ export interface SeqVirtualListProps {
   onDraggingChange: (dragging: boolean) => void;
   selectionEnabled: boolean;
   colors: SeqVirtualListColors;
-  // ---- GenePad 8 层 ----
+  // ---- 8 层 ----
   palette: GpPalette;
   dark: boolean;
   featureLanes: number;

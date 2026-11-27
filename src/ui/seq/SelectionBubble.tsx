@@ -1,6 +1,6 @@
 /**
- * GenePad 选区信息泡：白色圆角卡 + 阴影 + 轻微半透明，position:fixed 就近浮在
- * 选区上/下方并 clamp 到视口。内容逐项照抄 GenePad：
+ * 选区信息泡：白色圆角卡 + 阴影 + 轻微半透明，position:fixed 就近浮在
+ * 选区上/下方并 clamp 到视口。内容包括：
  *   `3418..3451`（范围，深灰）/ `34 bp`（蓝色粗体）/ `GC: 70.6%` / `Tm: 75.1 °C` / `复制`
  * 右上角可显示区间内酶名（灰字 `Eco72I`）+ 灰 ▼。
  *
@@ -15,7 +15,7 @@ import { gcContent } from '../../core/seq';
 import { calculateTm } from '../../core/tm';
 import { gpT } from '../../i18n/gp';
 import type { Range, TmOptions, Topology } from '../../types';
-import type { GpPalette } from '../genepad/gp';
+import type { GpPalette } from '../gp/gp';
 
 export interface SelectionBubbleProps {
   range: Range;

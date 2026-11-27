@@ -2,7 +2,7 @@
  * 酶库数据管理（设置 → 酶库数据管理）。
  *
  * 数据：
- *  - 内置 GenePad 供应商产品表（NEB / Thermo / Takara）+ 愚公生物官网
+ *  - 内置供应商产品表（NEB / Thermo / Takara）+ 愚公生物官网
  *  - 每个酶可配置多个供应商 URL，可应用内读取网页，也可粘贴网页文字自动解析
  */
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';

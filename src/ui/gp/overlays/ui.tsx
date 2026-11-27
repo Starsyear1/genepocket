@@ -1,5 +1,5 @@
 /**
- * GenePad 浮层共享 UI 原语（浮层 worker 独占）。
+ * 浮层共享 UI 原语（浮层 worker 独占）。
  *
  * 取色一律来自 `gpPalette(resolvedMode)`，文案一律来自 `gpT()`；
  * 这里不持有任何业务状态，只提供三类容器与小组件，供各浮层拼装。

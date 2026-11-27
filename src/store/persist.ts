@@ -61,7 +61,7 @@ export function createDefaultSettings(): AppSettings {
       fontSizePx: 14,
       colorBases: false,
       baseCase: 'original',
-      // GenePad 1:1：氨基酸翻译行是 9 层序列块的固定一层，默认显示
+      // 氨基酸翻译行是 9 层序列块的固定一层，默认显示
       showTranslation: true,
       showFeatureTrack: true,
       showEnzymeTrack: true,

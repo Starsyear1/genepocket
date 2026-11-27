@@ -1915,7 +1915,7 @@ export function FilesPage(): JSX.Element {
         />
       </BottomSheet>
 
-      {/* 新建序列（GenePad 创建序列对话框） */}
+      {/* 新建序列（新建序列对话框） */}
       <BottomSheet
         open={newSeqOpen}
         onClose={() => setNewSeqOpen(false)}

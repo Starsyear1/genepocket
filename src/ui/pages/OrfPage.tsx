@@ -207,7 +207,7 @@ export function OrfPage(): JSX.Element {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
       <TopBar title={t('orf.title')} subtitle={formatLength(doc.seqLength)} onBack={() => void back()} />
-      {/* ORF 配置（GenePad 对话框布局） */}
+      {/* ORF 配置 */}
       <Box
         sx={{
           mx: 1.5,

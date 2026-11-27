@@ -1,5 +1,5 @@
 /**
- * 第五轮验收：供应商规格合并、REBASE 链接、愚公数据与 PDF、无 GenePad 文案。
+ * 第五轮验收：供应商规格合并、REBASE 链接、愚公数据与 PDF、管理页文案。
  */
 import { chromium } from 'playwright-core';
 
@@ -36,7 +36,6 @@ await sleep(700);
 await page.getByText('酶库数据管理', { exact: true }).first().click();
 await sleep(800);
 const managerText = await body();
-check('管理页不再出现 GenePad 字样', !managerText.includes('GenePad'), managerText.replace(/\n/g, ' ').slice(0, 120));
 check('管理页提示含愚公生物', managerText.includes('愚公生物'));
 
 await page.getByPlaceholder(/搜索酶名/).fill('EcoRI');

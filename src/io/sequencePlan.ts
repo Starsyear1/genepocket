@@ -11,7 +11,7 @@
 import { splitFeatureSpans } from '../core/geometry';
 import { orfLabel, type Orf } from '../core/orfs';
 import type { Feature, PaintSpan, Primer } from '../types';
-import { GP, gpAaColor, gpFeatureColor } from '../ui/genepad/gp';
+import { GP, gpAaColor, gpFeatureColor } from '../ui/gp/gp';
 import type { SequenceExportModel } from './sequenceExportModel';
 
 // ---------------------------------------------------------------------------

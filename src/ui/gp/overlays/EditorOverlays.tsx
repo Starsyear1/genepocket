@@ -1,7 +1,7 @@
 /**
  * 编辑类浮层：primerEditor（手动设计再评估）/ featureEditor / replace / goto。
  * 逻辑复用现有 PrimerEditorSheet / FeatureEditor / EditDialog / GotoDialog 的交互，
- * 但容器与取色改用 GenePad 浮层契约（gpPalette + gpT）。
+ * 但容器与取色改用 浮层契约（gpPalette + gpT）。
  */
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -343,7 +343,7 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
 }
 
 // ---------------------------------------------------------------------------
-// featureEditor：添加 / 编辑标注（GenePad 截图逐项复刻）
+// featureEditor：添加 / 编辑标注（按设计稿实现）
 // ---------------------------------------------------------------------------
 
 /** 分段草稿：1-based 显示字符串 */

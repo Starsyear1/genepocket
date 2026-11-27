@@ -1,13 +1,12 @@
 /**
- * GenePad 全部浮层的统一渲染入口（由 AppShell 挂载，浮层 worker 独占）。
+ * 全部浮层的统一渲染入口（由 AppShell 挂载，浮层 worker 独占）。
  *
  * 分发契约：
  * - 悬浮锚定型：more / context / replace
  * - 全屏型：enzyme / properties / annotations / primers / history / settings
  * - 底部抽屉型：primerEditor / featureEditor / goto
  *
- * 已按用户最新反馈取消四个增强功能面板（CRISPR / 电泳 / 上色 / BLAST），
- * 对应的 id 走到 default 分支返回 null，不再引用 GpFeaturePanels。
+ * 未纳入的功能面板（CRISPR / 电泳 / 上色 / BLAST）id 走到 default 分支返回 null。
  */
 import { useGpOverlayStore } from '../../store/gpOverlayStore';
 import { useUiStore } from '../../store/uiStore';

@@ -33,7 +33,7 @@ import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useCalcLeaveGuard } from '../hooks/useCalcLeaveGuard';
 import { useThemeMode } from '../../theme/ThemeProvider';
-import { gpPalette, type GpPalette } from '../genepad/gp';
+import { gpPalette, type GpPalette } from '../gp/gp';
 import TopBar from '../components/TopBar';
 
 /** 一行输入（数值用字符串保存，允许用户输入 "0." 这类中间态） */

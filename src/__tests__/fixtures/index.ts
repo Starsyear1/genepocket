@@ -260,7 +260,7 @@ export function buildMinimalDna(): Uint8Array {
   return concatBytes([cookie, dna, notes, features, primers]);
 }
 
-/** 环状跨原点倒序 Segment（复刻 pCDFDuet-1 aadA：3781 bp，range="3465-472"） */
+/** 环状跨原点倒序 Segment（对照 pCDFDuet-1 aadA：3781 bp，range="3465-472"） */
 export function buildWrapFeatureDna(): Uint8Array {
   const seq = makeRandomSequence(3781, 20261118);
   const cookie = packet(0x09, encodeAscii('SnapGene'));

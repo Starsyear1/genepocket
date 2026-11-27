@@ -118,7 +118,7 @@ export interface DocActions {
   deletePrimers: (ids: string[]) => void;
   /** 更新引物（名称 / 位置 / 链方向 / 颜色等） */
   updatePrimer: (id: string, next: Partial<Primer>) => void;
-  /** 新建序列（GenePad 创建序列对话框） */
+  /** 新建序列（对话框） */
   createSequenceDoc: (
     name: string,
     sequence: string,

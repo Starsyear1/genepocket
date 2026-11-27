@@ -31,7 +31,7 @@ import { useCalcLibraryStore, type SavedCalculation } from '../../store/calcLibr
 import { useUiStore } from '../../store/uiStore';
 import { useCalcLeaveGuard } from '../hooks/useCalcLeaveGuard';
 import { useThemeMode } from '../../theme/ThemeProvider';
-import { gpPalette, type GpPalette } from '../genepad/gp';
+import { gpPalette, type GpPalette } from '../gp/gp';
 import TopBar from '../components/TopBar';
 import { CalcHistoryDialog } from '../dialogs/CalcHistoryDialog';
 

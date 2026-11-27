@@ -78,7 +78,7 @@ describe('map render', () => {
       }),
     );
     expect(html).not.toContain('NaN');
-    // GenePad 风格：双环骨架（2 个 circle）+ 特征箭头带 + 环外标签
+    // 双环骨架（2 个 circle）+ 特征箭头带 + 环外标签
     expect(html).toContain('EGFP');
     expect(html).toContain('Kozak');
     expect(html).toContain('AmpR');

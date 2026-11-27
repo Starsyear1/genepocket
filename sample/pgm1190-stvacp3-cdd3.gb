@@ -1,12 +1,12 @@
 LOCUS       pgm1190-stvacp3-cdd3    7603 bp    DNA     circular SYN 15-NOV-2026
-DEFINITION  GenePad 1:1 parity reference plasmid (synthetic, 7,603 bp).
+DEFINITION  Synthetic 7,603 bp circular demo plasmid.
 ACCESSION   GP_PARITY_001
 VERSION     GP_PARITY_001.1
-KEYWORDS    GenePad; GenePocket; UI parity; demo; synthetic.
+KEYWORDS    GenePocket; demo; synthetic.
 SOURCE      synthetic construct
   ORGANISM  synthetic construct
             other sequences; artificial sequences.
-COMMENT     Generated for GenePad 1:1 UI parity verification.
+COMMENT     Generated as a demo plasmid for GenePocket.
             Sequence is synthetic and does not correspond to a real plasmid.
 FEATURES             Location/Qualifiers
      source          1..7603

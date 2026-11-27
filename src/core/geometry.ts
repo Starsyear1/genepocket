@@ -252,7 +252,7 @@ export function computeSeqLayout(input: SeqLayoutInput): SeqLayout {
   // 半像素对齐，避免长行累积错位
   const charWidth = Math.round(fontSizePx * MONO_RATIO * 2) / 2;
   const groupSize = 10;
-  // 碱基连排：组与组之间不再留空隙（GenePad 式），perGroupW = groupSize * charWidth
+  // 碱基连排：组与组之间不再留空隙，perGroupW = groupSize * charWidth
   const groupGap = 0;
   // 左侧不再有行号列：gutterWidth 语义 = 纯原点 padding（固定 8px）
   const gutterWidth = 8;

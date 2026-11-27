@@ -5,7 +5,7 @@
  *   xOf(base) = 原点(= gutterWidth，纯 padding) + (base 所在 10 组起点) * perGroupW + 组内偏移
  * 碱基连排：组间无空隙，perGroupW = groupSize * charWidth。
  */
-import { GP_SEQ } from '../genepad/gp';
+import { GP_SEQ } from '../gp/gp';
 import type { SeqLayout } from '../../types';
 import { PRIMER_SUBLANE_H } from './primerLanes';
 
@@ -34,7 +34,7 @@ export interface SeqMetrics {
 }
 
 /**
- * 碱基像素原点：gutterWidth 语义 = 内容区左侧纯 padding（GenePad 式，固定 8px），
+ * 碱基像素原点：gutterWidth 语义 = 内容区左侧纯 padding（，固定 8px），
  * xOf/baseAt 的原点必须是它，否则命中测试会整体偏移。
  */
 const ORIGIN_FALLBACK = 8;
@@ -175,7 +175,7 @@ export function stepFontSize(fontSizePx: number, delta: 1 | -1): number {
 }
 
 // ---------------------------------------------------------------------------
-// GenePad 8 层序列块高度（rowHeight）
+// 8 层序列块高度（rowHeight）
 //
 // 纪律：rowHeight 是「整块高度」（yOf/baseAt 用它定位行），而 lineHeight 必须
 // 保持 layout.lineHeight（字符行高）。历史 bug 曾把 lineHeight 设成块高，导致
@@ -289,7 +289,7 @@ export function gpLaneMetrics(
 }
 
 /**
- * 8 层序列块总高（GenePad 式：无独立行号行，坐标数字并入刻度尺）。
+ * 8 层序列块总高（：无独立行号行，坐标数字并入刻度尺）。
  * 保留给旧调用；新代码请用 gpLaneMetrics（按字号/空轨道动态计算）。
  */
 export function gpRowHeight(featureLanes: number = GP_FEATURE_LANES): number {

@@ -1,7 +1,7 @@
 /**
  * 每个内切酶的供应商网页 / 网页摘录（可编辑，localStorage 持久化）。
  *
- * 内置数据（GenePad）：
+ * 内置数据：
  *   - NEB / Thermo / Takara：产品记录与产品页 URL（见 data/enzymeVendors.ts）
  *   - 愚公生物：官网限制酶列表页（无内置产品记录，用户可编辑/粘贴解析）
  *
@@ -121,7 +121,7 @@ function save(overrides: Record<string, SupplierEntry>): void {
   }
 }
 
-/** 默认供应商：优先选 GenePad 内置有产品记录的一家 */
+/** 默认供应商：优先选内置有产品记录的一家 */
 function pickDefaultSupplier(name: string): SupplierName {
   if (hasVendorData(name)) {
     return defaultVendor(name);
