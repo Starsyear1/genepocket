@@ -1,0 +1,33 @@
+import { chromium } from 'playwright-core';
+const CHROME = 'C:/Users/yys/AppData/Local/ms-playwright/chromium-1148/chrome-win/chrome.exe';
+const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+await page.goto('http://127.0.0.1:5200/', { waitUntil: 'networkidle' });
+const chooserPromise = page.waitForEvent('filechooser');
+await page.getByRole('button', { name: /导入文件/ }).first().click();
+(await chooserPromise).setFiles('sample/pGP-EGFP.gb');
+await page.waitForTimeout(1400);
+await page.getByText('图谱', { exact: true }).last().click();
+await page.waitForTimeout(800);
+const rowVisible = async () => page.getByRole('button', { name: '当前酶池' }).isVisible().catch(() => false);
+console.log('filter row before', await rowVisible());
+const btn = page.getByRole('button', { name: '显示/隐藏酶池与筛选方案行' });
+await btn.click();
+await page.waitForTimeout(400);
+console.log('filter row after hide', await rowVisible());
+await btn.click();
+await page.waitForTimeout(400);
+console.log('filter row after show', await rowVisible());
+// 长按 ≡
+const b = await btn.boundingBox();
+await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+await page.mouse.down();
+await page.waitForTimeout(700);
+const tip = await page.evaluate(() => [...document.querySelectorAll('div')].some((el) => el.textContent === '显示/隐藏酶池与筛选方案行'));
+console.log('long press tip', tip);
+await page.mouse.up();
+// 打开酶层，给最终截图
+await page.getByRole('button', { name: '切换内切酶位点' }).click();
+await page.waitForTimeout(600);
+await page.screenshot({ path: 'D:/Documents/Trae-CN/temp_20261115_01/final_map_enzymes_on.png' });
+await browser.close();

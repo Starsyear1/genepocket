@@ -1,0 +1,113 @@
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant FS as 系统文件选择器 / 微信
+    participant Page as FilesPage
+    participant Persist as PersistService
+    participant Parser as ParserService
+    participant Store as DocStore
+    participant Coords as CoordsService
+    participant SeqPage as SequencePage
+    participant Tm as TmService
+    participant Analysis as AnalysisStore
+    participant Enz as EnzymeService
+    participant Primer as PrimerService
+
+    rect rgb(235, 245, 255)
+    Note over U,SeqPage: 流程 A｜导入并打开（US-3，目标 ≤ 5 s）
+    U->>FS: 点击文件 / 微信「用其他应用打开」
+    FS->>Page: File 对象 或 intent 字节（base64）
+    Page->>Persist: importBytes(bytes, fileName)
+    Persist->>Parser: detectFormat(fileName, head)
+    Parser-->>Persist: 'genbank' | 'fasta' | 'snapgene-dna'
+    alt 多记录 FASTA
+        Parser-->>Page: {kind:'fasta-multi', records}
+        Page->>U: FastaRecordPicker（>50 条带搜索）
+        U->>Page: 选中第 k 条
+        Page->>Persist: importFastaRecord(k)
+    end
+    Persist->>Parser: parseXxx()
+    Parser->>Coords: normRange / parseGenBankLocation
+    Coords-->>Parser: Range[]
+    Parser-->>Persist: SequenceDoc
+    Persist->>Persist: set(files, blob) → set(documents, doc) → set(recent) ✔提交点
+    Persist-->>Store: open(doc)
+    Store->>Store: current = doc; undoStack = []
+    Store-->>SeqPage: status = ready
+    SeqPage->>SeqPage: computeSeqLayout()
+    SeqPage->>Coords: splitRange(feature.start/end)
+    SeqPage-->>U: 序列可见（≤3 s）
+    end
+
+    rect rgb(240, 255, 240)
+    Note over U,Enz: 流程 B｜查位点（US-1，目标 ≤ 15 s / ≤ 4 次点击）
+    U->>SeqPage: 底部 Tab「分析」→「酶切分析」
+    SeqPage->>Analysis: computeSites(doc)
+    Analysis->>Enz: findEnzymeSites(seq, 197 enzymes, topology)
+    Enz-->>Analysis: Map<enzyme, EnzymeSite[]>（≤300 ms，>50 kb 走 Worker）
+    Analysis-->>U: 单酶列表（常用 74 个，按位点数排序）
+    U->>Analysis: 点 EcoRI 行
+    Analysis->>Analysis: sitesByEnzyme['EcoRI'] 展开
+    U->>Analysis: 点位点坐标 821
+    Analysis->>Store: uiStore.setHighlight({start:820,end:826}, 'enzyme')
+    Analysis->>SeqPage: setSelection + scrollTo(820)
+    SeqPage-->>U: 序列页定位并高亮切口 + 图谱打标记
+    end
+
+    rect rgb(255, 250, 235)
+    Note over U,Primer: 流程 C｜设引物并写入注释（US-2，目标 ≤ 60 s / ≤ 6 次点击）
+    U->>SeqPage: 拖选手柄选 601–626（松手）
+    SeqPage->>Tm: calculateTm(sel, tmOpts) / gcContent(sel)
+    Tm-->>SeqPage: 62.3 ℃ / 57.7%
+    SeqPage-->>U: SelectionBar 显示（≤200 ms）
+    U->>SeqPage: 点「设计引物」
+    SeqPage->>Analysis: setPrimerRegion(doc 坐标 600..900)
+    Analysis->>Primer: designPrimers({seq, region, params, tmOpts})
+    Primer->>Primer: 前缀和 Tm（O(1)）→ 候选 → 过滤 → 配对 → 评分
+    Primer-->>Analysis: PrimerDesignResult（≤120 ms，上限 20 对）
+    Analysis-->>U: 候选列表（评分降序，5 项信息）
+    U->>Analysis: 点第 1 对「写入注释」
+    Analysis->>Primer: 生成 2 条 Primer（F-primer-601 / R-primer-923）
+    Analysis->>Store: addPrimers(primers)
+    Store->>Store: commit(patch) → undoStack.push（丢弃 redo）
+    Store->>Persist: flush()（防抖 800 ms）
+    Store-->>SeqPage: features/primers 变更 → 特征条 + 图谱弧立即出现
+    Store-->>U: Toast「已添加 2 条引物注释 · 撤销」
+    end
+
+    rect rgb(250, 240, 250)
+    Note over U,Analysis: 流程 D｜测序比对（US-4，目标 ≤ 1 s）
+    U->>Analysis: 分析页 →「测序比对」→ 选 seq1_F.fasta
+    Analysis->>Analysis: parseFasta → {fileName, sequence}
+    U->>Analysis: 点「开始比对」
+    Analysis->>Analysis: Worker postMessage({type:'align', ref, query, topo})
+    Note right of Analysis: k-mer 种子投票 → banded Gotoh<br/>20 kb × 800 bp ≤ 120 ms
+    Analysis->>Analysis: Worker onMessage → alignResult
+    alt 无匹配
+        Analysis-->>U: 「未找到匹配区段」+ 查看原始序列
+    else 有结果
+        Analysis-->>U: 一致度 / 错配 / 插入 / 缺失 / 覆盖区间
+        U->>Analysis: 点差异「错配 821 A→G」
+        Analysis->>Store: setHighlight({start:820,end:821},'align') → tab='seq'
+        Store-->>SeqPage: 跳转并高亮
+        U->>Analysis: 点「在图谱中定位」
+        Analysis->>Store: tab='map'; CoverageArc(refRange, strand)
+    end
+    end
+
+    rect rgb(245, 245, 245)
+    Note over U,Persist: 流程 E｜编辑与恢复（E-01 / E-03 / D5）
+    U->>SeqPage: 进入编辑模式 → 选中区间 → 删除
+    SeqPage->>Store: applyDelete(doc, range)
+    Store->>Store: shiftFeatureAfterEdit(每个特征) → 可能返回 null（移除）
+    Store->>Store: commit(patch) → dirty=true → 顶部出现 *
+    Store->>Persist: flush()
+    U->>SeqPage: 连按撤销 20 次
+    Store->>Store: applyPatch(doc, backward) × 20 → sequence 逐字符回到初始
+    U->>SeqPage: ⋮ →「恢复原始文件」
+    SeqPage->>U: ConfirmDialog「将丢弃全部修改」
+    U->>Store: restoreOriginal()
+    Store->>Persist: 读 gp-files[blobKey] → 重新 parse
+    Persist-->>Store: 原始 SequenceDoc
+    Store->>Store: current = 原始; undoStack = []; dirty = false; * 消失
+    end

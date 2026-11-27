@@ -1,0 +1,307 @@
+classDiagram
+    direction LR
+
+    class Range {
+        +number start
+        +number end
+    }
+
+    class Selection {
+        +Range range
+        +string activeHandle
+        +boolean dragging
+    }
+
+    class SequenceDoc {
+        +string id
+        +string name
+        +string sequence
+        +number seqLength
+        +Topology topology
+        +List~Feature~ features
+        +List~Primer~ primers
+        +DocNotes notes
+        +SourceInfo source
+        +number updatedAt
+        +number lastOpenedAt
+        +boolean dirty
+        +number schemaVersion
+    }
+
+    class Feature {
+        +string id
+        +string name
+        +FeatureType type
+        +number start
+        +number end
+        +Strand strand
+        +string color
+        +string colorSource
+        +Map qualifiers
+        +boolean fromFile
+    }
+
+    class Primer {
+        +string id
+        +string name
+        +string sequence
+        +number bindStart
+        +number bindEnd
+        +Strand strand
+        +number tm
+        +string color
+        +number createdAt
+    }
+
+    class SourceInfo {
+        +FileFormat format
+        +string fileName
+        +string mime
+        +string blobKey
+        +number byteSize
+        +string fnv1a
+    }
+
+    class DocNotes {
+        +string accession
+        +string description
+        +string organism
+        +string date
+    }
+
+    class Enzyme {
+        +string name
+        +string site
+        +number cutTop
+        +number cutBottom
+        +number cutBottomAbs
+        +number overhang
+        +string overhangSeq
+        +boolean common
+        +boolean isPalindromic
+        +boolean isExotic
+    }
+
+    class EnzymeSite {
+        +string enzyme
+        +Strand strand
+        +number siteStart
+        +number siteEnd
+        +number cutTop
+        +number cutBottom
+        +boolean ambiguous
+    }
+
+    class CandidatePrimer {
+        +number start
+        +number end
+        +string sequence
+        +number tm
+        +number gc
+        +number len
+        +Strand strand
+        +List~PrimerWarning~ warnings
+    }
+
+    class PrimerPair {
+        +string id
+        +number score
+        +CandidatePrimer forward
+        +CandidatePrimer reverse
+        +number productStart
+        +number productEnd
+        +number productSize
+        +number tmDelta
+    }
+
+    class PrimerDesignResult {
+        +List~PrimerPair~ pairs
+        +List~RelaxHint~ relaxedHints
+        +boolean regionTooShort
+        +number elapsedMs
+    }
+
+    class AlignResult {
+        +Strand strand
+        +Range refRange
+        +number identity
+        +number matchCount
+        +number mismatchCount
+        +number insertionCount
+        +number deletionCount
+        +List~AlignOp~ cigar
+        +List~AlignDiff~ diffs
+        +number diagonal
+        +number seedVotes
+    }
+
+    class AppSettings {
+        +number schemaVersion
+        +ThemeMode themeMode
+        +Language language
+        +TmOptions tm
+        +PrimerParams primerParams
+        +string enzymeSet
+        +List~string~ myEnzymes
+        +SeqViewPrefs seqView
+    }
+
+    class SeqLayout {
+        +number charWidth
+        +number lineHeight
+        +number basesPerLine
+        +number groupSize
+        +number gutterWidth
+        +number totalLines
+    }
+
+    class MapViewport {
+        +number rotationDeg
+        +number zoom
+        +number panX
+        +Topology topology
+    }
+
+    class DocPatch {
+        +number seqStart
+        +number seqDeleteCount
+        +string seqInsert
+        +List~Feature~ features
+        +List~Primer~ primers
+        +string label
+    }
+
+    class CoordsService {
+        +normRange() Range
+        +splitRange() List~Range~
+        +sliceRange() string
+        +shiftFeatureAfterEdit() Range
+        +parseGenBankLocation() Range
+        +formatGenBankLocation() string
+        +linearize() LinearWindow
+    }
+
+    class TmService {
+        +gcContent() number
+        +calculateTm() number
+        +calculateTmDebug() object
+        +buildPrefixSums() TmPrefix
+    }
+
+    class EnzymeService {
+        +findSitesForEnzyme() List~EnzymeSite~
+        +findEnzymeSites() Map
+        +cutOffsetAbs() object
+    }
+
+    class PrimerService {
+        +designPrimers() PrimerDesignResult
+        +scorePair() number
+        +checkHairpin() List~PrimerWarning~
+    }
+
+    class AlignService {
+        +alignPair() AlignResult
+        +seedIndex() object
+        +bandedGotoh() AlignResult
+    }
+
+    class GeometryService {
+        +angleOfBase() number
+        +arcPath() string
+        +layoutLabels() object
+        +screenToAngle() number
+    }
+
+    class EditService {
+        +applyInsert() DocPatch
+        +applyDelete() DocPatch
+        +applyReplace() DocPatch
+        +applyFeatureUpdate() DocPatch
+        +invertPatch() DocPatch
+        +applyPatch() SequenceDoc
+    }
+
+    class ParserService {
+        +detectFormat() FileFormat
+        +parseGenBank() ParsedFile
+        +parseFasta() ParsedFile
+        +parseSnapgeneDna() ParsedFile
+    }
+
+    class SerializerService {
+        +serializeGenBank() string
+        +serializeFasta() string
+        +dedupeName() string
+    }
+
+    class PersistService {
+        +boot() void
+        +importBytes() ImportOutcome
+        +flush() void
+        +selfHeal() void
+        +pruneRecent() void
+    }
+
+    class DocStore {
+        +SequenceDoc current
+        +RecentEntry[] recent
+        +List~HistoryEntry~ undoStack
+        +List~HistoryEntry~ redoStack
+        +commit() void
+        +undo() void
+        +redo() void
+        +restoreOriginal() void
+    }
+
+    class UiStore {
+        +string tab
+        +string subPage
+        +ThemeMode themeMode
+        +Language language
+        +Selection selection
+        +SeqViewPrefs seqView
+        +back() void
+        +setSelection() void
+    }
+
+    class AnalysisStore {
+        +Enzyme[] enzymes
+        +Map sitesByEnzyme
+        +PrimerParams primerParams
+        +PrimerDesignResult primerResult
+        +AlignResult alignResult
+        +computeSites() void
+        +runDesign() void
+        +runAlign() void
+    }
+
+    SequenceDoc "1" *-- "many" Feature
+    SequenceDoc "1" *-- "many" Primer
+    SequenceDoc "1" *-- "1" SourceInfo
+    SequenceDoc "1" *-- "1" DocNotes
+    Selection "1" o-- "0..1" Range
+    Feature "1" o-- "1" Range
+    Enzyme "1" ..> "many" EnzymeSite : produces
+    CandidatePrimer "2" ..> "1" PrimerPair : composes
+    PrimerPair "many" ..> "1" PrimerDesignResult : aggregates
+    AlignResult "1" *-- "many" AlignOp
+    AlignResult "1" *-- "many" AlignDiff
+    AppSettings "1" *-- "1" SeqViewPrefs
+    AppSettings "1" *-- "1" PrimerParams
+
+    DocStore --> DocPatch : applies
+    DocStore --> PersistService : persists via
+    DocStore --> EditService : uses
+    UiStore --> Selection : owns
+    UiStore --> AppSettings : mirrors
+    AnalysisStore --> EnzymeService : uses
+    AnalysisStore --> PrimerService : uses
+    AnalysisStore --> AlignService : uses
+    AnalysisStore --> Enzyme : catalog
+    ParserService --> SequenceDoc : produces
+    SerializerService --> SequenceDoc : consumes
+    DocStore --> CoordsService : uses
+    UiStore --> TmService : uses
+    GeometryService --> MapViewport : consumes
+    GeometryService --> Feature : lays out

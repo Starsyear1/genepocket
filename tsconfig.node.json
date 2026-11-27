@@ -1,0 +1,17 @@
+{
+  "comment": "Config-only project used by IDE/tsserver for vite.config.ts and capacitor.config.ts. `npm run build` type-checks the root tsconfig, which already includes these files.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true
+  },
+  "include": ["vite.config.ts", "capacitor.config.ts", "tailwind.config.ts", "postcss.config.js"]
+}

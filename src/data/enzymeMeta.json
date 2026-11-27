@@ -1,0 +1,5979 @@
+{
+ "NcoI": {
+  "aliases": [],
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "NcoI-HF",
+    "label": "NcoI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "NcoI",
+    "label": "NcoI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "pricePerRxn": "¥7.02/反应",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3193V",
+    "size": "500 units",
+    "price": "¥479"
+   },
+   {
+    "catalog": "R3193S",
+    "size": "1,000 units",
+    "price": "¥859"
+   },
+   {
+    "catalog": "R3193L",
+    "size": "5,000 units",
+    "price": "¥3,509"
+   },
+   {
+    "catalog": "R3193M",
+    "size": "5,000 units",
+    "price": "¥3,509"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3193-ncoi-hf",
+  "isoschizomer": [
+   "Bsp19I"
+  ],
+  "isoschizomerSame": [
+   "Bsp19I"
+  ],
+  "neoschizomer": [],
+  "isocaudomer": [
+   "Bsp19I",
+   "BspHI",
+   "BspLU11I",
+   "BstNSI",
+   "CciI",
+   "FaeI",
+   "FatI",
+   "Hin1II",
+   "Hsp92II",
+   "NlaIII",
+   "NspI",
+   "PaeI",
+   "PagI",
+   "PciI",
+   "PscI",
+   "SphI",
+   "XceI"
+  ],
+  "rebaseId": "1308",
+  "uri": "https://identifiers.org/rebase:1308"
+ },
+ "EcoRI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "EcoRI-HF",
+    "label": "EcoRI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "EcoRI",
+    "label": "EcoRI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked by Some Combinations of Overlapping"
+  },
+  "catalog": [
+   {
+    "catalog": "R3101V",
+    "size": "5,000 units",
+    "price": "¥419"
+   },
+   {
+    "catalog": "R3101S",
+    "size": "10,000 units",
+    "price": "¥749"
+   },
+   {
+    "catalog": "R3101L",
+    "size": "50,000 units",
+    "price": "¥3,109"
+   },
+   {
+    "catalog": "R3101M",
+    "size": "50,000 units",
+    "price": "¥3,109"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3101-ecori-hf",
+  "isoschizomer": [
+   "Bci528I",
+   "Eco82I",
+   "Eco159I",
+   "Eco228I",
+   "Eco237I",
+   "Eco252I",
+   "FunII",
+   "HalI",
+   "Hal22I",
+   "Kpn49kI",
+   "LraI",
+   "Ppu111I",
+   "RsrI",
+   "Srl32DII",
+   "Srl55DI",
+   "SsoI",
+   "Uba58I",
+   "Van91II",
+   "VchN100I",
+   "VchO2I"
+  ],
+  "isocaudomer": [
+   "AcsI",
+   "ApoI",
+   "MfeI",
+   "MunI",
+   "XapI"
+  ]
+ },
+ "BamHI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "BamHI-HF",
+    "label": "BamHI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BamHI",
+    "label": "BamHI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3136V",
+    "size": "5,000 units",
+    "price": "¥419"
+   },
+   {
+    "catalog": "R3136S",
+    "size": "10,000 units",
+    "price": "¥749"
+   },
+   {
+    "catalog": "R3136L",
+    "size": "50,000 units",
+    "price": "¥3,109"
+   },
+   {
+    "catalog": "R3136M",
+    "size": "50,000 units",
+    "price": "¥3,109"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3136-bamhi-hf",
+  "isoschizomer": [
+   "AacLI",
+   "AaeI",
+   "AcaII",
+   "AccEBI",
+   "AinII",
+   "AliI",
+   "Ali12257I",
+   "Ali12258I",
+   "ApaCI",
+   "AsiI",
+   "AspTII",
+   "Atu1II",
+   "BamFI",
+   "BamKI",
+   "BamNI",
+   "Bca1259I",
+   "Bce751I",
+   "Bco10278I",
+   "BnaI",
+   "BsaDI"
+  ],
+  "isocaudomer": [
+   "BclI",
+   "BglII",
+   "BstX2I",
+   "BstYI",
+   "FbaI",
+   "Ksp22I",
+   "MflI",
+   "PsuI",
+   "XhoII"
+  ]
+ },
+ "HindIII": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "HindIII-HF",
+    "label": "HindIII-HF HF",
+    "hf": true
+   },
+   {
+    "name": "HindIII",
+    "label": "HindIII 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3104V",
+    "size": "5,000 units",
+    "price": "¥419"
+   },
+   {
+    "catalog": "R3104S",
+    "size": "10,000 units",
+    "price": "¥749"
+   },
+   {
+    "catalog": "R3104L",
+    "size": "50,000 units",
+    "price": "¥3,109"
+   },
+   {
+    "catalog": "R3104M",
+    "size": "50,000 units",
+    "price": "¥3,109"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3104-hindiii-hf",
+  "isoschizomer": [
+   "Asp52I",
+   "Asp3065I",
+   "BbrI",
+   "BbrAI",
+   "BpeI",
+   "BseHI",
+   "BsmGII",
+   "BspKT8I",
+   "BspLAIII",
+   "Bst170II",
+   "BstFI",
+   "BstZ1II",
+   "Cfr32I",
+   "ChuEI",
+   "Csp231I",
+   "Eco65I",
+   "Eco98I",
+   "Eco188I",
+   "Eco231I",
+   "EcoVIII"
+  ],
+  "isocaudomer": [
+   "Psp124BI",
+   "SacI",
+   "SstI"
+  ]
+ },
+ "XhoI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Impaired"
+  },
+  "catalog": [
+   {
+    "catalog": "R0146V",
+    "size": "2,500 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R0146S",
+    "size": "5,000 units",
+    "price": "¥929"
+   },
+   {
+    "catalog": "R0146L",
+    "size": "25,000 units",
+    "price": "¥3,799"
+   },
+   {
+    "catalog": "R0146M",
+    "size": "25,000 units",
+    "price": "¥3,799"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0146-xhoi",
+  "isoschizomer": [
+   "AbrI",
+   "AehI",
+   "AerAI",
+   "AhyAI",
+   "AlwFII",
+   "Asp15I",
+   "Asp47I",
+   "Asp703I",
+   "BadI",
+   "BbfI",
+   "BbiIII",
+   "BluI",
+   "Bsp92I",
+   "Bsp129I",
+   "Bsp139I",
+   "Bsp140I",
+   "Bsp141I",
+   "Bsp142I",
+   "BspAAI",
+   "BssHI"
+  ],
+  "isoschizomerSame": [
+   "PaeR7I",
+   "Sfr274I",
+   "SlaI"
+  ],
+  "neoschizomer": [
+   "SciI"
+  ],
+  "isocaudomer": [
+   "AbsI",
+   "PaeR7I",
+   "PspXI",
+   "SalI",
+   "Sfr274I",
+   "SgrDI",
+   "SlaI"
+  ]
+ },
+ "NotI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "NotI-HF",
+    "label": "NotI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "NotI",
+    "label": "NotI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "25%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R3189V",
+    "size": "250 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R3189S",
+    "size": "500 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R3189L",
+    "size": "2,500 units",
+    "price": "¥4,029"
+   },
+   {
+    "catalog": "R3189M",
+    "size": "2,500 units",
+    "price": "¥4,029"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3189-noti-hf",
+  "isoschizomer": [
+   "CciNI",
+   "CsiBI",
+   "CspBI",
+   "MchAI"
+  ],
+  "isoschizomerSame": [
+   "CciNI"
+  ],
+  "isocaudomer": [
+   "AcoI",
+   "ApaI",
+   "BseX3I",
+   "Bsp120I",
+   "BstZI",
+   "CciNI",
+   "CfrI",
+   "EaeI",
+   "EagI",
+   "EclXI",
+   "Eco52I",
+   "GdiII",
+   "PspOMI",
+   "XmaIII"
+  ]
+ },
+ "SalI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "SalI-HF",
+    "label": "SalI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "SalI",
+    "label": "SalI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R3138V",
+    "size": "1,000 units",
+    "price": "¥459"
+   },
+   {
+    "catalog": "R3138S",
+    "size": "2,000 units",
+    "price": "¥819"
+   },
+   {
+    "catalog": "R3138L",
+    "size": "10,000 units",
+    "price": "¥3,339"
+   },
+   {
+    "catalog": "R3138M",
+    "size": "10,000 units",
+    "price": "¥3,339"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3138-sali-hf",
+  "isoschizomer": [
+   "Acs1371I",
+   "Acs1372I",
+   "Acs1373I",
+   "Acs1421I",
+   "Acs1422I",
+   "BbrUII",
+   "BspMKI",
+   "BstZ16I",
+   "BtgAI",
+   "CglAII",
+   "HgiCIII",
+   "HgiDII",
+   "KoyI",
+   "NopI",
+   "Psp32I",
+   "Psp33I",
+   "Psp89I",
+   "RflFI",
+   "RheI",
+   "RhpI"
+  ],
+  "isocaudomer": [
+   "AbsI",
+   "PaeR7I",
+   "PspXI",
+   "Sfr274I",
+   "SgrDI",
+   "SlaI",
+   "XhoI"
+  ]
+ },
+ "PstI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "PstI-HF",
+    "label": "PstI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "PstI",
+    "label": "PstI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3140V",
+    "size": "5,000 units",
+    "price": "¥489"
+   },
+   {
+    "catalog": "R3140S",
+    "size": "10,000 units",
+    "price": "¥889"
+   },
+   {
+    "catalog": "R3140L",
+    "size": "50,000 units",
+    "price": "¥3,619"
+   },
+   {
+    "catalog": "R3140M",
+    "size": "50,000 units",
+    "price": "¥3,619"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3140-psti-hf",
+  "isoschizomer": [
+   "AinI",
+   "AjoI",
+   "Ali2882I",
+   "AliAJI",
+   "ApiI",
+   "AplI",
+   "Asp36I",
+   "Asp708I",
+   "Asp713I",
+   "AspTI",
+   "BbiI",
+   "BbrUIII",
+   "Bce170I",
+   "BloHII",
+   "BloHIII",
+   "BmeBI",
+   "BsaNII",
+   "BsaQI",
+   "BscDI",
+   "Bsp17I"
+  ],
+  "isoschizomerSame": [
+   "BspMAI"
+  ],
+  "isocaudomer": [
+   "Alw44I",
+   "ApaLI",
+   "BspMAI",
+   "EcoT22I",
+   "Mph1103I",
+   "NsiI",
+   "Ppu10I",
+   "SbfI",
+   "SdaI",
+   "Sse8387I",
+   "VneI",
+   "Zsp2I"
+  ]
+ },
+ "KpnI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "KpnI-HF",
+    "label": "KpnI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "KpnI",
+    "label": "KpnI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3142V",
+    "size": "2,000 units",
+    "price": "¥479"
+   },
+   {
+    "catalog": "R3142S",
+    "size": "4,000 units",
+    "price": "¥869"
+   },
+   {
+    "catalog": "R3142L",
+    "size": "20,000 units",
+    "price": "¥3,579"
+   },
+   {
+    "catalog": "R3142M",
+    "size": "20,000 units",
+    "price": "¥3,579"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3142-kpni-hf",
+  "isoschizomer": [
+   "Acc65I",
+   "AhaB8I",
+   "Asp718I",
+   "BspJ106I",
+   "Eco149I",
+   "Esp19I",
+   "KpnK14I",
+   "MvsI",
+   "MvsAI",
+   "MvsBI",
+   "MvsCI",
+   "MvsDI",
+   "MvsEI",
+   "NmiI",
+   "Sau10I",
+   "SthI",
+   "SthAI",
+   "SthBI",
+   "SthCI",
+   "SthDI"
+  ],
+  "neoschizomer": [
+   "Acc65I",
+   "Asp718I"
+  ],
+  "isocaudomer": [
+   "Acc65I",
+   "Asp718I",
+   "BsiWI",
+   "Bsp1407I",
+   "BsrGI",
+   "BstAUI",
+   "Pfl23II",
+   "PspLI",
+   "SplI",
+   "TatI"
+  ]
+ },
+ "SacI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "SacI-HF",
+    "label": "SacI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "SacI",
+    "label": "SacI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked by Some Combinations of Overlapping"
+  },
+  "catalog": [
+   {
+    "catalog": "R3156V",
+    "size": "1,000 units",
+    "price": "¥489"
+   },
+   {
+    "catalog": "R3156S",
+    "size": "2,000 units",
+    "price": "¥859"
+   },
+   {
+    "catalog": "R3156L",
+    "size": "10,000 units",
+    "price": "¥3,499"
+   },
+   {
+    "catalog": "R3156M",
+    "size": "10,000 units",
+    "price": "¥3,499"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3156-saci-hf",
+  "isoschizomer": [
+   "BpuAmI",
+   "Ecl136II",
+   "Ecl137I",
+   "EcoICRI",
+   "Eco53kI",
+   "MxaI",
+   "NasSI",
+   "Pfl18I",
+   "Psp124BI",
+   "ScoI",
+   "Sgr13350I",
+   "Ssm4I",
+   "Ssm5I",
+   "SstI",
+   "UcoMSI"
+  ],
+  "isoschizomerSame": [
+   "Psp124BI",
+   "SstI"
+  ],
+  "neoschizomer": [
+   "Ecl136II",
+   "EcoICRI",
+   "Eco53kI",
+   "UcoMSI"
+  ],
+  "isocaudomer": [
+   "HindIII",
+   "Psp124BI",
+   "SstI"
+  ]
+ },
+ "SmaI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R0141V",
+    "size": "1,000 units",
+    "price": "¥479"
+   },
+   {
+    "catalog": "R0141S",
+    "size": "2,000 units",
+    "price": "¥869"
+   },
+   {
+    "catalog": "R0141L",
+    "size": "10,000 units",
+    "price": "¥3,539"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0141-smai",
+  "isoschizomer": [
+   "AhyI",
+   "Cfr9I",
+   "CfrJ4I",
+   "CphBI",
+   "EaeAI",
+   "EclRI",
+   "KteAI",
+   "Pac25I",
+   "PaeBI",
+   "PspAI",
+   "PspALI",
+   "TspMI",
+   "Uba1220I",
+   "Uba1393I",
+   "XcyI",
+   "XmaI",
+   "XmaCI"
+  ],
+  "neoschizomer": [
+   "Cfr9I",
+   "TspMI",
+   "XmaI"
+  ]
+ },
+ "XbaI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "75%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Blocked by Overlapping",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0145V",
+    "size": "1,500 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R0145S",
+    "size": "3,000 units",
+    "price": "¥919"
+   },
+   {
+    "catalog": "R0145L",
+    "size": "15,000 units",
+    "price": "¥3,759"
+   },
+   {
+    "catalog": "R0145M",
+    "size": "15,000 units",
+    "price": "¥3,759"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0145-xbai",
+  "isoschizomer": [
+   "BspAAII",
+   "BspLU11II",
+   "BsrXI",
+   "Msp23I",
+   "UbaN19I"
+  ],
+  "isocaudomer": [
+   "AhlI",
+   "AspA2I",
+   "AsuNHI",
+   "AvrII",
+   "BcuI",
+   "BlnI",
+   "BmtI",
+   "BspOI",
+   "NheI",
+   "SpeI",
+   "XmaJI"
+  ]
+ },
+ "SpeI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "SpeI-HF",
+    "label": "SpeI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "SpeI",
+    "label": "SpeI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3133V",
+    "size": "250 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R3133S",
+    "size": "500 units",
+    "price": "¥919"
+   },
+   {
+    "catalog": "R3133L",
+    "size": "2,500 units",
+    "price": "¥3,809"
+   },
+   {
+    "catalog": "R3133M",
+    "size": "2,500 units",
+    "price": "¥3,809"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3133-spei-hf",
+  "isoschizomer": [
+   "AclNI",
+   "AhlI",
+   "BcuI"
+  ],
+  "isoschizomerSame": [
+   "AhlI",
+   "BcuI"
+  ],
+  "isocaudomer": [
+   "AhlI",
+   "AspA2I",
+   "AsuNHI",
+   "AvrII",
+   "BcuI",
+   "BlnI",
+   "BmtI",
+   "BspOI",
+   "NheI",
+   "XbaI",
+   "XmaJI"
+  ]
+ },
+ "AgeI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "AgeI-HF",
+    "label": "AgeI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "AgeI",
+    "label": "AgeI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R3552S",
+    "size": "300 units",
+    "price": "¥979"
+   },
+   {
+    "catalog": "R3552L",
+    "size": "1,500 units",
+    "price": "¥4,089"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3552-agei-hf",
+  "isoschizomer": [
+   "AsiAI",
+   "AsiGI",
+   "BshTI",
+   "CsiAI",
+   "CspAI",
+   "PinAI"
+  ],
+  "isoschizomerSame": [
+   "AsiGI",
+   "BshTI",
+   "CspAI",
+   "PinAI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "Kpn2I",
+   "KroI",
+   "MreI"
+  ]
+ },
+ "BglII": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "<10%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0144V",
+    "size": "1,000 units",
+    "price": "¥459"
+   },
+   {
+    "catalog": "R0144S",
+    "size": "2,000 units",
+    "price": "¥829"
+   },
+   {
+    "catalog": "R0144L",
+    "size": "10,000 units",
+    "price": "¥3,419"
+   },
+   {
+    "catalog": "R0144M",
+    "size": "10,000 units",
+    "price": "¥3,419"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0144-bglii",
+  "isoschizomer": [
+   "BseB631II",
+   "NcrI",
+   "NspMACI",
+   "Pae2kI",
+   "Pae18kI"
+  ],
+  "isocaudomer": [
+   "BamHI",
+   "BclI",
+   "BstX2I",
+   "BstYI",
+   "FbaI",
+   "Ksp22I",
+   "MflI",
+   "PsuI",
+   "XhoII"
+  ]
+ },
+ "ApaI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "Bsp120I",
+   "EciEI",
+   "PpeI",
+   "Psp30I",
+   "PspOMI",
+   "Uba1156I",
+   "Uba1157I",
+   "Uba1165I",
+   "Uba1202I",
+   "Uba1241I",
+   "Uba1368I"
+  ],
+  "neoschizomer": [
+   "Bsp120I",
+   "PspOMI"
+  ],
+  "isocaudomer": [
+   "AcoI",
+   "BseX3I",
+   "Bsp120I",
+   "BstZI",
+   "CciNI",
+   "CfrI",
+   "EaeI",
+   "EagI",
+   "EclXI",
+   "Eco52I",
+   "GdiII",
+   "NotI",
+   "PspOMI",
+   "XmaIII"
+  ]
+ },
+ "NheI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "NheI-HF",
+    "label": "NheI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "NheI",
+    "label": "NheI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked by Some Combinations of Overlapping"
+  },
+  "catalog": [
+   {
+    "catalog": "R3131V",
+    "size": "500 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R3131S",
+    "size": "1,000 units",
+    "price": "¥919"
+   },
+   {
+    "catalog": "R3131L",
+    "size": "5,000 units",
+    "price": "¥3,809"
+   },
+   {
+    "catalog": "R3131M",
+    "size": "5,000 units",
+    "price": "¥3,809"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3131-nhei-hf",
+  "isoschizomer": [
+   "AceII",
+   "AsuNHI",
+   "BmtI",
+   "BspOI",
+   "LlaG2I",
+   "PstNHI"
+  ],
+  "isoschizomerSame": [
+   "AsuNHI"
+  ],
+  "neoschizomer": [
+   "BmtI",
+   "BspOI"
+  ],
+  "isocaudomer": [
+   "AhlI",
+   "AspA2I",
+   "AsuNHI",
+   "AvrII",
+   "BcuI",
+   "BlnI",
+   "BmtI",
+   "BspOI",
+   "SpeI",
+   "XbaI",
+   "XmaJI"
+  ]
+ },
+ "MluI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "MluI-HF",
+    "label": "MluI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "MluI",
+    "label": "MluI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R3198V",
+    "size": "500 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R3198S",
+    "size": "1,000 units",
+    "price": "¥909"
+   },
+   {
+    "catalog": "R3198L",
+    "size": "5,000 units",
+    "price": "¥3,739"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3198-mlui-hf",
+  "isoschizomer": [
+   "ApeI",
+   "Bbi24I",
+   "BstZ9I",
+   "Uba6I"
+  ],
+  "isocaudomer": [
+   "AscI",
+   "BsePI",
+   "BssHII",
+   "MauBI",
+   "PalAI",
+   "PauI",
+   "PteI",
+   "SgsI"
+  ]
+ },
+ "AseI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "10%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0526V",
+    "size": "1,000 units",
+    "price": "¥529"
+   },
+   {
+    "catalog": "R0526S",
+    "size": "2,000 units",
+    "price": "¥959"
+   },
+   {
+    "catalog": "R0526L",
+    "size": "10,000 units",
+    "price": "¥3,939"
+   },
+   {
+    "catalog": "R0526M",
+    "size": "10,000 units",
+    "price": "¥3,939"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0526-asei",
+  "isoschizomer": [
+   "VspI",
+   "AsnI",
+   "BpoAI",
+   "CprJK722I",
+   "PbuMZI",
+   "PshBI",
+   "Srl8DI",
+   "Srl55DII",
+   "Srl65DI",
+   "Srr17I",
+   "Sru4DI"
+  ],
+  "isoschizomerSame": [
+   "VspI",
+   "PshBI"
+  ]
+ },
+ "BmtI": {
+  "variants": [
+   {
+    "name": "BmtI-HF",
+    "label": "BmtI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BmtI",
+    "label": "BmtI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "NheI",
+   "AceII",
+   "AsuNHI",
+   "BspOI",
+   "LlaG2I",
+   "PstNHI"
+  ],
+  "isoschizomerSame": [
+   "BspOI"
+  ],
+  "neoschizomer": [
+   "NheI",
+   "AsuNHI"
+  ],
+  "isocaudomer": [
+   "AhlI",
+   "AspA2I",
+   "AsuNHI",
+   "AvrII",
+   "BcuI",
+   "BlnI",
+   "BspOI",
+   "NheI",
+   "SpeI",
+   "XbaI",
+   "XmaJI"
+  ]
+ },
+ "Eco53kI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "SacI",
+   "BpuAmI",
+   "Ecl136II",
+   "Ecl137I",
+   "EcoICRI",
+   "MxaI",
+   "NasSI",
+   "Pfl18I",
+   "Psp124BI",
+   "ScoI",
+   "Sgr13350I",
+   "Ssm4I",
+   "Ssm5I",
+   "SstI",
+   "UcoMSI"
+  ],
+  "isoschizomerSame": [
+   "Ecl136II",
+   "EcoICRI"
+  ],
+  "neoschizomer": [
+   "SacI",
+   "Psp124BI",
+   "SstI",
+   "UcoMSI"
+  ]
+ },
+ "SacII": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R0157V",
+    "size": "1,000 units",
+    "price": "¥489"
+   },
+   {
+    "catalog": "R0157S",
+    "size": "2,000 units",
+    "price": "¥889"
+   },
+   {
+    "catalog": "R0157L",
+    "size": "10,000 units",
+    "price": "¥3,639"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0157-sacii",
+  "isoschizomer": [
+   "AosIII",
+   "Asp32HI",
+   "BacI",
+   "Bac465I",
+   "BloMGI",
+   "BscTI",
+   "Bsp12I",
+   "Cfr37I",
+   "Cfr41I",
+   "Cfr42I",
+   "Cfr43I",
+   "Cfr45II",
+   "CscI",
+   "Cte1I",
+   "DrdAI",
+   "DrdBI",
+   "DrdCI",
+   "DrdEI",
+   "DrdFI",
+   "Dsp1I"
+  ],
+  "isoschizomerSame": [
+   "Cfr42I",
+   "KspI",
+   "Sfr303I",
+   "SgrBI"
+  ]
+ },
+ "PspOMI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "ApaI",
+   "Bsp120I",
+   "EciEI",
+   "PpeI",
+   "Psp30I",
+   "Uba1156I",
+   "Uba1157I",
+   "Uba1165I",
+   "Uba1202I",
+   "Uba1241I",
+   "Uba1368I"
+  ],
+  "isoschizomerSame": [
+   "Bsp120I"
+  ],
+  "neoschizomer": [
+   "ApaI"
+  ],
+  "isocaudomer": [
+   "AcoI",
+   "ApaI",
+   "BseX3I",
+   "Bsp120I",
+   "BstZI",
+   "CciNI",
+   "CfrI",
+   "EaeI",
+   "EagI",
+   "EclXI",
+   "Eco52I",
+   "GdiII",
+   "NotI",
+   "XmaIII"
+  ]
+ },
+ "XmaI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "SmaI",
+   "AhyI",
+   "Cfr9I",
+   "CfrJ4I",
+   "CphBI",
+   "EaeAI",
+   "EclRI",
+   "KteAI",
+   "Pac25I",
+   "PaeBI",
+   "PspAI",
+   "PspALI",
+   "TspMI",
+   "Uba1220I",
+   "Uba1393I",
+   "XcyI",
+   "XmaCI"
+  ],
+  "isoschizomerSame": [
+   "Cfr9I",
+   "TspMI"
+  ],
+  "neoschizomer": [
+   "SmaI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "Kpn2I",
+   "KroI"
+  ]
+ },
+ "TspMI": {
+  "reactionTemp": "75°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "SmaI",
+   "AhyI",
+   "Cfr9I",
+   "CfrJ4I",
+   "CphBI",
+   "EaeAI",
+   "EclRI",
+   "KteAI",
+   "Pac25I",
+   "PaeBI",
+   "PspAI",
+   "PspALI",
+   "Uba1220I",
+   "Uba1393I",
+   "XcyI",
+   "XmaI",
+   "XmaCI"
+  ],
+  "isoschizomerSame": [
+   "Cfr9I",
+   "XmaI"
+  ],
+  "neoschizomer": [
+   "SmaI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "Kpn2I",
+   "KroI"
+  ]
+ },
+ "AarI": {
+  "isoschizomer": [
+   "PaqCI"
+  ],
+  "isoschizomerSame": [
+   "PaqCI"
+  ]
+ },
+ "AatII": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R0117V",
+    "size": "250 units",
+    "price": "¥469"
+   },
+   {
+    "catalog": "R0117S",
+    "size": "500 units",
+    "price": "¥849"
+   },
+   {
+    "catalog": "R0117L",
+    "size": "2,500 units",
+    "price": "¥3,469"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0117-aatii",
+  "isoschizomer": [
+   "AspJI",
+   "Ppu1253I",
+   "Ssp5230I",
+   "ZraI"
+  ],
+  "neoschizomer": [
+   "ZraI"
+  ]
+ },
+ "Acc65I": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "25%"
+   }
+  ],
+  "isoschizomer": [
+   "KpnI",
+   "AhaB8I",
+   "Asp718I",
+   "BspJ106I",
+   "Eco149I",
+   "Esp19I",
+   "KpnK14I",
+   "MvsI",
+   "MvsAI",
+   "MvsBI",
+   "MvsCI",
+   "MvsDI",
+   "MvsEI",
+   "NmiI",
+   "Sau10I",
+   "SthI",
+   "SthAI",
+   "SthBI",
+   "SthCI",
+   "SthDI"
+  ],
+  "isoschizomerSame": [
+   "Asp718I"
+  ],
+  "neoschizomer": [
+   "KpnI"
+  ],
+  "isocaudomer": [
+   "Asp718I",
+   "BsiWI",
+   "Bsp1407I",
+   "BsrGI",
+   "BstAUI",
+   "KpnI",
+   "Pfl23II",
+   "PspLI",
+   "SplI",
+   "TatI"
+  ]
+ },
+ "AflII": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "BfrI",
+   "BsaFI",
+   "BscLI",
+   "BspTI",
+   "Bst98I",
+   "BstAFI",
+   "BstPZ740I",
+   "Cfr92I",
+   "Esp4I",
+   "MspCI",
+   "TrsTII",
+   "Uba1266I",
+   "Uba1299I",
+   "Uba1312I",
+   "Uba1313I",
+   "Uba1331I",
+   "Uba1374I",
+   "Uba1420I",
+   "Uba1426I",
+   "Uba1443I"
+  ],
+  "isoschizomerSame": [
+   "BfrI",
+   "BspTI",
+   "BstAFI",
+   "MspCI",
+   "Vha464I"
+  ],
+  "isocaudomer": [
+   "BfrI",
+   "BspTI",
+   "BstAFI",
+   "MspCI",
+   "Vha464I"
+  ]
+ },
+ "AscI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R0558V",
+    "size": "250 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R0558S",
+    "size": "500 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R0558L",
+    "size": "2,500 units",
+    "price": "¥4,009"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0558-asci",
+  "isoschizomer": [
+   "PalAI",
+   "SgsI"
+  ],
+  "isoschizomerSame": [
+   "PalAI",
+   "SgsI"
+  ],
+  "isocaudomer": [
+   "BsePI",
+   "BssHII",
+   "MauBI",
+   "MluI",
+   "PalAI",
+   "PauI",
+   "PteI",
+   "SgsI"
+  ]
+ },
+ "AsiSI": {
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "25%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "SgfI",
+   "RgaI",
+   "SfaAI"
+  ],
+  "isoschizomerSame": [
+   "SgfI",
+   "RgaI",
+   "SfaAI"
+  ]
+ },
+ "AvrII": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0174V",
+    "size": "50 units",
+    "price": "¥529"
+   },
+   {
+    "catalog": "R0174S",
+    "size": "100 units",
+    "price": "¥959"
+   },
+   {
+    "catalog": "R0174L",
+    "size": "500 units",
+    "price": "¥3,989"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0174-avrii",
+  "isoschizomer": [
+   "AspA2I",
+   "AvrBII",
+   "BlnI",
+   "BspA2I",
+   "XmaJI"
+  ],
+  "isoschizomerSame": [
+   "AspA2I",
+   "BlnI",
+   "XmaJI"
+  ],
+  "isocaudomer": [
+   "AhlI",
+   "AspA2I",
+   "AsuNHI",
+   "BcuI",
+   "BlnI",
+   "BmtI",
+   "BspOI",
+   "NheI",
+   "SpeI",
+   "XbaI",
+   "XmaJI"
+  ]
+ },
+ "BbsI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "BbsI-HF",
+    "label": "BbsI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BbsI",
+    "label": "BbsI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3539S",
+    "size": "300 units",
+    "price": "¥999"
+   },
+   {
+    "catalog": "R3539L",
+    "size": "1,500 units",
+    "price": "¥4,119"
+   },
+   {
+    "catalog": "R3539M",
+    "size": "1,000 units",
+    "price": "¥2,059"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3539-bbsi-hf",
+  "isoschizomer": [
+   "BbvII",
+   "Bbr7I",
+   "Bbv16II",
+   "Bco102II",
+   "BpiI",
+   "BpuAI",
+   "BsaVI",
+   "Bsc91I",
+   "BscKI",
+   "BspBS31I",
+   "BspIS4I",
+   "BspTS514I",
+   "BspVI",
+   "BstBS32I",
+   "BstTS5I",
+   "BstV2I",
+   "Rtr20I"
+  ],
+  "isoschizomerSame": [
+   "BbvII",
+   "BpiI",
+   "BstV2I"
+  ]
+ },
+ "BsaI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "BsaI-HFv2",
+    "label": "BsaI-HFv2 HF",
+    "hf": true
+   },
+   {
+    "name": "BsaI",
+    "label": "BsaI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Impaired by Some Combinations of Overlapping",
+   "cpg": "Blocked by Some Combinations of Overlapping"
+  },
+  "catalog": [
+   {
+    "catalog": "R3733V",
+    "size": "500 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R3733S",
+    "size": "1,000 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R3733L",
+    "size": "5,000 units",
+    "price": "¥4,009"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3733-bsai-hf-v2",
+  "isoschizomer": [
+   "Eco31I",
+   "Bli49I",
+   "Bli161I",
+   "Bli576II",
+   "Bli736I",
+   "Bli5508I",
+   "Bso31I",
+   "BspTNI",
+   "Bsu537I",
+   "Cfr56I",
+   "Eco42I",
+   "Eco51I",
+   "Eco95I",
+   "Eco97I",
+   "Eco101I",
+   "Eco120I",
+   "Eco127I",
+   "Eco129I",
+   "Eco155I",
+   "Eco156I"
+  ],
+  "isoschizomerSame": [
+   "Eco31I",
+   "Bso31I",
+   "BspTNI"
+  ]
+ },
+ "BsgI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "25%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ]
+ },
+ "BsmBI": {
+  "supplier": "NEB",
+  "reactionTemp": "55°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "25%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R0739S",
+    "size": "200 units",
+    "price": "¥1,039"
+   },
+   {
+    "catalog": "R0739L",
+    "size": "1,000 units",
+    "price": "¥4,329"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0739-bsmbi-v2",
+  "isoschizomer": [
+   "Esp3I",
+   "BstGZ53I",
+   "Esp16I",
+   "Esp23I"
+  ],
+  "isoschizomerSame": [
+   "Esp3I"
+  ]
+ },
+ "BsmI": {
+  "supplier": "NEB",
+  "reactionTemp": "65°C",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0134V",
+    "size": "250 units",
+    "price": "¥519"
+   },
+   {
+    "catalog": "R0134S",
+    "size": "500 units",
+    "price": "¥939"
+   },
+   {
+    "catalog": "R0134L",
+    "size": "2,500 units",
+    "price": "¥3,879"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0134-bsmi",
+  "isoschizomer": [
+   "Asp26HI",
+   "Asp27HI",
+   "Asp35HI",
+   "Asp36HI",
+   "Asp40HI",
+   "Asp50HI",
+   "BmaHI",
+   "BsaMI",
+   "BscCI",
+   "Mva1269I",
+   "PctI",
+   "Uba1382I",
+   "Uba1415I"
+  ],
+  "isoschizomerSame": [
+   "Mva1269I",
+   "PctI"
+  ]
+ },
+ "BspEI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "<10%"
+   }
+  ],
+  "methylation": {
+   "dam": "Blocked by Overlapping",
+   "dcm": "Not Sensitive",
+   "cpg": "Impaired"
+  },
+  "catalog": [
+   {
+    "catalog": "R0540V",
+    "size": "500 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R0540S",
+    "size": "1,000 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R0540L",
+    "size": "5,000 units",
+    "price": "¥4,009"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0540-bspei",
+  "isoschizomer": [
+   "BspMII",
+   "AccIII",
+   "Aor13HI",
+   "Bbf7411I",
+   "BbvAIII",
+   "Bla7920I",
+   "BlfI",
+   "BseAI",
+   "BsiGI",
+   "BsiMI",
+   "BsiOI",
+   "Bsp13I",
+   "Bsp228I",
+   "Bsp233I",
+   "Bsp508I",
+   "BspH226I",
+   "BstZ1I",
+   "BstZ3I",
+   "Bsu22I",
+   "Bsu23I"
+  ],
+  "isoschizomerSame": [
+   "BspMII",
+   "AccIII",
+   "Aor13HI",
+   "BseAI",
+   "Bsp13I",
+   "Kpn2I",
+   "MroI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "Kpn2I",
+   "KroI",
+   "MreI"
+  ]
+ },
+ "BspQI": {
+  "variants": [
+   {
+    "name": "BspQI-HF",
+    "label": "BspQI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BspQI",
+    "label": "BspQI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "50°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "SapI",
+   "LguI",
+   "PciSI",
+   "Sgr13350III",
+   "VpaK32I"
+  ],
+  "isoschizomerSame": [
+   "SapI",
+   "LguI",
+   "PciSI"
+  ]
+ },
+ "BsrGI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "BsrGI-HF",
+    "label": "BsrGI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BsrGI",
+    "label": "BsrGI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3575V",
+    "size": "500 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R3575S",
+    "size": "1,000 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R3575L",
+    "size": "5,000 units",
+    "price": "¥4,009"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3575-bsrgi-hf",
+  "isoschizomer": [
+   "Bsp1407I",
+   "AauI",
+   "BsmGI",
+   "BsmRI",
+   "Bst170I",
+   "BstAUI",
+   "Ssp4800I",
+   "SspBI"
+  ],
+  "isoschizomerSame": [
+   "Bsp1407I",
+   "BstAUI"
+  ],
+  "isocaudomer": [
+   "Acc65I",
+   "Asp718I",
+   "BsiWI",
+   "Bsp1407I",
+   "BstAUI",
+   "KpnI",
+   "Pfl23II",
+   "PspLI",
+   "SplI",
+   "TatI"
+  ]
+ },
+ "BstBI": {
+  "reactionTemp": "65°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "AsuII",
+   "AcaI",
+   "AcpI",
+   "Afl83I",
+   "Asp10HI",
+   "AviI",
+   "BimI",
+   "Bim19I",
+   "Bpu14I",
+   "BpuHI",
+   "BsiCI",
+   "Bsp82I",
+   "Bsp90I",
+   "Bsp101I",
+   "Bsp102I",
+   "Bsp104I",
+   "Bsp119I",
+   "Bsp148I",
+   "Bsp151I",
+   "Bsp241I"
+  ],
+  "isoschizomerSame": [
+   "AsuII",
+   "Bpu14I",
+   "Bsp119I",
+   "BspT104I",
+   "NspV",
+   "SfuI"
+  ]
+ },
+ "BstZ17I": {
+  "variants": [
+   {
+    "name": "BstZ17I-HF",
+    "label": "BstZ17I-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BstZ17I",
+    "label": "BstZ17I 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "SnaI",
+   "BspM90I",
+   "BssNAI",
+   "Bst1107I",
+   "BstBSI",
+   "VchO25I",
+   "XcaI"
+  ],
+  "isoschizomerSame": [
+   "BssNAI",
+   "Bst1107I"
+  ],
+  "neoschizomer": [
+   "SnaI"
+  ]
+ },
+ "BtgI": {
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "DsaI",
+   "BstDSI",
+   "TspBI"
+  ],
+  "isoschizomerSame": [
+   "DsaI",
+   "BstDSI"
+  ],
+  "isocaudomer": [
+   "AflIII",
+   "BstDSI",
+   "DsaI"
+  ]
+ },
+ "ClaI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "AagI",
+   "Apu16I",
+   "Asp14I",
+   "Asp37I",
+   "Asp86I",
+   "Asp123I",
+   "Asp130I",
+   "Asp707I",
+   "BanIII",
+   "BavCI",
+   "BazI",
+   "BbvAII",
+   "Bci29I",
+   "BciBI",
+   "BcmI",
+   "Bco79I",
+   "BdiI",
+   "BfrAI",
+   "Bli41I",
+   "Bli86I"
+  ],
+  "isoschizomerSame": [
+   "Bsa29I",
+   "BseCI",
+   "BshVI",
+   "BspDI",
+   "Bsu15I",
+   "BsuTUI"
+  ]
+ },
+ "DraI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0129V",
+    "size": "1,000 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R0129S",
+    "size": "2,000 units",
+    "price": "¥909"
+   },
+   {
+    "catalog": "R0129L",
+    "size": "10,000 units",
+    "price": "¥3,739"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0129-drai",
+  "isoschizomer": [
+   "AhaIII",
+   "PauAII",
+   "Srl19I",
+   "Srl61DI",
+   "Srl76DI",
+   "SruI"
+  ],
+  "isoschizomerSame": [
+   "AhaIII"
+  ]
+ },
+ "EagI": {
+  "variants": [
+   {
+    "name": "EagI-HF",
+    "label": "EagI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "EagI",
+    "label": "EagI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "XmaIII",
+   "AaaI",
+   "BseX3I",
+   "BsoDI",
+   "BstZI",
+   "EclXI",
+   "Eco52I",
+   "SenPT16I",
+   "TauII",
+   "Tsp504I"
+  ],
+  "isoschizomerSame": [
+   "XmaIII",
+   "BseX3I",
+   "BstZI",
+   "EclXI",
+   "Eco52I"
+  ],
+  "isocaudomer": [
+   "AcoI",
+   "ApaI",
+   "BseX3I",
+   "Bsp120I",
+   "BstZI",
+   "CciNI",
+   "CfrI",
+   "EaeI",
+   "EclXI",
+   "Eco52I",
+   "GdiII",
+   "NotI",
+   "PspOMI",
+   "XmaIII"
+  ]
+ },
+ "EcoRV": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "EcoRV-HF",
+    "label": "EcoRV-HF HF",
+    "hf": true
+   },
+   {
+    "name": "EcoRV",
+    "label": "EcoRV 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Impaired by Some Combinations of Overlapping"
+  },
+  "catalog": [
+   {
+    "catalog": "R3195V",
+    "size": "2,000 units",
+    "price": "¥449"
+   },
+   {
+    "catalog": "R3195S",
+    "size": "4,000 units",
+    "price": "¥819"
+   },
+   {
+    "catalog": "R3195L",
+    "size": "20,000 units",
+    "price": "¥3,339"
+   },
+   {
+    "catalog": "R3195M",
+    "size": "20,000 units",
+    "price": "¥3,339"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3195-ecorv-hf",
+  "isoschizomer": [
+   "Bsc217I",
+   "BshLI",
+   "BsoAI",
+   "Bsp16I",
+   "BstRI",
+   "CeqI",
+   "Eco17I",
+   "Eco32I",
+   "Eco178I",
+   "HjaI",
+   "HpyCI",
+   "Nan19573I",
+   "NflAI",
+   "NsiCI",
+   "Pac1110II",
+   "Pfl16I",
+   "PxyARI",
+   "Rma495II",
+   "Rma496II",
+   "Rma497II"
+  ],
+  "isoschizomerSame": [
+   "Eco32I"
+  ]
+ },
+ "FseI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "RigI"
+  ],
+  "isoschizomerSame": [
+   "RigI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "Kpn2I",
+   "KroI",
+   "MreI"
+  ]
+ },
+ "FspI": {
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "MstI",
+   "AcaIII",
+   "Acc16I",
+   "AosI",
+   "ApcTR183I",
+   "AviII",
+   "Bco6I",
+   "BsaTI",
+   "ClcII",
+   "CliII",
+   "FdiII",
+   "GspAII",
+   "NsbI",
+   "NspHIII",
+   "NspLI",
+   "NspMI",
+   "PamI",
+   "Pun14627I"
+  ],
+  "isoschizomerSame": [
+   "MstI",
+   "Acc16I",
+   "NsbI"
+  ]
+ },
+ "HincII": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked by Some Combinations of Overlapping"
+  },
+  "catalog": [
+   {
+    "catalog": "R0103V",
+    "size": "500 units",
+    "price": "¥479"
+   },
+   {
+    "catalog": "R0103S",
+    "size": "1,000 units",
+    "price": "¥869"
+   },
+   {
+    "catalog": "R0103L",
+    "size": "5,000 units",
+    "price": "¥3,539"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0103-hincii",
+  "isoschizomer": [
+   "HindII",
+   "ChuEII",
+   "Hin1160II",
+   "Hin1161II",
+   "HinJCI",
+   "MnnI"
+  ],
+  "isoschizomerSame": [
+   "HindII"
+  ]
+ },
+ "HpaI": {
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "25%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "BsaKI",
+   "BseII",
+   "BstEZ359I",
+   "BstHPI",
+   "KspAI",
+   "MwhI",
+   "SsrI",
+   "Uba1408II"
+  ],
+  "isoschizomerSame": [
+   "KspAI"
+  ]
+ },
+ "HphI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Blocked",
+   "dcm": "Blocked",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0158V",
+    "size": "500 units",
+    "price": "¥499"
+   },
+   {
+    "catalog": "R0158S",
+    "size": "1,000 units",
+    "price": "¥899"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0158-hphi",
+  "isoschizomer": [
+   "AsuHPI",
+   "NgoAXVI",
+   "NgoBVIII",
+   "NgoDVIII",
+   "NgoJVIII",
+   "NgoMVIII",
+   "SspD5I"
+  ],
+  "isoschizomerSame": [
+   "AsuHPI"
+  ],
+  "neoschizomer": [
+   "SspD5I"
+  ]
+ },
+ "KasI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "NarI",
+   "BbeI",
+   "BbeAI",
+   "R1.BbrUI",
+   "BinSII",
+   "DinI",
+   "Eco78I",
+   "EgeI",
+   "EheI",
+   "McaAI",
+   "MchI",
+   "Mly113I",
+   "MsaI",
+   "NamI",
+   "NdaI",
+   "NunII",
+   "PatAI",
+   "PluTI",
+   "PmnI",
+   "SfoI"
+  ],
+  "isoschizomerSame": [
+   "SspDI"
+  ],
+  "neoschizomer": [
+   "NarI",
+   "DinI",
+   "EgeI",
+   "EheI",
+   "Mly113I",
+   "PluTI",
+   "SfoI"
+  ],
+  "isocaudomer": [
+   "BfoI",
+   "BstH2I",
+   "HaeII",
+   "PluTI",
+   "SspDI"
+  ]
+ },
+ "MfeI": {
+  "variants": [
+   {
+    "name": "MfeI-HF",
+    "label": "MfeI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "MfeI",
+    "label": "MfeI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "MunI"
+  ],
+  "isoschizomerSame": [
+   "MunI"
+  ],
+  "isocaudomer": [
+   "AcsI",
+   "ApoI",
+   "EcoRI",
+   "MunI",
+   "XapI"
+  ]
+ },
+ "MscI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Blocked by Overlapping",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0534V",
+    "size": "125 units",
+    "price": "¥529"
+   },
+   {
+    "catalog": "R0534S",
+    "size": "250 units",
+    "price": "¥959"
+   },
+   {
+    "catalog": "R0534L",
+    "size": "1,250 units",
+    "price": "¥4,019"
+   },
+   {
+    "catalog": "R0534M",
+    "size": "1,250 units",
+    "price": "¥3,989"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0534-msci",
+  "isoschizomer": [
+   "BalI",
+   "Abr4039II",
+   "EcoA3III",
+   "EcoA26III",
+   "Fsy5DI",
+   "HauII",
+   "Ifl11159I",
+   "MlsI",
+   "Mlu31I",
+   "MluNI",
+   "Mox20I",
+   "Msp16I",
+   "Msp20I",
+   "Pme10692II",
+   "Sru10848I"
+  ],
+  "isoschizomerSame": [
+   "BalI",
+   "MlsI",
+   "MluNI",
+   "Mox20I",
+   "Msp20I"
+  ],
+  "neoschizomer": [
+   "HauII"
+  ]
+ },
+ "NarI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "BbeI",
+   "BbeAI",
+   "R1.BbrUI",
+   "BinSII",
+   "DinI",
+   "Eco78I",
+   "EgeI",
+   "EheI",
+   "KasI",
+   "McaAI",
+   "MchI",
+   "Mly113I",
+   "MsaI",
+   "NamI",
+   "NdaI",
+   "NunII",
+   "PatAI",
+   "PluTI",
+   "PmnI",
+   "SfoI"
+  ],
+  "isoschizomerSame": [
+   "Mly113I"
+  ],
+  "neoschizomer": [
+   "DinI",
+   "EgeI",
+   "EheI",
+   "KasI",
+   "PluTI",
+   "SfoI",
+   "SspDI"
+  ]
+ },
+ "NdeI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0111V",
+    "size": "2,000 units",
+    "price": "¥509"
+   },
+   {
+    "catalog": "R0111S",
+    "size": "4,000 units",
+    "price": "¥919"
+   },
+   {
+    "catalog": "R0111L",
+    "size": "20,000 units",
+    "price": "¥3,769"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0111-ndei",
+  "isoschizomer": [
+   "FauNDI",
+   "PfaAII",
+   "TrsKTIII"
+  ],
+  "isoschizomerSame": [
+   "FauNDI"
+  ]
+ },
+ "NruI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "NruI-HF",
+    "label": "NruI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "NruI",
+    "label": "NruI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "0%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Blocked by Overlapping",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R3192V",
+    "size": "500 units",
+    "price": "¥449"
+   },
+   {
+    "catalog": "R3192S",
+    "size": "1,000 units",
+    "price": "¥819"
+   },
+   {
+    "catalog": "R3192L",
+    "size": "5,000 units",
+    "price": "¥3,359"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3192-nrui-hf",
+  "isoschizomer": [
+   "AmaSI",
+   "Bsp68I",
+   "BtuMI",
+   "Mlu9273I",
+   "MluB2I",
+   "PspDI",
+   "RruI",
+   "SalDI",
+   "Sbo13I",
+   "Sna3286I",
+   "SpoI",
+   "Uba1117I",
+   "Uba1386I",
+   "VchO70I"
+  ],
+  "isoschizomerSame": [
+   "Bsp68I",
+   "BtuMI",
+   "RruI"
+  ]
+ },
+ "NsiI": {
+  "variants": [
+   {
+    "name": "NsiI-HF",
+    "label": "NsiI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "NsiI",
+    "label": "NsiI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "25%"
+   }
+  ],
+  "isoschizomer": [
+   "AvaIII",
+   "Asi372I",
+   "BfrBI",
+   "BfrCI",
+   "Csp68KIII",
+   "EcoT22I",
+   "Mph1103I",
+   "PinBI",
+   "Ppu10I",
+   "PxyJKI",
+   "SepI",
+   "SmuCI",
+   "SrlII",
+   "SspD5II",
+   "Uba1353I",
+   "Uba1367I",
+   "Uba1384I",
+   "Zsp2I"
+  ],
+  "isoschizomerSame": [
+   "EcoT22I",
+   "Mph1103I",
+   "Zsp2I"
+  ],
+  "neoschizomer": [
+   "AvaIII",
+   "Ppu10I"
+  ],
+  "isocaudomer": [
+   "Alw44I",
+   "ApaLI",
+   "BspMAI",
+   "EcoT22I",
+   "Mph1103I",
+   "Ppu10I",
+   "PstI",
+   "SbfI",
+   "SdaI",
+   "Sse8387I",
+   "VneI",
+   "Zsp2I"
+  ]
+ },
+ "PacI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0547V",
+    "size": "125 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R0547S",
+    "size": "250 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R0547L",
+    "size": "1,250 units",
+    "price": "¥3,999"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0547-paci"
+ },
+ "PciI": {
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "50%"
+   }
+  ],
+  "isoschizomer": [
+   "BspLU11I",
+   "PscI"
+  ],
+  "isoschizomerSame": [
+   "BspLU11I",
+   "PscI"
+  ],
+  "isocaudomer": [
+   "Bsp19I",
+   "BspHI",
+   "BspLU11I",
+   "BstNSI",
+   "CciI",
+   "NcoI",
+   "NspI",
+   "PaeI",
+   "PagI",
+   "PscI",
+   "SphI",
+   "XceI"
+  ]
+ },
+ "PmeI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "MssI"
+  ],
+  "isoschizomerSame": [
+   "MssI"
+  ]
+ },
+ "PvuI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "PvuI-HF",
+    "label": "PvuI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "PvuI",
+    "label": "PvuI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Blocked"
+  },
+  "catalog": [
+   {
+    "catalog": "R3150V",
+    "size": "250 units",
+    "price": "¥539"
+   },
+   {
+    "catalog": "R3150S",
+    "size": "500 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R3150L",
+    "size": "2,500 units",
+    "price": "¥4,049"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3150-pvui-hf",
+  "isoschizomer": [
+   "Afa22MI",
+   "Afa16RI",
+   "BmaI",
+   "BmaAI",
+   "BmaBI",
+   "BmaCI",
+   "BmaDI",
+   "BpvUI",
+   "BspCI",
+   "BstZ8I",
+   "Cas2I",
+   "Cfr51I",
+   "DrdIII",
+   "EagBI",
+   "EclJI",
+   "ErhB9I",
+   "Kpl79I",
+   "MvrI",
+   "NblI",
+   "Ple19I"
+  ],
+  "isoschizomerSame": [
+   "Ple19I"
+  ]
+ },
+ "PvuII": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "PvuII-HF",
+    "label": "PvuII-HF HF",
+    "hf": true
+   },
+   {
+    "name": "PvuII",
+    "label": "PvuII 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3151V",
+    "size": "2,500 units",
+    "price": "¥489"
+   },
+   {
+    "catalog": "R3151S",
+    "size": "5,000 units",
+    "price": "¥859"
+   },
+   {
+    "catalog": "R3151L",
+    "size": "25,000 units",
+    "price": "¥3,499"
+   },
+   {
+    "catalog": "R3151M",
+    "size": "25,000 units",
+    "price": "¥3,499"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3151-pvuii-hf",
+  "isoschizomer": [
+   "BamGI",
+   "BavI",
+   "BavAI",
+   "BavBI",
+   "Bsp153AI",
+   "BspM39I",
+   "BspO4I",
+   "Bth2350I",
+   "Cfr6I",
+   "DmaI",
+   "EclI",
+   "GspI",
+   "MziI",
+   "NmeRI",
+   "NsoJS138I",
+   "Pae17kI",
+   "Psp3I",
+   "Psp5I",
+   "Pun14627II",
+   "Pvu84II"
+  ]
+ },
+ "RsrII": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "CpoI",
+   "CspI",
+   "Rsr2I"
+  ],
+  "isoschizomerSame": [
+   "CpoI",
+   "CspI",
+   "Rsr2I"
+  ]
+ },
+ "SapI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R0569S",
+    "size": "250 units",
+    "price": "¥969"
+   },
+   {
+    "catalog": "R0569L",
+    "size": "1,250 units",
+    "price": "¥4,009"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0569-sapi",
+  "isoschizomer": [
+   "BspQI",
+   "LguI",
+   "PciSI",
+   "Sgr13350III",
+   "VpaK32I"
+  ],
+  "isoschizomerSame": [
+   "BspQI",
+   "LguI",
+   "PciSI"
+  ]
+ },
+ "SbfI": {
+  "supplier": "NEB",
+  "reactionTemp": "37°C",
+  "inactivation": "80°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r0642-sbfi",
+  "isoschizomer": [
+   "Sse8387I",
+   "SdaI"
+  ],
+  "isoschizomerSame": [
+   "Sse8387I",
+   "SdaI"
+  ],
+  "isocaudomer": [
+   "Alw44I",
+   "ApaLI",
+   "BspMAI",
+   "EcoT22I",
+   "Mph1103I",
+   "NsiI",
+   "Ppu10I",
+   "PstI",
+   "SdaI",
+   "Sse8387I",
+   "VneI",
+   "Zsp2I"
+  ]
+ },
+ "ScaI": {
+  "variants": [
+   {
+    "name": "ScaI-HF",
+    "label": "ScaI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "ScaI",
+    "label": "ScaI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "Acc113I",
+   "AflIV",
+   "Asp763I",
+   "AssI",
+   "BmcAI",
+   "Bpa34I",
+   "BshHI",
+   "BsoSI",
+   "BstMI",
+   "DpaI",
+   "Eco255I",
+   "LlaDI",
+   "NmeSI",
+   "PinI",
+   "RflFII",
+   "Uba1094I",
+   "Uba1158I",
+   "VchO49I",
+   "ZrmI"
+  ],
+  "isoschizomerSame": [
+   "BmcAI",
+   "ZrmI"
+  ]
+ },
+ "SexAI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "CsiI",
+   "MabI"
+  ],
+  "isoschizomerSame": [
+   "CsiI",
+   "MabI"
+  ]
+ },
+ "SfoI": {
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "NarI",
+   "BbeI",
+   "BbeAI",
+   "R1.BbrUI",
+   "BinSII",
+   "DinI",
+   "Eco78I",
+   "EgeI",
+   "EheI",
+   "KasI",
+   "McaAI",
+   "MchI",
+   "Mly113I",
+   "MsaI",
+   "NamI",
+   "NdaI",
+   "NunII",
+   "PatAI",
+   "PluTI",
+   "PmnI"
+  ],
+  "isoschizomerSame": [
+   "DinI",
+   "EgeI",
+   "EheI"
+  ],
+  "neoschizomer": [
+   "NarI",
+   "KasI",
+   "Mly113I",
+   "PluTI",
+   "SspDI"
+  ]
+ },
+ "SgrAI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "PsuNI",
+   "SvoI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "Kpn2I",
+   "KroI"
+  ]
+ },
+ "SgrDI": {
+  "isocaudomer": [
+   "AbsI",
+   "PaeR7I",
+   "PspXI",
+   "SalI",
+   "Sfr274I",
+   "SlaI",
+   "XhoI"
+  ]
+ },
+ "SnaBI": {
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "Bpu1831I",
+   "BstSNI",
+   "EciAI",
+   "Eco105I",
+   "Eco158II",
+   "SspJI",
+   "SspM1I",
+   "SspM2I",
+   "Uba1240I"
+  ],
+  "isoschizomerSame": [
+   "BstSNI",
+   "Eco105I"
+  ]
+ },
+ "SphI": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "SphI-HF",
+    "label": "SphI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "SphI",
+    "label": "SphI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "65°C for 20 minutes",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3182V",
+    "size": "250 units",
+    "price": "¥489"
+   },
+   {
+    "catalog": "R3182S",
+    "size": "500 units",
+    "price": "¥889"
+   },
+   {
+    "catalog": "R3182L",
+    "size": "2,500 units",
+    "price": "¥3,629"
+   },
+   {
+    "catalog": "R3182M",
+    "size": "2,500 units",
+    "price": "¥3,629"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3182-sphi-hf",
+  "isoschizomer": [
+   "Asp5HI",
+   "BbuI",
+   "BfuAII",
+   "BscOI",
+   "Bsp121I",
+   "BtgAII",
+   "CglAI",
+   "PaeI",
+   "PaeCI",
+   "PfaAIII",
+   "RspLKI",
+   "SpaHI",
+   "SpaXI",
+   "Uba1162I",
+   "Uba1226I",
+   "VchO68I"
+  ],
+  "isoschizomerSame": [
+   "PaeI"
+  ],
+  "isocaudomer": [
+   "Bsp19I",
+   "BspHI",
+   "BspLU11I",
+   "BstNSI",
+   "CciI",
+   "NcoI",
+   "NspI",
+   "PaeI",
+   "PagI",
+   "PciI",
+   "PscI",
+   "XceI"
+  ]
+ },
+ "SrfI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "0%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ]
+ },
+ "SspI": {
+  "variants": [
+   {
+    "name": "SspI-HF",
+    "label": "SspI-HF HF",
+    "hf": true
+   },
+   {
+    "name": "SspI",
+    "label": "SspI 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ]
+ },
+ "StuI": {
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "isoschizomer": [
+   "AatI",
+   "AehII",
+   "Asp78I",
+   "AspMI",
+   "ChyI",
+   "Eco147I",
+   "Eco1524I",
+   "GdiI",
+   "GobAI",
+   "NtaSI",
+   "PceI",
+   "PluI",
+   "Pme55I",
+   "Ppu13I",
+   "SarI",
+   "Sru30DI",
+   "SseBI",
+   "SsvI",
+   "SteI",
+   "Uba40I"
+  ],
+  "isoschizomerSame": [
+   "Eco147I",
+   "PceI",
+   "SseBI"
+  ]
+ },
+ "SwaI": {
+  "reactionTemp": "25°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "10%"
+   }
+  ],
+  "isoschizomer": [
+   "BstRZ246I",
+   "BstSWI",
+   "MspSWI",
+   "SmiI"
+  ],
+  "isoschizomerSame": [
+   "SmiI"
+  ]
+ },
+ "ZraI": {
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "25%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "AatII",
+   "AspJI",
+   "Ppu1253I",
+   "Ssp5230I"
+  ],
+  "neoschizomer": [
+   "AatII"
+  ]
+ },
+ "HinfI": {
+  "reactionTemp": "37°C",
+  "inactivation": "80°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Sensitive"
+  },
+  "isoschizomer": [
+   "CviBI",
+   "CviCI",
+   "CviDI",
+   "CviEI",
+   "CviFI",
+   "CviGI",
+   "FnuAI",
+   "HhaII",
+   "HpyIV",
+   "HpyAIV",
+   "Hpy87AI",
+   "HpyF2II",
+   "HpyF10II",
+   "HpyF18I",
+   "HpyF38I",
+   "HpyF44I",
+   "HpyF55II",
+   "HpyF60I",
+   "HpyF71III",
+   "HpyF72III"
+  ]
+ },
+ "EcoRII": {
+  "isoschizomer": [
+   "Acc38I",
+   "AcuII",
+   "AeuI",
+   "AglI",
+   "AjnI",
+   "AorI",
+   "ApaORI",
+   "ApyI",
+   "Asp2HI",
+   "AtuII",
+   "Atu1I",
+   "AtuBI",
+   "BciBII",
+   "BciT130I",
+   "BinSI",
+   "Bme2095I",
+   "BptI",
+   "BsaNI",
+   "Bse16I",
+   "Bse17I"
+  ],
+  "isoschizomerSame": [
+   "AjnI",
+   "Psp6I",
+   "PspGI"
+  ],
+  "neoschizomer": [
+   "BciT130I",
+   "BseBI",
+   "BstNI",
+   "Bst2UI",
+   "MvaI"
+  ]
+ },
+ "EheI": {
+  "isoschizomer": [
+   "NarI",
+   "BbeI",
+   "BbeAI",
+   "R1.BbrUI",
+   "BinSII",
+   "DinI",
+   "Eco78I",
+   "EgeI",
+   "KasI",
+   "McaAI",
+   "MchI",
+   "Mly113I",
+   "MsaI",
+   "NamI",
+   "NdaI",
+   "NunII",
+   "PatAI",
+   "PluTI",
+   "PmnI",
+   "SfoI"
+  ],
+  "isoschizomerSame": [
+   "DinI",
+   "EgeI",
+   "SfoI"
+  ],
+  "neoschizomer": [
+   "NarI",
+   "KasI",
+   "Mly113I",
+   "PluTI",
+   "SspDI"
+  ]
+ },
+ "EcoO109I": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "50%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "DraII",
+   "Kaz48kI",
+   "PssI",
+   "Uba1326I",
+   "VneAI"
+  ],
+  "isoschizomerSame": [
+   "DraII"
+  ],
+  "neoschizomer": [
+   "PssI"
+  ]
+ },
+ "HapII": {
+  "isoschizomer": [
+   "HpaII",
+   "Asp748I",
+   "Bco27I",
+   "BsaZI",
+   "BshMI",
+   "BsiSI",
+   "Bsp5I",
+   "Bsp47I",
+   "Bsp48I",
+   "Bsp116I",
+   "Bsp1591II",
+   "Bst40I",
+   "Bsu1192I",
+   "BsuFI",
+   "CboI",
+   "CceI",
+   "FinII",
+   "FpsJI",
+   "Hin2I",
+   "Hin5I"
+  ],
+  "isoschizomerSame": [
+   "HpaII",
+   "BsiSI",
+   "MspI"
+  ],
+  "neoschizomer": [
+   "Sth302II"
+  ]
+ },
+ "Hin6I": {
+  "isoschizomer": [
+   "HhaI",
+   "AspLEI",
+   "BbtI",
+   "BcaI",
+   "BspLAI",
+   "BstHHI",
+   "CcoP95I",
+   "CfoI",
+   "Csp1470I",
+   "FnuDIII",
+   "Hin7I",
+   "HinGUI",
+   "HinP1I",
+   "HinS1I",
+   "HinS2I",
+   "Hpy99III",
+   "HpyF10I",
+   "HsoI",
+   "HspAI",
+   "Mho2965I"
+  ],
+  "isoschizomerSame": [
+   "HinP1I",
+   "HspAI"
+  ],
+  "neoschizomer": [
+   "HhaI",
+   "AspLEI",
+   "BstHHI",
+   "CfoI"
+  ]
+ },
+ "Hin1II": {
+  "isoschizomer": [
+   "NlaIII",
+   "CviAII",
+   "FaeI",
+   "FatI",
+   "Hin8II",
+   "HpyCH4I",
+   "Hsp92II",
+   "UpaP162I"
+  ],
+  "isoschizomerSame": [
+   "NlaIII",
+   "FaeI",
+   "Hsp92II"
+  ],
+  "neoschizomer": [
+   "CviAII",
+   "FatI",
+   "UpaP162I"
+  ]
+ },
+ "Kpn2I": {
+  "isoschizomer": [
+   "BspMII",
+   "AccIII",
+   "Aor13HI",
+   "Bbf7411I",
+   "BbvAIII",
+   "Bla7920I",
+   "BlfI",
+   "BseAI",
+   "BsiGI",
+   "BsiMI",
+   "BsiOI",
+   "Bsp13I",
+   "Bsp228I",
+   "Bsp233I",
+   "Bsp508I",
+   "BspEI",
+   "BspH226I",
+   "BstZ1I",
+   "BstZ3I",
+   "Bsu22I"
+  ],
+  "isoschizomerSame": [
+   "BspMII",
+   "AccIII",
+   "Aor13HI",
+   "BseAI",
+   "Bsp13I",
+   "BspEI",
+   "MroI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr9I",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "KroI",
+   "MreI"
+  ]
+ },
+ "Cfr9I": {
+  "isoschizomer": [
+   "SmaI",
+   "AhyI",
+   "CfrJ4I",
+   "CphBI",
+   "EaeAI",
+   "EclRI",
+   "KteAI",
+   "Pac25I",
+   "PaeBI",
+   "PspAI",
+   "PspALI",
+   "TspMI",
+   "Uba1220I",
+   "Uba1393I",
+   "XcyI",
+   "XmaI",
+   "XmaCI"
+  ],
+  "isoschizomerSame": [
+   "TspMI",
+   "XmaI"
+  ],
+  "neoschizomer": [
+   "SmaI"
+  ],
+  "isocaudomer": [
+   "AccIII",
+   "AgeI",
+   "Aor13HI",
+   "AsiGI",
+   "BetI",
+   "BsaWI",
+   "Bse118I",
+   "BseAI",
+   "BshTI",
+   "Bsp13I",
+   "BspEI",
+   "BspMII",
+   "BsrFI",
+   "BssAI",
+   "Cfr10I",
+   "CspAI",
+   "FseI",
+   "Kpn2I",
+   "KroI",
+   "MreI"
+  ]
+ },
+ "Cfr13I": {
+  "isoschizomer": [
+   "AsuI",
+   "AhaB1I",
+   "ApuI",
+   "AspS9I",
+   "AvcI",
+   "Bac36I",
+   "Bal228I",
+   "BavAII",
+   "BavBII",
+   "Bce22I",
+   "Bfi105I",
+   "BmgT120I",
+   "BpsI",
+   "BsaSI",
+   "Bse54I",
+   "BshKI",
+   "BsiZI",
+   "Bsp1894I",
+   "BspBII",
+   "BspF4I"
+  ],
+  "isoschizomerSame": [
+   "AsuI",
+   "AspS9I",
+   "BmgT120I",
+   "PspPI",
+   "Sau96I"
+  ],
+  "neoschizomer": [
+   "FmuI",
+   "UnbI"
+  ]
+ },
+ "Bsp143I": {
+  "isoschizomer": [
+   "MboI",
+   "Asi256I",
+   "AspMDI",
+   "AsuMBI",
+   "Bbr02I",
+   "Bce243I",
+   "Bfi57I",
+   "BfiSHI",
+   "BfuCI",
+   "Bme12I",
+   "Bme2494I",
+   "BsaPI",
+   "BscFI",
+   "BscXII",
+   "BsmXII",
+   "BspI",
+   "Bsp9I",
+   "Bsp18I",
+   "Bsp49I",
+   "Bsp51I"
+  ],
+  "isoschizomerSame": [
+   "MboI",
+   "BssMI",
+   "BstMBI",
+   "DpnII",
+   "Kzo9I",
+   "NdeII",
+   "Sau3AI"
+  ],
+  "neoschizomer": [
+   "Asi256I",
+   "BstKTI",
+   "ChaI"
+  ]
+ },
+ "BsuRI": {
+  "isoschizomer": [
+   "HaeIII",
+   "AcaIV",
+   "Afl83II",
+   "Asp742I",
+   "AspTIII",
+   "AvrBI",
+   "Bal475I",
+   "Bal3006I",
+   "BanAI",
+   "Bce71I",
+   "Bco33I",
+   "BecAII",
+   "Bfi458I",
+   "BhaII",
+   "Bim19II",
+   "BliI",
+   "BluII",
+   "Bme46I",
+   "Bme74I",
+   "Bme361I"
+  ],
+  "isoschizomerSame": [
+   "HaeIII",
+   "BshFI",
+   "BsnI",
+   "BspANI"
+  ]
+ },
+ "VspI": {
+  "isoschizomer": [
+   "AseI",
+   "AsnI",
+   "BpoAI",
+   "CprJK722I",
+   "PbuMZI",
+   "PshBI",
+   "Srl8DI",
+   "Srl55DII",
+   "Srl65DI",
+   "Srr17I",
+   "Sru4DI"
+  ],
+  "isoschizomerSame": [
+   "AseI",
+   "PshBI"
+  ]
+ },
+ "XmaJI": {
+  "isoschizomer": [
+   "AvrII",
+   "AspA2I",
+   "AvrBII",
+   "BlnI",
+   "BspA2I"
+  ],
+  "isoschizomerSame": [
+   "AvrII",
+   "AspA2I",
+   "BlnI"
+  ],
+  "isocaudomer": [
+   "AhlI",
+   "AspA2I",
+   "AsuNHI",
+   "AvrII",
+   "BcuI",
+   "BlnI",
+   "BmtI",
+   "BspOI",
+   "NheI",
+   "SpeI",
+   "XbaI"
+  ]
+ },
+ "Bsp119I": {
+  "isoschizomer": [
+   "AsuII",
+   "AcaI",
+   "AcpI",
+   "Afl83I",
+   "Asp10HI",
+   "AviI",
+   "BimI",
+   "Bim19I",
+   "Bpu14I",
+   "BpuHI",
+   "BsiCI",
+   "Bsp82I",
+   "Bsp90I",
+   "Bsp101I",
+   "Bsp102I",
+   "Bsp104I",
+   "Bsp148I",
+   "Bsp151I",
+   "Bsp241I",
+   "BspH22I"
+  ],
+  "isoschizomerSame": [
+   "AsuII",
+   "Bpu14I",
+   "BspT104I",
+   "BstBI",
+   "NspV",
+   "SfuI"
+  ]
+ },
+ "Bsp120I": {
+  "isoschizomer": [
+   "ApaI",
+   "EciEI",
+   "PpeI",
+   "Psp30I",
+   "PspOMI",
+   "Uba1156I",
+   "Uba1157I",
+   "Uba1165I",
+   "Uba1202I",
+   "Uba1241I",
+   "Uba1368I"
+  ],
+  "isoschizomerSame": [
+   "PspOMI"
+  ],
+  "neoschizomer": [
+   "ApaI"
+  ],
+  "isocaudomer": [
+   "AcoI",
+   "ApaI",
+   "BseX3I",
+   "BstZI",
+   "CciNI",
+   "CfrI",
+   "EaeI",
+   "EagI",
+   "EclXI",
+   "Eco52I",
+   "GdiII",
+   "NotI",
+   "PspOMI",
+   "XmaIII"
+  ]
+ },
+ "CpoI": {
+  "isoschizomer": [
+   "RsrII",
+   "CspI",
+   "Rsr2I"
+  ],
+  "isoschizomerSame": [
+   "RsrII",
+   "CspI",
+   "Rsr2I"
+  ]
+ },
+ "Ecl136II": {
+  "isoschizomer": [
+   "SacI",
+   "BpuAmI",
+   "Ecl137I",
+   "EcoICRI",
+   "Eco53kI",
+   "MxaI",
+   "NasSI",
+   "Pfl18I",
+   "Psp124BI",
+   "ScoI",
+   "Sgr13350I",
+   "Ssm4I",
+   "Ssm5I",
+   "SstI",
+   "UcoMSI"
+  ],
+  "isoschizomerSame": [
+   "EcoICRI",
+   "Eco53kI"
+  ],
+  "neoschizomer": [
+   "SacI",
+   "Psp124BI",
+   "SstI",
+   "UcoMSI"
+  ]
+ },
+ "Eco105I": {
+  "isoschizomer": [
+   "SnaBI",
+   "Bpu1831I",
+   "BstSNI",
+   "EciAI",
+   "Eco158II",
+   "SspJI",
+   "SspM1I",
+   "SspM2I",
+   "Uba1240I"
+  ],
+  "isoschizomerSame": [
+   "SnaBI",
+   "BstSNI"
+  ]
+ },
+ "Eco147I": {
+  "isoschizomer": [
+   "StuI",
+   "AatI",
+   "AehII",
+   "Asp78I",
+   "AspMI",
+   "ChyI",
+   "Eco1524I",
+   "GdiI",
+   "GobAI",
+   "NtaSI",
+   "PceI",
+   "PluI",
+   "Pme55I",
+   "Ppu13I",
+   "SarI",
+   "Sru30DI",
+   "SseBI",
+   "SsvI",
+   "SteI",
+   "Uba40I"
+  ],
+  "isoschizomerSame": [
+   "StuI",
+   "PceI",
+   "SseBI"
+  ]
+ },
+ "MvaI": {
+  "isoschizomer": [
+   "EcoRII",
+   "Acc38I",
+   "AcuII",
+   "AeuI",
+   "AglI",
+   "AjnI",
+   "AorI",
+   "ApaORI",
+   "ApyI",
+   "Asp2HI",
+   "AtuII",
+   "Atu1I",
+   "AtuBI",
+   "BciBII",
+   "BciT130I",
+   "BinSI",
+   "Bme2095I",
+   "BptI",
+   "BsaNI",
+   "Bse16I"
+  ],
+  "isoschizomerSame": [
+   "BciT130I",
+   "BseBI",
+   "BstNI",
+   "Bst2UI"
+  ],
+  "neoschizomer": [
+   "EcoRII",
+   "AjnI",
+   "Psp6I",
+   "PspGI"
+  ]
+ },
+ "SgeI": {},
+ "BpiI": {
+  "isoschizomer": [
+   "BbvII",
+   "Bbr7I",
+   "BbsI",
+   "Bbv16II",
+   "Bco102II",
+   "BpuAI",
+   "BsaVI",
+   "Bsc91I",
+   "BscKI",
+   "BspBS31I",
+   "BspIS4I",
+   "BspTS514I",
+   "BspVI",
+   "BstBS32I",
+   "BstTS5I",
+   "BstV2I",
+   "Rtr20I"
+  ],
+  "isoschizomerSame": [
+   "BbvII",
+   "BbsI",
+   "BstV2I"
+  ]
+ },
+ "XmnI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "Asp700I",
+   "BbvAI",
+   "MroXI",
+   "PdmI",
+   "Psc2I",
+   "SynII"
+  ],
+  "isoschizomerSame": [
+   "Asp700I",
+   "MroXI",
+   "PdmI"
+  ]
+ },
+ "BstEII": {
+  "supplier": "NEB",
+  "variants": [
+   {
+    "name": "BstEII-HF",
+    "label": "BstEII-HF HF",
+    "hf": true
+   },
+   {
+    "name": "BstEII",
+    "label": "BstEII 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "reactionTime": "5-15分钟",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "methylation": {
+   "dam": "Not Sensitive",
+   "dcm": "Not Sensitive",
+   "cpg": "Not Sensitive"
+  },
+  "catalog": [
+   {
+    "catalog": "R3162V",
+    "size": "1,000 units",
+    "price": "¥479"
+   },
+   {
+    "catalog": "R3162S",
+    "size": "2,000 units",
+    "price": "¥869"
+   },
+   {
+    "catalog": "R3162L",
+    "size": "10,000 units",
+    "price": "¥3,539"
+   },
+   {
+    "catalog": "R3162M",
+    "size": "10,000 units",
+    "price": "¥3,539"
+   }
+  ],
+  "vendorUrl": "https://www.neb.cn/zh-cn/products/r3162-bsteii-hf",
+  "isoschizomer": [
+   "AcrII",
+   "AspAI",
+   "Bse59I",
+   "Bse64I",
+   "BseT9I",
+   "BseT10I",
+   "BsiKI",
+   "Bsp1591I",
+   "Bst31I",
+   "BstDI",
+   "BstPI",
+   "BstT9I",
+   "BstT10I",
+   "Cfr7I",
+   "Cfr19I",
+   "EcaI",
+   "Eci125I",
+   "Eco91I",
+   "EcoO65I",
+   "EcoO128I"
+  ],
+  "isoschizomerSame": [
+   "BstPI",
+   "Eco91I",
+   "EcoO65I",
+   "PspEI"
+  ]
+ },
+ "DdeI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "75%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "100%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "Bpa36II",
+   "BscPI",
+   "Bst295I",
+   "BstDEI",
+   "BstJZ301I",
+   "HpyCH4II",
+   "HpyF3I",
+   "HpyF4II",
+   "HpyF5I",
+   "HpyF6III",
+   "HpyF7I",
+   "HpyF9II",
+   "HpyF11I",
+   "HpyF13II",
+   "HpyF19I",
+   "HpyF21I",
+   "HpyF22II",
+   "HpyF24II",
+   "HpyF25I",
+   "HpyF27I"
+  ],
+  "isoschizomerSame": [
+   "BstDEI",
+   "HpyF3I"
+  ]
+ },
+ "DraIII": {
+  "variants": [
+   {
+    "name": "DraIII-HF",
+    "label": "DraIII-HF HF",
+    "hf": true
+   },
+   {
+    "name": "DraIII",
+    "label": "DraIII 常规",
+    "hf": false
+   }
+  ],
+  "reactionTemp": "37°C",
+  "inactivation": "不可热失活",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "50%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "AdeI",
+   "BstIZ316I"
+  ],
+  "isoschizomerSame": [
+   "AdeI"
+  ]
+ },
+ "XcmI": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "10%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "25%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ]
+ },
+ "Esp3I": {
+  "reactionTemp": "37°C",
+  "inactivation": "65°C",
+  "buffers": [
+   {
+    "name": "NEBuffer r1.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r2.1",
+    "activity": "100%"
+   },
+   {
+    "name": "NEBuffer r3.1",
+    "activity": "<10%"
+   },
+   {
+    "name": "rCutSmart缓冲液",
+    "activity": "100%"
+   }
+  ],
+  "isoschizomer": [
+   "BsmBI",
+   "BstGZ53I",
+   "Esp16I",
+   "Esp23I"
+  ],
+  "isoschizomerSame": [
+   "BsmBI"
+  ]
+ },
+ "SdaI": {
+  "isoschizomer": [
+   "Sse8387I",
+   "SbfI"
+  ],
+  "isoschizomerSame": [
+   "Sse8387I",
+   "SbfI"
+  ],
+  "isocaudomer": [
+   "Alw44I",
+   "ApaLI",
+   "BspMAI",
+   "EcoT22I",
+   "Mph1103I",
+   "NsiI",
+   "Ppu10I",
+   "PstI",
+   "SbfI",
+   "Sse8387I",
+   "VneI",
+   "Zsp2I"
+  ]
+ }
+}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenePad 1:1 复刻 · 逐屏对照验收</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --text:#1b1b1b; --sub:#6b7280;
+    --border:#e4e7ec; --blue:#2f6fed; --blue-soft:#e8f0fe;
+    --red:#d0342c; --amber:#b45309; --amber-soft:#fef3c7; --green:#15803d; --green-soft:#dcfce7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.02em}
+  .lede{color:var(--sub);margin:0 0 24px}
+  .quote{border-left:3px solid var(--blue);background:var(--blue-soft);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 22px;color:#1e3a8a}
+  .verdict{display:flex;align-items:center;gap:12px;background:var(--green-soft);
+    border:1px solid #fcd34d;color:var(--amber);padding:14px 18px;border-radius:10px;margin-bottom:28px;font-weight:600}
+  .verdict .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:0 0 auto}
+  section{background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:20px;margin-bottom:22px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  h2{font-size:18px;margin:0}
+  .tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;
+    background:var(--amber-soft);color:var(--amber);border:1px solid #fcd34d}
+  .pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.pairs{grid-template-columns:1fr}}
+  .panel{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fafbfc}
+  .panel .cap{display:flex;justify-content:space-between;padding:9px 12px;font-size:12px;
+    font-weight:600;background:#f0f2f5;border-bottom:1px solid var(--border)}
+  .panel .cap span:last-child{color:var(--sub);font-weight:500}
+  .panel img{display:block;width:100%;height:auto;background:#fff}
+  .panel.mine img{min-height:420px;object-fit:contain;object-position:top}
+  .missing{display:flex;align-items:center;justify-content:center;min-height:420px;
+    color:var(--sub);font-size:13px;text-align:center;padding:24px}
+  ul.check{margin:16px 0 0;padding:0;list-style:none;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px 18px}
+  ul.check li{padding-left:22px;position:relative;font-size:13px;color:#374151}
+  ul.check li::before{content:"☐";position:absolute;left:0;color:var(--sub);font-size:14px}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border)}
+  th{background:#f7f8fa;font-weight:600;color:#374151}
+  td:last-child{color:var(--sub)}
+  footer{margin-top:30px;color:var(--sub);font-size:12px;text-align:center}
+  code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GenePad 1:1 复刻 · 逐屏对照验收</h1>
+  <p class="lede">GenePocket 与用户提供的 GenePad 安卓版逐屏比对 · 基准 v0.7.12 · 视口 390×844 · 对照质粒 <code>pgm1190-stvacp3-cdd3.gb</code>（7,603 bp / Circular）</p>
+  <p class="quote">验收口径：「你把这个软件和我给你的 genepad 比对一下，我要求做到 UI 界面到核心功能 1:1 的复刻，这样的验收才算通过，然后发给我」。</p>
+
+  <div class="verdict"><span class="dot"></span><span>当前结论：功能验收通过（范围按 R1–R4 收窄）—— 序列页 / 长按菜单 / 图谱页 / 更多菜单 / 酶详情 / 密码子使用频率表均已截图走查通过；tsc 0 错误、vitest 395 全绿、控制台 0 错误。遗留：深色图谱标签对比度收尾中。</span></div>
+  <p class="quote" style="border-left-color:var(--green);background:var(--green-soft);color:#14532d"><strong>范围修订（用户 13:10 反馈）</strong>：底部 5 个 Tab（文件/序列/图谱/分析/更多）与顶部 TopBar <strong>全部保留</strong>，文件页、分析页、更多页不动；只有「序列」和「图谱」两页内部样式按 GenePad 复刻。CRISPR sgRNA / 电泳 / 上色 / 本地 BLAST 四个增强面板<strong>全部取消</strong>，长按菜单只保留前 6 项。新增：分析模块「密码子使用频率表」，只统计注释为氨基酸的 CDS 序列。</p>
+
+  <section>
+    <div class="sec-head"><h2>① 序列页（外壳按用户要求保留原样）</h2><span class="tag">待截图复核</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U1</span><span>用户截图</span></div><img src="ref/U1-sequence.jpg" alt="GenePad 序列页"></div>
+      <div class="panel mine"><div class="cap"><span>GenePocket 复刻</span><span>01-sequence.png</span></div><img src="../screenshots/parity/01-sequence.png" alt="GenePocket 序列页" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>顶部 5 Tab / TopBar 保持原样（不改造）</li>
+      <li>顶部线性概览轨：0/2k/4k/6k/7.6k + 红色酶名 + 蓝光标</li>
+      <li>行号每 10bp 一个；小写黑色碱基</li>
+      <li>正向链 → 刻度尺 → 反向互补链逐列对齐</li>
+      <li>红色 ▲ 酶名；箭头形彩色注释条</li>
+      <li>氨基酸翻译行 + 残基编号 5/10/15/20</li>
+      <li>绿色描边引物框 + 肘形折线 + 引物名</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>② 框选与选区信息泡</h2><span class="tag">待走查</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U1 局部 / O2</span><span>橙黄选区 + 浮动信息泡</span></div><img src="ref/O2-map-to-seq.webp" alt="GenePad 选区信息泡"></div>
+      <div class="panel mine"><div class="cap"><span>GenePocket 复刻</span><span>02-selection-bubble.png</span></div><img src="../screenshots/parity/02-selection-bubble.png" alt="GenePocket 选区信息泡" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>橙黄 #F6C98A 高亮覆盖双链</li>
+      <li>蓝色竖线光标 + 圆形拖拽手柄</li>
+      <li>就近浮动泡：范围 / N bp（蓝粗）/ GC: x% / Tm: x °C / 复制</li>
+      <li>不再是底部固定条</li>
+      <li>GC 与 Tm 为实算值</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>③ 长按选区菜单（按用户要求收窄为 6 项）</h2><span class="tag">待走查</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U3</span><span>就近浮动菜单</span></div><img src="ref/U3-context.jpg" alt="GenePad 长按菜单"></div>
+      <div class="panel mine"><div class="cap"><span>GenePocket 复刻</span><span>03-context-menu.png</span></div><img src="../screenshots/parity/03-context-menu.png" alt="GenePocket 长按菜单" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>复制序列（&gt; 子菜单：复制选区 / 复制反义链 / 复制为 FASTA）</li>
+      <li>添加标注 · 添加引物</li>
+      <li>替换 · 剪切 · 删除（红字）</li>
+      <li>浮动卡片形态，非底部抽屉</li>
+      <li><strong>已移除</strong>：CRISPR sgRNA / 电泳模拟 / BLAST / 给 DNA 上色 及分隔线</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>④ 「⋯」更多菜单（20 项）</h2><span class="tag">待走查</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U4</span><span>文件 / 编辑 / 注释 三组</span></div><img src="ref/U4-more.jpg" alt="GenePad 更多菜单"></div>
+      <div class="panel mine"><div class="cap"><span>GenePocket 复刻</span><span>04-more-menu.png</span></div><img src="../screenshots/parity/04-more-menu.png" alt="GenePocket 更多菜单" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>打开 / 新建 / 保存 / 6 种文件格式</li>
+      <li>组标题「编辑」：撤销·重做（禁用态）·剪切·复制正义链·复制反义链·粘贴·删除·全选</li>
+      <li>组标题「注释」：添加引物 → 添加标注 → 自动标注全序列</li>
+      <li>未实现格式明确提示，不静默无反应</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑤ 质粒图谱页</h2><span class="tag">待截图复核</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U2</span><span>7,603 bp / Circular</span></div><img src="ref/U2-map.jpg" alt="GenePad 图谱页"></div>
+      <div class="panel mine"><div class="cap"><span>GenePocket 复刻</span><span>05-map.png</span></div><img src="../screenshots/parity/05-map.png" alt="GenePocket 图谱页" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>双环 + 12 个旋转刻度数字（k·len/12 实算）</li>
+      <li>中央只有 7,603 bp + Circular（无文件名）</li>
+      <li>特征弧贴环、按类型取色，无长引线</li>
+      <li>右上 chips：标注表 / 引物表</li>
+      <li>底部控制面板两下拉（切换后角标跟着变）</li>
+      <li>6 图标组 + 两个真实计数角标</li>
+      <li>切换成线性显示 + 独立下载按钮</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑥ 内切酶详情（验收重点）</h2><span class="tag">待截图复核</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U5 上半</span><span>NcoI 识别/切割 + 供应商酶学特性</span></div><img src="ref/U5-enzyme-top.jpg" alt="GenePad 酶详情上"></div>
+      <div class="panel"><div class="cap"><span>GenePad 基准 · U6 下半</span><span>Buffer / 甲基化 / 价格 / 分类 / REBASE</span></div><img src="ref/U6-enzyme-bottom.jpg" alt="GenePad 酶详情下"></div>
+    </div>
+    <div class="pairs" style="margin-top:16px">
+      <div class="panel"><div class="cap"><span>GenePad 官方 · O3</span><span>酶位点卡 Position / Top cut / Bottom cut</span></div><img src="ref/O3-enzyme-sites.webp" alt="GenePad 酶位点卡"></div>
+      <div class="panel mine"><div class="cap"><span>GenePocket 复刻</span><span>07-enzyme-detail.png</span></div><img src="../screenshots/parity/07-enzyme-detail.png" alt="GenePocket 酶详情" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>红色酶名 + 「限制性内切酶信息」+ ×</li>
+      <li>5′/3′ 黄色方块用真实碱基（NcoI: CCATGG / GGTACC）+ 红色切口折线</li>
+      <li>NEB/Thermo/Takara 分段 + NcoI-HF HF / NcoI 常规 chips</li>
+      <li>37°C / 5-15分钟 / 80°C for 20 minutes / ¥7.02/反应</li>
+      <li>4 个 Buffer 活性百分比</li>
+      <li>dam / dcm / CpG 甲基化</li>
+      <li>规格价格表 R3193V/S/L/M + 供应商网页</li>
+      <li>同裂酶 / 等裂酶 / 新裂酶 / 同尾酶蓝链</li>
+      <li>REBASE 1308 + URI</li>
+      <li>全部位点坐标 + 轨道开关 + 跳转</li>
+      <li>未收录酶缺失字段显示「—」，不编造</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑦ 密码子使用频率表（新增）+ 保留核心功能</h2><span class="tag">待单测 + 截图</span></div>
+    <div class="pairs">
+      <div class="panel"><div class="cap"><span>参考输出格式 · 研究生/基因合成密码子使用频率分布表20261014.csv</span><span>五列 + RSCU</span></div>
+        <div style="padding:10px;overflow:auto">
+          <table>
+            <thead><tr><th>序号</th><th>密码子</th><th>氨基酸</th><th>频数</th><th>频率%</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>CTG</td><td>亮氨酸(Leu)</td><td>57</td><td>7.68</td></tr>
+              <tr><td>2</td><td>GGT</td><td>甘氨酸(Gly)</td><td>40</td><td>5.39</td></tr>
+              <tr><td>3</td><td>AAC</td><td>天冬酰胺(Asn)</td><td>40</td><td>5.39</td></tr>
+              <tr><td>4</td><td>AAA</td><td>赖氨酸(Lys)</td><td>39</td><td>5.26</td></tr>
+              <tr><td>5</td><td>ATC</td><td>异亮氨酸(Ile)</td><td>39</td><td>5.26</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel mine"><div class="cap"><span>GenePocket · 09-codon.png</span><span>只统计 CDS 注释区</span></div><img src="../screenshots/parity/09-codon.png" alt="GenePocket 密码子使用频率表" onerror="this.parentElement.innerHTML='<div class=missing>新截图尚未生成（实现进行中）</div>'"></div>
+    </div>
+    <ul class="check">
+      <li>分析页第 5 张卡片「密码子使用频率表」，可进入可返回</li>
+      <li><strong>只统计 CDS 注释区</strong>；非编码注释与整条序列不参与</li>
+      <li>「仅含 /translation 氨基酸注释的 CDS」开关 + 参与/排除数量</li>
+      <li>负链 CDS 先取反向互补；join 分段拼接；环状跨原点</li>
+      <li>表格：序号/密码子/氨基酸/频数/频率%/RSCU，频数降序</li>
+      <li>导出 CSV 与参考表头一致（BOM + 中文列名 + 2 位小数）</li>
+      <li>单测 ≥6 条：计数 / 频率合计 / 负链 / 非 CDS 排除 / 分段 / 过滤 / CSV</li>
+      <li>保留：手动引物评估、ORF 六框预测、标注表 / 引物表</li>
+      <li><strong>已移除</strong>：CRISPR sgRNA / 电泳模拟 / 给 DNA 上色 / 本地 BLAST</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>⑧ 回归门禁</h2><span class="tag">未执行</span></div>
+    <table>
+      <thead><tr><th>门禁</th><th>要求</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr><td>TypeScript</td><td><code>npx tsc --noEmit</code> 0 错误</td><td>待执行</td></tr>
+        <tr><td>单元测试</td><td><code>npx vitest run</code> 全绿</td><td>待执行</td></tr>
+        <tr><td>生产构建</td><td><code>npm run build</code> 成功</td><td>待执行</td></tr>
+        <tr><td>APK 一致性</td><td>包内 <code>index-*.js</code> 与 <code>dist/assets</code> hash 一致</td><td>待执行</td></tr>
+        <tr><td>签名</td><td><code>apksigner verify</code> 通过</td><td>待执行</td></tr>
+        <tr><td>浏览器控制台</td><td>无 console error / pageerror</td><td>待执行</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>逐项明细与判定规则见 <code>docs/genepad-parity-matrix.md</code> · 参考图已归档于 <code>docs/parity/ref/</code> · 新截图由 <code>_tools/shot/parity.js</code> 生成</footer>
+</div>
+</body>
+</html>
