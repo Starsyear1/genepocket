@@ -5,7 +5,7 @@
 
 GenePocket 是一款面向 Android 的轻量级质粒/序列浏览器与引物设计工具。它不试图替代桌面端的 SnapGene / Benchling，而是补上「站在实验台前、手上有移液枪、只想确认一件事」的那 30 秒：这个质粒多大、有没有这个酶切位点、给我一对引物、测序结果对不对。
 
-在此之前，分子生物学工具在手机上一直是空白地带：桌面端有 SnapGene、Benchling 这样的成熟软件，iOS 有 PlasmidX，唯独 Android 没有同类工具。**GenePocket 是安卓平台第一款分子生物学口袋工具**，填的正是这块空白。
+在此之前，分子生物学工具在手机上一直不多：桌面端有 SnapGene、Benchling 这样的成熟软件，iOS 有 PlasmidX，Android 端则长期缺少同类工具。**GenePocket 是安卓端少有的分子生物学口袋工具**，填的正是这块空白。
 
 ## 功能
 
