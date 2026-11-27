@@ -5,7 +5,7 @@
 | 产品 | GenePocket（手机端轻量级分子生物学 App） |
 | 文档 | ARCHITECTURE.md v1.0（架构设计 + 任务分解，二合一） |
 | 编写 | 高见远（架构师） |
-| 上游输入 | `docs/PRD.md` v1.0（57 条 P0）、GenePad 交接文档、`_ref/enzymes-neb.json`（197 酶）、`.dna` packet 规范 |
+| 上游输入 | `docs/PRD.md` v1.0（57 条 P0）、`_ref/enzymes-neb.json`（197 酶）、`.dna` packet 规范 |
 | 技术栈 | Vite 6 + React 18.3 + TS 5.6 + MUI 6 + Tailwind 3.4 + zustand 5 + idb-keyval + Capacitor 8 |
 | 交付目标 | Android 8.0+（minSdk 26）侧载 APK，包名 `cn.genepocket.app` |
 
@@ -45,7 +45,7 @@
 | **测序比对（20 kb × 3 kb ≤ 1 s）** | 全 DP O(nm) = 6×10⁷ 不可接受 | k-mer(k=12) 种子投票定位对角线 → banded affine Gotoh（band=64）精修，复杂度 O(n + band·m) ≈ 2×10⁵ cell |
 | **环形标签重叠** | 文字压字 | 角度区间贪心 + 径向分层 + `+N` 折叠（§5.5） |
 | **.dna 二进制** | 格式不透明 | 严格 packet 循环 + 每 packet try/catch + 未知类型静默跳过（§8.2） |
-| **弹层超屏 / 导航栏遮挡**（GenePad 老坑） | 反复打补丁 | 全局 `BottomSheet` 单一样板（≤85% 屏高、内部滚动、`env(safe-area-inset-bottom)`）；序列内容区底部恒定留白 32 dp |
+| **弹层超屏 / 导航栏遮挡**（移动端常见） | 反复打补丁 | 全局 `BottomSheet` 单一样板（≤85% 屏高、内部滚动、`env(safe-area-inset-bottom)`）；序列内容区底部恒定留白 32 dp |
 | **手势冲突**（选区 vs 返回 vs 滚动） | 误触 | 左右各 24 dp 死区 + `touch-action: pan-y` + 长按 150 ms 触发选区 + Pointer Events 统一鼠标/触摸 |
 
 ### 1.2 框架与库
@@ -1472,7 +1472,7 @@ export function parseSnapgeneDna(bytes: Uint8Array, fileName: string): ParsedFil
                            @type → FeatureType 映射（cds→cds, promoter→promoter, ...未知→'misc'）
                            @name → name；@directionality 1→1, 2→-1, 其余→0
                            <Segment range="0-9" color="#aabbcc"/> → start=0, end=10
-                             ★ SnapGene 是 0-based 半开，**不做 ±1 转换**（与 GenePad 的 1-based 模型不同，别抄错）
+                             ★ SnapGene 是 0-based 半开，**不做 ±1 转换**（本应用内部同为 0-based 半开，别抄错）
                              range 分隔符接受 '-' 与 ".."；多 Segment 合并为 min..max 外壳
                            <Q name="label|note|..."> → qualifiers
                            color 归一化为 #RRGGBB，非法值丢弃
