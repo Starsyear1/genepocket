@@ -6,7 +6,7 @@
  *   种子阶段把搜索空间压到一条对角线，精修只在 ±band（64）内做 DP，
  *   计算量从 n×m 降到 m×(2·band+1)。
  *
- * 半全局（glocal）：读段必须全长参与，参考两端 gap 不罚分（Sanger 读段是参考的子串）。
+ * 半全局（glocal）：读段必须全长参与，参考两端 gap 不罚分（测序读段是参考的子串）。
  */
 import type { AlignDiff, AlignOp, AlignOpKind, AlignResult, Range, Strand, Topology } from '../types';
 import { nowMs } from './format';
@@ -455,7 +455,7 @@ export function alignPair(
   const n = ref.length;
 
   /**
-   * 软剪切：Sanger 读段首尾常有几十个 N（低质量区）。它们既不该参与种子投票，
+   * 软剪切：测序读段首尾常有几十个 N（低质量区）。它们既不该参与种子投票，
    * 也不该计入 identity 的分母 —— 否则头部长一点就会整段定位失败（QA-08）。
    * 中段的 N 仍然照常按错配计入。
    */

@@ -422,7 +422,7 @@ export interface AlignResult {
   diagonal: number;
   seedVotes: number;
   elapsedMs: number;
-  /** 读段起点前被软剪切（不参与比对）的碱基数，例如 Sanger 读段的 N 头 */
+  /** 读段起点前被软剪切（不参与比对）的碱基数，例如测序读段的 N 头 */
   clippedStart?: number;
   /** 读段末尾被软剪切的碱基数（低质量尾部） */
   clippedEnd?: number;

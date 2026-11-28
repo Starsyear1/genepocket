@@ -1029,7 +1029,7 @@ index: Map<number, number[]>   // key = k-mer 编码，value = 在 query 中的�
 
 **阶段 3｜banded affine Gotoh 精修**
 - 参考窗口：`[d − band, d + m + band)`，裁剪到 `refScan` 范围内；`bw = 2·band + m`。
-- **半全局（glocal）**：query 必须全长参与；参考两端 gap 不罚分（Sanger 读段是参考的子串）。首行/首列初始化为 0，终点取末行（query 末尾）最大值。
+- **半全局（glocal）**：query 必须全长参与；参考两端 gap 不罚分（测序读段是参考的子串）。首行/首列初始化为 0，终点取末行（query 末尾）最大值。
 - 三矩阵 M/Ix/Iy，回溯方向压进 `Uint8Array((m+1)*(bw+1))`（每格 2 bit 存 `M/Ix/Iy` + 1 bit 存是否来自 gap open）。**内存为 1 byte/cell**：`3001 × 289 ≈ 867 KB`，可控。
 - 若 `m > 10 000`（超长读段）：先按 1 000 bp 切片分别比对再拼接（P1 才需要，P0 加断言拦截并提示）。
 
@@ -2017,7 +2017,7 @@ export async function chunked<T>(items: T[], size: number, fn: (chunk: T[]) => v
 | A1 | 常用酶数量 | 用 `c === 1` 筛出 **74** 个（不是决策表里估的「约 60」）。UI 上「常用酶」分组标题显示实时计数 | 只改 `data/enzymes.ts` 的一行过滤条件；文案用 `{{n}}` 插值，零硬编码 |
 | A2 | GenBank `join()` 带真实间隙 | P0 合并为 `min..max` 外壳，间隙被吞（视觉上是一段连续特征） | `parseGenBankLocation` 内部；P1 可加 `segments[]` 字段，模型已预留位置（`Feature` 加可选 `segments` 即可） |
 | A3 | 环状跨原点表示 | `end` 允许 > `length`（§4.3），不用 `start > end` | 全局坐标不变量；改动成本极高，**必须在 T03 前定案，后期不允许变更** |
-| A4 | 比对算法 | k-mer 种子 + banded affine Gotoh（band=64，半全局，自由端 gap） | 若 Sanger 读段含 >64 bp 的大片段 indel 会失败；P1 可提高 band 或加「大 indel 二次补救」 |
+| A4 | 比对算法 | k-mer 种子 + banded affine Gotoh（band=64，半全局，自由端 gap） | 若测序读段含 >64 bp 的大片段 indel 会失败；P1 可提高 band 或加「大 indel 二次补救」 |
 | A5 | 撤销实现 | 混合：序列 splice delta + 特征/引物数组快照，上限 30 | §7.4 已给出取舍依据 |
 | A6 | 导航 | 不用 router，`tab` + `subPage` 两层 + Android 返回键映射 | 若要加页面（例如 P1 多标签页），扩展 `subPage` 枚举即可 |
 | A7 | 标签页 / 多文件 | P0 同时只开一个文档（P1-FL-01 才做多标签） | `docStore.current` 是单值；P1 改成 `docs: Record<id, doc>` + `activeId` |

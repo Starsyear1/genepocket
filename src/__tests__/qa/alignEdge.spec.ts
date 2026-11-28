@@ -67,7 +67,7 @@ describe('QA 比对边界｜读段含 N', () => {
     expect(got.identity).toBeGreaterThan(80);
   });
 
-  it('尾随 50 个 N：仍能定位（Sanger 常见低质量尾部）', () => {
+  it('尾随 50 个 N：仍能定位（测序常见低质量尾部）', () => {
     const read = `${core}${'N'.repeat(50)}`;
     const r = alignPair(PLASMID_SEQ, read, 'circular');
     expect(r).not.toBeNull();
@@ -79,7 +79,7 @@ describe('QA 比对边界｜读段含 N', () => {
     const r = alignPair(PLASMID_SEQ, read, 'circular');
     expect(r).not.toBeNull();
     const got = r as NonNullable<typeof r>;
-    // 修复后语义：头尾 N 是 soft-clip（Sanger 低质量区），不是错配
+    // 修复后语义：头尾 N 是 soft-clip（测序低质量区），不是错配
     expect(got.clippedStart).toBe(30);
     expect(got.mismatchCount).toBe(0);
     expect(got.identity).toBeGreaterThanOrEqual(99);

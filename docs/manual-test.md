@@ -8,7 +8,7 @@
 > **测试数据**（仓库内自带，无需外网）：
 > - `sample/pGP-EGFP.gb`：4,732 bp 环状，含 `source` + 10 条注释（3 条 `complement` 反向、2 条 `primer_bind`；`enhancer` 1..304 / `promoter` 305..601 / `misc_feature` 602..700 / `CDS` 700..1422 / `polyA_signal` 1423..1650 / `promoter`(rev) 1700..1900 / `CDS`(rev) 1950..2750 / `rep_origin`(rev) 2900..3500 / `primer_bind` 305..325 / `primer_bind`(rev) 1400..1420）。
 > - 酶切期望值（QA 用脚本独立手算，用于核对 EN-02）：EcoRI **1**（@641）、BamHI **1**（@661）、NcoI **1**（@1073）、XhoI **3**（715/1451/3212）、HindIII **4**（681/1530/4120/4553）、BsaI **3**（3160/3180 正链 + 2776 负链）、SmaI 2、KpnI 2、SalI 2、SacI 2、ApaI 2、XbaI 3、NotI/PstI/NheI/SphI **0**。
-> - 需要自备：一个 ≥ 40 kb 的线状 `.gb`、≥ 5 个真实 `.dna`（环状/线状各 ≥ 1）、2 Mb 序列（可用 `scripts/` 或 `sample/make_demo_plasmid.py` 扩展生成）、一个 Sanger `.fasta`（≥ 600 bp）、一个 2 条记录的 `.fasta`、一个截断的 `.gb`、一个 `.pdf`、一个空文件。
+> - 需要自备：一个 ≥ 40 kb 的线状 `.gb`、≥ 5 个真实 `.dna`（环状/线状各 ≥ 1）、2 Mb 序列（可用 `scripts/` 或 `sample/make_demo_plasmid.py` 扩展生成）、一个测序 `.fasta`（≥ 600 bp）、一个 2 条记录的 `.fasta`、一个截断的 `.gb`、一个 `.pdf`、一个空文件。
 
 ---
 
