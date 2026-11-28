@@ -438,7 +438,7 @@ function LaunchCover({ fading }: { fading: boolean }): JSX.Element {
     >
       <Box
         component="img"
-        src="./icon-192.png"
+        src="./dna-192.png"
         alt=""
         sx={{
           width: 76,
