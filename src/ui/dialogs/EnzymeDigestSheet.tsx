@@ -8,12 +8,14 @@
  */
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import ScienceIcon from '@mui/icons-material/Science';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import IconButton from '@mui/material/IconButton';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -28,6 +30,7 @@ import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 import type { EnzymeSite, Range, SavedDigest, SequenceDoc } from '../../types';
 import BottomSheet from '../components/BottomSheet';
+import GelSimulationDialog, { type GelLaneInput } from './GelSimulationDialog';
 
 export interface EnzymeDigestSheetProps {
   open: boolean;
@@ -99,6 +102,7 @@ export function EnzymeDigestSheet(props: EnzymeDigestSheetProps): JSX.Element {
   const seqLength = props.doc.seqLength;
   const language = useUiStore((state) => state.language);
   const [confirmed, setConfirmed] = useState(false);
+  const [gelOpen, setGelOpen] = useState(false);
 
   const enzymeKey = props.enzymeNames.join('|');
   const compat = useMemo(() => analyzeDigest(props.enzymeNames), [enzymeKey]);
@@ -121,6 +125,12 @@ export function EnzymeDigestSheet(props: EnzymeDigestSheetProps): JSX.Element {
       .filter((item): item is NonNullable<typeof item> => item !== null);
     return digestFragments(inputs, seqLength, props.doc.topology);
   }, [props.enzymeNames, props.sitesByEnzyme, props.doc.topology, seqLength]);
+
+  /** 电泳模拟：只画当前反应（多酶时仅组合泳道，不再逐酶显示单酶切） */
+  const gelLanes = useMemo<GelLaneInput[]>(
+    () => [{ label: props.enzymeNames.join(' + ') || 'Digest', fragments }],
+    [props.enzymeNames, fragments],
+  );
 
   /** 单酶切只关心片段，切点没有信息量，不显示这一列 */
   const singleEnzyme = props.enzymeNames.length <= 1;
@@ -152,11 +162,28 @@ export function EnzymeDigestSheet(props: EnzymeDigestSheetProps): JSX.Element {
         </Box>
       }
     >
-      <Box sx={{ mb: 1 }}>
-        <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{t('enzyme.digestTitle')}</Typography>
-        <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
-          {props.enzymeNames.join(' + ')} · {t('enzyme.digestFragmentCount', { n: fragments.length })}
-        </Typography>
+      <Box sx={{ mb: 1, display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+        <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{t('enzyme.digestTitle')}</Typography>
+          <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
+            {props.enzymeNames.join(' + ')} · {t('enzyme.digestFragmentCount', { n: fragments.length })}
+          </Typography>
+        </Box>
+        <Tooltip title={gpT('gp.gel.open', '查看电泳模拟图', 'Open gel simulation')}>
+          <span>
+            <Button
+              size="small"
+              variant="outlined"
+              aria-label={gpT('gp.gel.open', '查看电泳模拟图', 'Open gel simulation')}
+              disabled={fragments.length === 0}
+              startIcon={<ScienceIcon fontSize="small" />}
+              onClick={() => setGelOpen(true)}
+              sx={{ mt: -0.25, minHeight: 32, fontSize: 11, whiteSpace: 'nowrap' }}
+            >
+              {gpT('gp.gel.button', '电泳', 'Gel')}
+            </Button>
+          </span>
+        </Tooltip>
       </Box>
 
       {compat.messages.length > 0 && (
@@ -295,6 +322,12 @@ export function EnzymeDigestSheet(props: EnzymeDigestSheetProps): JSX.Element {
       <Typography sx={{ fontSize: 11, color: tokens.text.secondary, mt: 1 }}>
         {t('enzyme.digestJumpHint')}
       </Typography>
+      <GelSimulationDialog
+        open={gelOpen}
+        onClose={() => setGelOpen(false)}
+        enzymeLabel={props.enzymeNames.join(' + ')}
+        lanes={gelLanes}
+      />
     </BottomSheet>
   );
 }
@@ -302,15 +335,65 @@ export function EnzymeDigestSheet(props: EnzymeDigestSheetProps): JSX.Element {
 export interface EnzymeDigestRecordsSheetProps {
   open: boolean;
   digests: readonly SavedDigest[];
+  doc: SequenceDoc;
+  /** 已计算的位点集合（analysisStore.sitesByEnzyme） */
+  sitesByEnzyme: Record<string, EnzymeSite[]>;
   onClose: () => void;
   onOpen: (digest: SavedDigest) => void;
   onDelete: (digest: SavedDigest) => void;
+}
+
+/** 把一组合酶名换算成一条电泳泳道 */
+function digestLane(
+  names: readonly string[],
+  sitesByEnzyme: Record<string, EnzymeSite[]>,
+  seqLength: number,
+  topology: SequenceDoc['topology'],
+): GelLaneInput | null {
+  const inputs = names
+    .map((name) => {
+      const enzyme = getEnzyme(name);
+      if (enzyme === undefined) {
+        return null;
+      }
+      return {
+        name: enzyme.name,
+        overhang: enzyme.overhang,
+        sites: sitesByEnzyme[enzyme.name] ?? [],
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null);
+  if (inputs.length === 0) {
+    return null;
+  }
+  return { label: names.join(' + '), fragments: digestFragments(inputs, seqLength, topology) };
 }
 
 /** 已保存的酶切反应记录 */
 export function EnzymeDigestRecordsSheet(props: EnzymeDigestRecordsSheetProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
+  const [gel, setGel] = useState<{ label: string; lanes: GelLaneInput[] } | null>(null);
+
+  const openGel = (digest: SavedDigest): void => {
+    const lane = digestLane(digest.enzymes, props.sitesByEnzyme, props.doc.seqLength, props.doc.topology);
+    if (lane !== null) {
+      setGel({ label: digest.enzymes.join(' + '), lanes: [lane] });
+    }
+  };
+
+  /** 把全部已保存记录合并到同一张电泳图（每条记录一条泳道） */
+  const openMergedGel = (): void => {
+    const lanes = props.digests
+      .map((digest) => digestLane(digest.enzymes, props.sitesByEnzyme, props.doc.seqLength, props.doc.topology))
+      .filter((lane): lane is GelLaneInput => lane !== null);
+    if (lanes.length > 0) {
+      setGel({
+        label: gpT('gp.gel.records', '已保存的酶切记录', 'Saved digest records'),
+        lanes,
+      });
+    }
+  };
 
   return (
     <BottomSheet
@@ -322,11 +405,28 @@ export function EnzymeDigestRecordsSheet(props: EnzymeDigestRecordsSheetProps): 
         </Button>
       }
     >
-      <Box sx={{ mb: 1 }}>
-        <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{t('enzyme.records')}</Typography>
-        <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
-          {t('enzyme.recordsHint')}
-        </Typography>
+      <Box sx={{ mb: 1, display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+        <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+          <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{t('enzyme.records')}</Typography>
+          <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
+            {t('enzyme.recordsHint')}
+          </Typography>
+        </Box>
+        <Tooltip title={gpT('gp.gel.mergeRecords', '把已保存记录合并成一张电泳图', 'Merge saved records into one gel')}>
+          <span>
+            <Button
+              size="small"
+              variant="outlined"
+              aria-label={gpT('gp.gel.mergeRecords', '把已保存记录合并成一张电泳图', 'Merge saved records into one gel')}
+              disabled={props.digests.length === 0}
+              startIcon={<ScienceIcon fontSize="small" />}
+              onClick={openMergedGel}
+              sx={{ mt: -0.25, minHeight: 32, fontSize: 11, whiteSpace: 'nowrap' }}
+            >
+              {gpT('gp.gel.button', '电泳', 'Gel')}
+            </Button>
+          </span>
+        </Tooltip>
       </Box>
       {props.digests.length === 0 ? (
         <Typography sx={{ py: 4, textAlign: 'center', fontSize: 13, color: tokens.text.secondary }}>
@@ -368,6 +468,15 @@ export function EnzymeDigestRecordsSheet(props: EnzymeDigestRecordsSheetProps): 
                   </Typography>
                 </Box>
               </ButtonBase>
+              <Tooltip title={gpT('gp.gel.open', '查看电泳模拟图', 'Open gel simulation')}>
+                <IconButton
+                  size="small"
+                  aria-label={gpT('gp.gel.open', '查看电泳模拟图', 'Open gel simulation')}
+                  onClick={() => openGel(digest)}
+                >
+                  <ScienceIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
               <IconButton
                 size="small"
                 aria-label={t('enzyme.recordsDelete')}
@@ -380,6 +489,12 @@ export function EnzymeDigestRecordsSheet(props: EnzymeDigestRecordsSheetProps): 
           ))}
         </Box>
       )}
+      <GelSimulationDialog
+        open={gel !== null}
+        onClose={() => setGel(null)}
+        enzymeLabel={gel?.label ?? ''}
+        lanes={gel?.lanes ?? []}
+      />
     </BottomSheet>
   );
 }

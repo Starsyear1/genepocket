@@ -38,6 +38,7 @@ import Toast from './components/Toast';
 import TabBar from './components/TabBar';
 import GpOverlays from './gp/GpOverlays';
 import AlignPage from './pages/AlignPage';
+import MultiAlignPage from './pages/MultiAlignPage';
 import AnalyzePage from './pages/AnalyzePage';
 import EnzymePage from './pages/EnzymePage';
 import FilesPage from './pages/FilesPage';
@@ -319,6 +320,9 @@ export function AppShell(): JSX.Element {
     }
     if (subPage === 'align') {
       return <AlignPage />;
+    }
+    if (subPage === 'multialign') {
+      return <MultiAlignPage />;
     }
     if (subPage === 'orf') {
       return <OrfPage />;

@@ -5,6 +5,7 @@
  */
 import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import BiotechIcon from '@mui/icons-material/Biotech';
 import BookmarkAddIcon from '@mui/icons-material/BookmarkAdd';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -305,6 +306,13 @@ export function ContextMenuOverlay(props: ContextMenuOverlayProps): JSX.Element 
           label={gpT('gp.ctx.addPrimer', '添加引物', 'Add Primer')}
           dense
           onClick={go(() => openOverlay('primerEditor', { range }))}
+        />
+        {/* 3.2 分析蛋白序列：翻译选区并给出多肽性质 */}
+        <GpMenuRow
+          icon={<BiotechIcon sx={{ fontSize: 17 }} />}
+          label={gpT('gp.ctx.peptide', '分析蛋白序列', 'Analyze protein')}
+          dense
+          onClick={needRange((r) => useUiStore.getState().openPeptide(r))}
         />
         {/* 3.5 保存为选区：自动统计碱基数，计算器里可一键取用 */}
         <GpMenuRow

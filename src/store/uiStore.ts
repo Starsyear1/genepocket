@@ -55,6 +55,7 @@ export type SubPageId =
   | 'enzyme'
   | 'primer'
   | 'align'
+  | 'multialign'
   | 'orf'
   | 'settings'
   | 'codon'
@@ -153,6 +154,8 @@ export interface UiState {
   enzymeEmphasis: string[];
   search: SearchState;
   dialog: DialogId;
+  /** 多肽分析的目标选区（null = 关闭弹窗） */
+  peptideRange: Range | null;
   editingFeatureId: string | null;
   /** 图谱页选中的特征/引物 id */
   selectedMapId: string | null;
@@ -203,6 +206,9 @@ export interface UiActions {
   stepSearch: (delta: number) => void;
   setDialog: (dialog: DialogId) => void;
   closeDialog: () => void;
+  /** 打开序列选区的多肽分析弹窗 */
+  openPeptide: (range: Range) => void;
+  closePeptide: () => void;
   setEditingFeature: (id: string | null) => void;
   setSelectedMapId: (id: string | null) => void;
   openConfirm: (input: Omit<ConfirmState, 'open'>) => void;
@@ -253,6 +259,7 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
   enzymeEmphasis: [],
   search: EMPTY_SEARCH,
   dialog: null,
+  peptideRange: null,
   editingFeatureId: null,
   selectedMapId: null,
   confirm: { open: false, title: '', body: '', destructive: false, onConfirm: null },
@@ -307,6 +314,7 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
       tab,
       subPage: null,
       dialog: null,
+      peptideRange: null,
       search: EMPTY_SEARCH,
       enzymeEmphasis: [],
     });
@@ -323,6 +331,10 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
       return true;
     }
     const state = get();
+    if (state.peptideRange !== null) {
+      set({ peptideRange: null });
+      return true;
+    }
     if (state.confirm.open) {
       set({ confirm: { ...state.confirm, open: false, onConfirm: null } });
       return true;
@@ -605,6 +617,14 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
 
   closeDialog: () => {
     set({ dialog: null, editingFeatureId: null });
+  },
+
+  openPeptide: (range) => {
+    set({ peptideRange: range });
+  },
+
+  closePeptide: () => {
+    set({ peptideRange: null });
   },
 
   setEditingFeature: (id) => {

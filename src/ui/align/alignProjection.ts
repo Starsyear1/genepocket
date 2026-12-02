@@ -17,6 +17,8 @@ export interface AlignColumn {
   symbol: '‖' | '∴' | '-';
   /** 该列对应的参考坐标（0-based；插入列沿用前一列） */
   refPos: number;
+  /** 该列对应的读段坐标（0-based，已按比对方向定向；占位列沿用当前位置） */
+  queryPos: number;
 }
 
 export interface AlignWindow {
@@ -49,13 +51,14 @@ export function projectAlignment(
           queryBase: oriented[queryPos] ?? '-',
           symbol: '-',
           refPos: Math.max(0, refPos - 1),
+          queryPos,
         });
         queryPos += 1;
         continue;
       }
       const refBase = reference[refPos % refLength] ?? 'N';
       if (op.kind === 'D') {
-        columns.push({ refBase, queryBase: '-', symbol: '-', refPos });
+        columns.push({ refBase, queryBase: '-', symbol: '-', refPos, queryPos });
         refPos += 1;
         continue;
       }
@@ -65,6 +68,7 @@ export function projectAlignment(
         queryBase,
         symbol: refBase.toUpperCase() === queryBase.toUpperCase() ? '‖' : '∴',
         refPos,
+        queryPos,
       });
       refPos += 1;
       queryPos += 1;

@@ -3,6 +3,7 @@
  */
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Checkbox from '@mui/material/Checkbox';
@@ -10,17 +11,22 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { findAutoAnnotationCandidates, type AnnotationCandidate } from '../../../core/autoAnnotate';
 import { rangeLength, sliceRange } from '../../../core/coords';
 import { minPrimerMismatch } from '../../../core/approxMatch';
 import { formatDateTime, formatGc, formatLength, formatRange, groupThousands } from '../../../core/format';
 import { gcContent } from '../../../core/seq';
 import { calculateTm } from '../../../core/tm';
 import { gpT } from '../../../i18n/gp';
+import { featureColorFor } from '../../../io/colorMap';
 import { writeClipboard } from '../../../native/clipboard';
 import { useAnalysisStore } from '../../../store/analysisStore';
 import { useDocStore } from '../../../store/docStore';
+import { activeFeatureEntries, useFeatureLibraryStore } from '../../../store/featureLibraryStore';
 import { useUiStore } from '../../../store/uiStore';
+import { useThemeMode } from '../../../theme/ThemeProvider';
 import type { Feature, Primer } from '../../../types';
+import AutoAnnotateDialog from '../../dialogs/AutoAnnotateDialog';
 import { gpFeatureColor } from '../gp';
 import { closeOverlay, openOverlay } from './actions';
 import {
@@ -186,10 +192,66 @@ export function AnnotationsOverlay({
   const goSubPage = useUiStore((s) => s.goSubPage);
   const setFocusBase = useUiStore((s) => s.setFocusBase);
   const setHighlight = useUiStore((s) => s.setHighlight);
+  const showToast = useUiStore((s) => s.showToast);
+  const { resolvedMode } = useThemeMode();
+  const libraryCustom = useFeatureLibraryStore((s) => s.custom);
+  const libraryDisabled = useFeatureLibraryStore((s) => s.disabledBuiltinIds);
+  const libraryOverrides = useFeatureLibraryStore((s) => s.builtinOverrides);
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<TableRow | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [autoOpen, setAutoOpen] = useState(false);
+  const [autoCandidates, setAutoCandidates] = useState<AnnotationCandidate[]>([]);
   const isPrimers = mode === 'primers';
+
+  /** 用当前启用的标签库扫描全序列，打开勾选确认 */
+  const runAutoAnnotate = (): void => {
+    if (doc === null) {
+      return;
+    }
+    const entries = activeFeatureEntries({
+      custom: libraryCustom,
+      disabledBuiltinIds: libraryDisabled,
+      builtinOverrides: libraryOverrides,
+    });
+    const found = findAutoAnnotationCandidates({
+      sequence: doc.sequence,
+      topology: doc.topology,
+      features: doc.features,
+      entries,
+    });
+    setAutoCandidates(found);
+    setAutoOpen(true);
+  };
+
+  /** 把勾选的候选写成标注（一次提交，可整体撤销） */
+  const applyAutoAnnotate = (picked: AnnotationCandidate[]): void => {
+    if (doc === null || picked.length === 0) {
+      return;
+    }
+    useDocStore.getState().addFeatures(
+      picked.map((candidate) => ({
+        name: candidate.name,
+        type: candidate.type,
+        start: candidate.start,
+        end: candidate.end,
+        strand: candidate.strand,
+        color: featureColorFor(candidate.type, resolvedMode),
+        colorSource: 'default' as const,
+        note: candidate.note,
+        qualifiers: {},
+        fromFile: false,
+      })),
+    );
+    setAutoOpen(false);
+    showToast({
+      message: gpT(
+        'gp.auto.added',
+        `已添加 ${picked.length} 个标注`,
+        `${picked.length} feature(s) added`,
+      ),
+    });
+  };
 
   // 切换标注表 / 引物表时清空勾选，避免 id 串到另一类
   useEffect(() => {
@@ -698,14 +760,39 @@ export function AnnotationsOverlay({
         }}
       />
 
-      <Typography sx={{ fontSize: 11.5, color: p.sub, my: 1 }}>
-        {gpT('gp.map.showCount', '图谱显示', 'On map')} {groupThousands(mapShownCount)} /{' '}
-        {groupThousands(all.length)}{' '}
-        {isPrimers ? gpT('gp.map.itemsPrimer', '个引物', 'primers') : gpT('gp.map.items', '个标注', 'items')}
-        {q.length > 0
-          ? ` · ${gpT('gp.map.filteredCount', '当前筛选', 'Filtered')} ${groupThousands(rows.length)}`
-          : ''}
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, my: 1 }}>
+        <Typography sx={{ flex: '1 1 auto', minWidth: 0, fontSize: 11.5, color: p.sub }}>
+          {gpT('gp.map.showCount', '图谱显示', 'On map')} {groupThousands(mapShownCount)} /{' '}
+          {groupThousands(all.length)}{' '}
+          {isPrimers ? gpT('gp.map.itemsPrimer', '个引物', 'primers') : gpT('gp.map.items', '个标注', 'items')}
+          {q.length > 0
+            ? ` · ${gpT('gp.map.filteredCount', '当前筛选', 'Filtered')} ${groupThousands(rows.length)}`
+            : ''}
+        </Typography>
+        {!isPrimers && (
+          <ButtonBase
+            onClick={runAutoAnnotate}
+            disabled={doc === null}
+            sx={{
+              flex: '0 0 auto',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+              minHeight: 32,
+              px: 1,
+              borderRadius: '8px',
+              border: `1px solid ${p.blue}`,
+              color: p.blue,
+              fontSize: 12,
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <AutoAwesomeIcon sx={{ fontSize: 16 }} />
+            {gpT('gp.auto.button', '自动注释', 'Auto-annotate')}
+          </ButtonBase>
+        )}
+      </Box>
 
       {/* 批量管理：全选 / 已选数量 / 批量删除（标注表与引物表通用） */}
       {rows.length > 0 && (
@@ -901,6 +988,15 @@ export function AnnotationsOverlay({
           ))}
         </Box>
       )}
+
+      <AutoAnnotateDialog
+        open={autoOpen}
+        candidates={autoCandidates}
+        seqLength={doc?.seqLength ?? 0}
+        topology={doc?.topology ?? 'linear'}
+        onClose={() => setAutoOpen(false)}
+        onConfirm={applyAutoAnnotate}
+      />
     </OverlayFrame>
   );
 }

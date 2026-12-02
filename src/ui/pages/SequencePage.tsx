@@ -53,6 +53,7 @@ import EditHistorySheet from '../dialogs/EditHistorySheet';
 import FeatureEditor, { type FeatureDraft } from '../dialogs/FeatureEditor';
 import GotoDialog from '../dialogs/GotoDialog';
 import MoreMenu from '../dialogs/MoreMenu';
+import PeptideAnalysisDialog from '../dialogs/PeptideAnalysisDialog';
 import SearchBar from '../dialogs/SearchBar';
 import ViewerSettingsSheet from '../dialogs/ViewerSettingsSheet';
 import { gpPalette } from '../gp/gp';
@@ -109,6 +110,8 @@ export function SequencePage(): JSX.Element {
   const dialog = useUiStore((state) => state.dialog);
   const setDialog = useUiStore((state) => state.setDialog);
   const closeDialog = useUiStore((state) => state.closeDialog);
+  const peptideRange = useUiStore((state) => state.peptideRange);
+  const closePeptide = useUiStore((state) => state.closePeptide);
   const highlightRange = useUiStore((state) => state.highlightRange);
   const highlightSource = useUiStore((state) => state.highlightSource);
   const mismatchBases = useUiStore((state) => state.mismatchBases);
@@ -1149,6 +1152,13 @@ export function SequencePage(): JSX.Element {
             },
           });
         }}
+      />
+
+      <PeptideAnalysisDialog
+        open={peptideRange !== null}
+        doc={doc}
+        range={peptideRange}
+        onClose={closePeptide}
       />
 
       <ViewerSettingsSheet

@@ -6,6 +6,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import CodeIcon from '@mui/icons-material/Code';
 import ContentCutIcon from '@mui/icons-material/ContentCut';
+import ViewColumnIcon from '@mui/icons-material/ViewColumn';
 import ViewModuleIcon from '@mui/icons-material/ViewModule';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -62,7 +63,24 @@ export function AnalyzePage(): JSX.Element {
       page: 'align',
       icon: <CompareArrowsIcon />,
       title: t('align.title'),
-      body: doc === null ? t('align.noDoc') : t('align.pick'),
+      body:
+        doc === null
+          ? t('align.noDoc')
+          : gpT(
+              'gp.align.card.body',
+              '一次导入多个 FASTA / AB1 测序文件，与当前文件逐条比对',
+              'Import multiple FASTA / AB1 sequencing files and align each to the current file',
+            ),
+    },
+    {
+      page: 'multialign',
+      icon: <ViewColumnIcon />,
+      title: gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment'),
+      body: gpT(
+        'gp.multi.card.body',
+        '仅导入 FASTA，多条序列分别与当前文件（或自定义模板）比对',
+        'Import FASTA only; each sequence is aligned to the current file (or a custom template)',
+      ),
     },
     {
       page: 'orf',

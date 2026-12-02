@@ -617,6 +617,8 @@ export function EnzymePage(): JSX.Element {
       <EnzymeDigestRecordsSheet
         open={recordsOpen}
         digests={digests}
+        doc={doc}
+        sitesByEnzyme={sitesByEnzyme}
         onClose={() => setRecordsOpen(false)}
         onOpen={(digest) => {
           setRecordsOpen(false);

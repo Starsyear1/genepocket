@@ -1,0 +1,63 @@
+/**
+ * 多序列比对页（分析模块独立栏目）。
+ *
+ * 只导入 FASTA：当前打开的文件（或手动输入的序列）作为模板，导入的每条序列
+ * 分别与模板比对，保留原有的并排对齐视图与差异窗口。
+ */
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import Box from '@mui/material/Box';
+
+import { gpT } from '../../i18n/gp';
+import { useDocStore } from '../../store/docStore';
+import { useUiStore } from '../../store/uiStore';
+import { useThemeMode } from '../../theme/ThemeProvider';
+import { tokensFor } from '../../theme/tokens';
+import MultiAlignPanel from '../align/MultiAlignPanel';
+import EmptyState from '../components/EmptyState';
+import TopBar from '../components/TopBar';
+
+export function MultiAlignPage(): JSX.Element {
+  const { resolvedMode } = useThemeMode();
+  const tokens = tokensFor(resolvedMode);
+  const doc = useDocStore((state) => state.current);
+  const back = useUiStore((state) => state.back);
+  const setTab = useUiStore((state) => state.setTab);
+  const showToast = useUiStore((state) => state.showToast);
+
+  if (doc === null) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
+        <TopBar
+          title={gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment')}
+          onBack={() => void back()}
+        />
+        <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <EmptyState
+            icon={<CompareArrowsIcon />}
+            title={gpT('gp.multi.noDoc', '先打开一个模板文件', 'Open a template file first')}
+            message={gpT(
+              'gp.multi.noDocBody',
+              '多序列比对以当前文件为模板，再导入多条 FASTA 序列分别比对。',
+              'Multi-sequence alignment uses the current file as the template, then aligns each imported FASTA sequence to it.',
+            )}
+            actionLabel={gpT('gp.common.openFile', '打开文件', 'Open file')}
+            onAction={() => setTab('files')}
+          />
+        </Box>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
+      <TopBar
+        title={gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment')}
+        subtitle={doc.name}
+        onBack={() => void back()}
+      />
+      <MultiAlignPanel doc={doc} onToast={(message) => showToast({ message })} />
+    </Box>
+  );
+}
+
+export default MultiAlignPage;

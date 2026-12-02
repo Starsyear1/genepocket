@@ -110,6 +110,8 @@ export interface DocActions {
   /** 清空撤销 / 重做 / 修改记录（不改动序列内容） */
   clearHistory: () => void;
   addFeature: (feature: Omit<Feature, 'id'>) => void;
+  /** 批量新增标注（一次提交，可整体撤销） */
+  addFeatures: (features: Array<Omit<Feature, 'id'>>) => void;
   updateFeature: (id: string, next: Partial<Feature>) => void;
   deleteFeature: (id: string) => void;
   addPrimers: (primers: Array<Omit<Primer, 'id' | 'createdAt'>>) => void;
@@ -516,6 +518,26 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       seqDeleteCount: 0,
       seqInsert: '',
       features: [...current.features, full],
+      primers: current.primers,
+      label: 'history.feature.add',
+    });
+  },
+
+  addFeatures: (features) => {
+    const current = get().current;
+    if (current === null || features.length === 0) {
+      return;
+    }
+    const now = Date.now();
+    const full: Feature[] = features.map((feature, index) => ({
+      ...feature,
+      id: `f-${now.toString(36)}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+    }));
+    get().commit({
+      seqStart: 0,
+      seqDeleteCount: 0,
+      seqInsert: '',
+      features: [...current.features, ...full],
       primers: current.primers,
       label: 'history.feature.add',
     });

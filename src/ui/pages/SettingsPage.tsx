@@ -29,11 +29,15 @@ import { useUiStore } from '../../store/uiStore';
 import { createDefaultSettings } from '../../store/persist';
 import { useTrashStore, TRASH_RETENTION_DAYS, type TrashEntry } from '../../store/trashStore';
 import { useEnzymeManualStore } from '../../store/enzymeManualStore';
+import { activeFeatureEntries, useFeatureLibraryStore } from '../../store/featureLibraryStore';
+import { useGelMarkerStore } from '../../store/gelMarkerStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 import BottomSheet from '../components/BottomSheet';
 import CacheManagerSheet from '../dialogs/CacheManagerSheet';
 import EnzymeDataManagerSheet from '../dialogs/EnzymeDataManagerSheet';
+import FeatureLibraryManagerSheet from '../dialogs/FeatureLibraryManagerSheet';
+import GelMarkerManagerSheet from '../dialogs/GelMarkerManagerSheet';
 import ManualManagerSheet from '../dialogs/ManualManagerSheet';
 import { MarkdownPage } from '../components/MarkdownDoc';
 import NumberSliderField from '../components/NumberSliderField';
@@ -71,6 +75,20 @@ export function SettingsPage(): JSX.Element {
   const openConfirm = useUiStore((state) => state.openConfirm);
   const trashItems = useTrashStore((state) => state.items);
   const manuals = useEnzymeManualStore((state) => state.manuals);
+  const gelMarkers = useGelMarkerStore((state) => state.markers);
+  const gelMarkerSelectedId = useGelMarkerStore((state) => state.selectedId);
+  const featureLibraryCustom = useFeatureLibraryStore((state) => state.custom);
+  const featureLibraryDisabled = useFeatureLibraryStore((state) => state.disabledBuiltinIds);
+  const featureLibraryOverrides = useFeatureLibraryStore((state) => state.builtinOverrides);
+  const featureLibraryCount = useMemo(
+    () =>
+      activeFeatureEntries({
+        custom: featureLibraryCustom,
+        disabledBuiltinIds: featureLibraryDisabled,
+        builtinOverrides: featureLibraryOverrides,
+      }).length,
+    [featureLibraryCustom, featureLibraryDisabled, featureLibraryOverrides],
+  );
   const manualCount = useMemo(
     () => Object.values(manuals).reduce((total, list) => total + list.length, 0),
     [manuals],
@@ -212,6 +230,8 @@ export function SettingsPage(): JSX.Element {
   const [docView, setDocView] = useState<'help' | 'changelog' | null>(null);
   const [enzymeMgrOpen, setEnzymeMgrOpen] = useState(false);
   const [manualsOpen, setManualsOpen] = useState(false);
+  const [markerOpen, setMarkerOpen] = useState(false);
+  const [featureLibOpen, setFeatureLibOpen] = useState(false);
   const [cacheOpen, setCacheOpen] = useState(false);
   const [tmOpen, setTmOpen] = useState(false);
   /** 邮箱长按复制计时器 / 长按已触发（吞掉随后的 click） */
@@ -326,12 +346,22 @@ export function SettingsPage(): JSX.Element {
         )}
 
         {section(
-          T('gp.enzmgr.section', '酶库', 'Enzyme library'),
+          T('gp.enzmgr.section', '分子生物学', 'Molecular biology'),
           <>
             {linkRow(
               T('gp.enzmgr.title', '酶库数据管理', 'Enzyme data manager'),
               `${ENZYME_COUNT} ${T('gp.enzmgr.countUnit', '种酶', 'enzymes')}`,
               () => setEnzymeMgrOpen(true),
+            )}
+            <Divider />
+            {linkRow(
+              T('gp.autoLib.title', '自动注释标签管理', 'Auto-annotation tags'),
+              T(
+                'gp.autoLib.count',
+                `${featureLibraryCount} 个标签`,
+                `${featureLibraryCount} tag(s)`,
+              ),
+              () => setFeatureLibOpen(true),
             )}
             <Divider />
             {linkRow(
@@ -342,6 +372,24 @@ export function SettingsPage(): JSX.Element {
                 `${manualCount} file(s)`,
               ),
               () => setManualsOpen(true),
+            )}
+            <Divider />
+            {linkRow(
+              T('gp.marker.title', '电泳 Marker', 'Gel markers'),
+              T(
+                'gp.marker.summary',
+                `${gelMarkers.length} 个 · ${
+                  gelMarkers.find((marker) => marker.id === gelMarkerSelectedId)?.name ??
+                  gelMarkers[0]?.name ??
+                  ''
+                }`,
+                `${gelMarkers.length} preset(s) · ${
+                  gelMarkers.find((marker) => marker.id === gelMarkerSelectedId)?.name ??
+                  gelMarkers[0]?.name ??
+                  ''
+                }`,
+              ),
+              () => setMarkerOpen(true),
             )}
           </>,
         )}
@@ -425,7 +473,9 @@ export function SettingsPage(): JSX.Element {
 
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
       <EnzymeDataManagerSheet open={enzymeMgrOpen} onClose={() => setEnzymeMgrOpen(false)} />
+      <FeatureLibraryManagerSheet open={featureLibOpen} onClose={() => setFeatureLibOpen(false)} />
       <ManualManagerSheet open={manualsOpen} onClose={() => setManualsOpen(false)} />
+      <GelMarkerManagerSheet open={markerOpen} onClose={() => setMarkerOpen(false)} />
       <CacheManagerSheet open={cacheOpen} onClose={() => setCacheOpen(false)} />
 
       {/* 使用说明 / 更新日志（内置 Markdown 全屏阅读） */}
