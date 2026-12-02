@@ -56,6 +56,7 @@ import MoreMenu from '../dialogs/MoreMenu';
 import SearchBar from '../dialogs/SearchBar';
 import ViewerSettingsSheet from '../dialogs/ViewerSettingsSheet';
 import { gpPalette } from '../gp/gp';
+import { useLandscape } from '../hooks/useLandscape';
 import GpOverviewTrack from '../seq/GpOverviewTrack';
 import { layoutOrfLanes } from '../seq/orfLanes';
 import { layoutPrimerLanes } from '../seq/primerLanes';
@@ -123,6 +124,8 @@ export function SequencePage(): JSX.Element {
   const setFocusBase = useUiStore((state) => state.setFocusBase);
   // 长按菜单与信息泡锚定同一点，菜单打开期间隐藏信息泡避免叠放
   const gpOverlayId = useGpOverlayStore((s) => s.id);
+  // 竖屏：信息卡固定在底部 TabBar 上方；横屏：放进顶栏文件名右侧
+  const landscape = useLandscape();
 
   const sitesByEnzyme = useAnalysisStore((state) => state.sitesByEnzyme);
   const siteTotals = useAnalysisStore((state) => state.siteTotals);
@@ -805,6 +808,34 @@ export function SequencePage(): JSX.Element {
     showToast({ message: t('seq.copy.blastHint') });
   };
 
+  const selectionBubble =
+    selectionRange !== null && gpOverlayId === null ? (
+      <SelectionBubble
+        range={selectionRange}
+        sequence={doc.sequence}
+        seqLength={seqLength}
+        topology={doc.topology}
+        tmOpts={settings.tm}
+        anchor={landscape ? null : selectionAnchor}
+        placement={landscape ? 'topbar' : 'bottom'}
+        palette={palette}
+        onCopy={() => {
+          setCopyMenuOpen(true);
+        }}
+        enzymeName={selectionEnzymeName}
+        onEnzyme={
+          selectionEnzymeName !== null
+            ? () => {
+                const mark = enzymeMarks.find((m) => m.name === selectionEnzymeName);
+                if (mark !== undefined && selectionAnchor !== null) {
+                  handleEnzymeOpen(mark, selectionAnchor);
+                }
+              }
+            : undefined
+        }
+      />
+    ) : null;
+
   return (
     <Box
       sx={{
@@ -825,6 +856,7 @@ export function SequencePage(): JSX.Element {
         title={doc.name}
         dirty={doc.dirty}
         subtitle={formatLength(doc.seqLength)}
+        actionAccessory={landscape && selectionBubble !== null ? selectionBubble : undefined}
         onTitleClick={() => setTab('files')}
         caseControl={(
           <Button
@@ -1006,34 +1038,10 @@ export function SequencePage(): JSX.Element {
         />
       </Box>
 
-      {/* 选区信息泡（就近浮动，取代底部固定 SelectionBar；
+      {/* 选区信息卡：竖屏固定在底部 TabBar 上方的白色留白条内；横屏在顶栏 Aa 左侧（actionAccessory）。
           任何浮层（长按菜单 / 编辑标注 / 更多菜单等）打开期间都让位，
-          避免 Tm/GC 小窗盖在弹窗之上挡住操作） */}
-      {selectionRange !== null && gpOverlayId === null && (
-        <SelectionBubble
-          range={selectionRange}
-          sequence={doc.sequence}
-          seqLength={seqLength}
-          topology={doc.topology}
-          tmOpts={settings.tm}
-          anchor={selectionAnchor}
-          palette={palette}
-          onCopy={() => {
-            setCopyMenuOpen(true);
-          }}
-          enzymeName={selectionEnzymeName}
-          onEnzyme={
-            selectionEnzymeName !== null
-              ? () => {
-                  const mark = enzymeMarks.find((m) => m.name === selectionEnzymeName);
-                  if (mark !== undefined && selectionAnchor !== null) {
-                    handleEnzymeOpen(mark, selectionAnchor);
-                  }
-                }
-              : undefined
-          }
-        />
-      )}
+          避免 Tm/GC 小窗盖在弹窗之上挡住操作。 */}
+      {!landscape && selectionBubble !== null ? selectionBubble : null}
 
       <GotoDialog
         open={dialog === 'goto'}
@@ -1167,11 +1175,12 @@ export function SequencePage(): JSX.Element {
         }}
       />
 
-      {/* 复制序列（6 种） + BLAST 弹窗 */}
+      {/* 复制序列（6 种） + BLAST 弹窗；横屏改为居中对话框，四周可直接点空白关闭 */}
       <BottomSheet
         open={copyMenuOpen}
         onClose={() => setCopyMenuOpen(false)}
         title={t('seq.copy.title')}
+        landscapeDialog
       >
         <Typography sx={{ fontSize: 12, color: palette.sub, mb: 1.25 }}>
           {t('seq.copy.range', { n: selectedSequence.length })}

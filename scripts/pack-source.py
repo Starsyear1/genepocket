@@ -14,7 +14,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "2.1.4"
+VERSION = "2.1.6"
 NAME = f"genepocket-{VERSION}"
 
 # 与 .gitignore 对应：绝不进源码包的东西

@@ -32,6 +32,8 @@ export interface TopBarProps {
   caseControl?: ReactNode;
   /** 中间插槽（图谱页的环/线切换等） */
   center?: ReactNode;
+  /** 右侧操作区最左侧的附加信息（序列页横屏时的选区信息卡，显示在 Aa 左边） */
+  actionAccessory?: ReactNode;
   /** 右侧自定义按钮（覆盖默认的 ⌕ / ⋮） */
   actions?: ReactNode;
 }
@@ -140,7 +142,8 @@ export function TopBar(props: TopBarProps): JSX.Element {
         {props.actions !== undefined ? (
           <Box sx={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>{props.actions}</Box>
         ) : (
-          <Box sx={{ display: 'flex', alignItems: 'center', flex: '0 0 auto' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', flex: '0 0 auto', minWidth: 0 }}>
+            {props.actionAccessory}
             {props.caseControl}
             {props.onHistory !== undefined && (
               <IconButton aria-label="history" onClick={props.onHistory}>

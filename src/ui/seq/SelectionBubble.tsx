@@ -1,8 +1,9 @@
 /**
- * 选区信息泡：白色圆角卡 + 阴影 + 轻微半透明，position:fixed 就近浮在
- * 选区上/下方并 clamp 到视口。内容包括：
+ * 选区信息卡。默认就近浮在选区上/下方（白色圆角卡 + 阴影）并 clamp 到视口；
+ * 竖屏可固定为底部 TabBar 上方的白色留白条（无圆角 / 无阴影）；
+ * 横屏作为顶栏 Aa 左侧的行内信息（透明底、无边框）。内容包括：
  *   `3418..3451`（范围，深灰）/ `34 bp`（蓝色粗体）/ `GC: 70.6%` / `Tm: 75.1 °C` / `复制`
- * 右上角可显示区间内酶名（灰字 `Eco72I`）+ 灰 ▼。
+ * 浮动模式右上角可显示区间内酶名（灰字 `Eco72I`）+ 灰 ▼。
  *
  * GC 由选区序列实算，Tm 用 core/tm.calculateTm()，复制走页面传入的剪贴板回调。
  */
@@ -17,19 +18,23 @@ import { gpT } from '../../i18n/gp';
 import type { Range, TmOptions, Topology } from '../../types';
 import type { GpPalette } from '../gp/gp';
 
+export type SelectionBubblePlacement = 'floating' | 'bottom' | 'topbar';
+
 export interface SelectionBubbleProps {
   range: Range;
   sequence: string;
   seqLength: number;
   topology: Topology;
   tmOpts: TmOptions;
-  /** viewport 坐标（pointer 位置 / 长按点），由 usePointerSelect 上报 */
+  /** viewport 坐标（pointer 位置 / 长按点），由 usePointerSelect 上报；bottom/topbar 可不传 */
   anchor: { x: number; y: number } | null;
   palette: GpPalette;
   onCopy: () => void;
   /** 区间内酶名（灰字，右上角） */
   enzymeName?: string | null;
   onEnzyme?: () => void;
+  /** 默认就近浮动；bottom = 竖屏底部白色留白条；topbar = 横屏顶栏 Aa 左侧 */
+  placement?: SelectionBubblePlacement;
 }
 
 /** 卡片估测尺寸（首帧用于定位，渲染后按真实尺寸修正，避免横向溢出） */
@@ -60,7 +65,16 @@ function useViewportSize(): { w: number; h: number } {
 
 /** 选区信息泡 */
 export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null {
-  const { range, sequence, seqLength, topology, tmOpts, anchor, palette } = props;
+  const {
+    range,
+    sequence,
+    seqLength,
+    topology,
+    tmOpts,
+    anchor,
+    palette,
+    placement = 'floating',
+  } = props;
 
   const stats = useMemo(() => {
     const seq = sliceRange(sequence, range, topology);
@@ -88,7 +102,7 @@ export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null
     }
   }, [bubbleSize.w, bubbleSize.h, range, seqLength, viewport.w, viewport.h, props.enzymeName]);
 
-  if (anchor === null) {
+  if (placement === 'floating' && anchor === null) {
     return null;
   }
 
@@ -98,12 +112,16 @@ export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null
   const width = Math.min(bubbleSize.w, maxWidth);
   const height = bubbleSize.h;
 
-  const left = Math.max(EDGE, Math.min(anchor.x - width / 2, vw - width - EDGE));
-  let top = anchor.y - height - GAP;
-  if (top < EDGE) {
-    top = anchor.y + GAP;
+  let left = 0;
+  let top = 0;
+  if (placement === 'floating' && anchor !== null) {
+    left = Math.max(EDGE, Math.min(anchor.x - width / 2, vw - width - EDGE));
+    top = anchor.y - height - GAP;
+    if (top < EDGE) {
+      top = anchor.y + GAP;
+    }
+    top = Math.max(EDGE, Math.min(top, vh - height - EDGE));
   }
-  top = Math.max(EDGE, Math.min(top, vh - height - EDGE));
 
   const gcLabel = stats.gc === null ? '—' : `${stats.gc.toFixed(1)}%`;
   const tmL = stats.tm === null ? '—' : `${stats.tm.toFixed(1)} °C`;
@@ -112,16 +130,6 @@ export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null
     <Box
       ref={bubbleRef}
       sx={{
-        position: 'fixed',
-        left,
-        top,
-        maxWidth,
-        maxHeight: `calc(100vh - ${EDGE * 2}px)`,
-        // 必须低于 MUI Dialog/BottomSheet（1300），否则会盖住弹窗并拦截点击
-        zIndex: 1200,
-        // 卡片本体不拦指针：气泡常浮在选中行上方，会挡住蓝手柄 / 选区热区，
-        // 让手指"穿透"到下面的序列仍能拉起分界线；只有按钮自己接收点击
-        pointerEvents: 'none',
         display: 'flex',
         flexWrap: 'wrap',
         alignItems: 'center',
@@ -142,25 +150,100 @@ export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null
         fontSize: 12,
         whiteSpace: 'nowrap',
         userSelect: 'none',
+        ...(placement === 'floating'
+          ? {
+              position: 'fixed',
+              left,
+              top,
+              maxWidth,
+              maxHeight: `calc(100vh - ${EDGE * 2}px)`,
+              // 必须低于 MUI Dialog/BottomSheet（1300），否则会盖住弹窗并拦截点击
+              zIndex: 1200,
+              // 卡片本体不拦指针：气泡常浮在选中行上方，会挡住蓝手柄 / 选区热区，
+              // 让手指"穿透"到下面的序列仍能拉起分界线；只有按钮自己接收点击
+              pointerEvents: 'none',
+            }
+          : {}),
+        ...(placement === 'bottom'
+          ? {
+              // 铺满 TabBar 上方的白色留白条：无圆角、无阴影、无边框
+              position: 'fixed',
+              left: 0,
+              right: 0,
+              bottom: 'calc(var(--gp-tabbar-height, 56px) + var(--gp-safe-bottom, 0px))',
+              width: '100%',
+              maxWidth: '100vw',
+              height: 'var(--gp-safe-bottom-extra, 32px)',
+              minHeight: 0,
+              px: '12px',
+              py: 0,
+              gap: 1,
+              rowGap: 0,
+              flexWrap: 'nowrap',
+              bgcolor: palette.surface,
+              border: 'none',
+              borderRadius: 0,
+              boxShadow: 'none',
+              opacity: 1,
+              backdropFilter: 'none',
+              fontSize: 11.5,
+              overflow: 'hidden',
+              zIndex: 1200,
+              pointerEvents: 'none',
+            }
+          : {}),
+        ...(placement === 'topbar'
+          ? {
+              // 顶栏操作区里的行内信息：透明底，不做成浮窗
+              position: 'relative',
+              flex: '0 0 auto',
+              maxWidth: 'min(44vw, 480px)',
+              minHeight: 0,
+              px: 0.5,
+              py: 0,
+              gap: 0.75,
+              rowGap: 0,
+              fontSize: 11,
+              flexWrap: 'nowrap',
+              bgcolor: 'transparent',
+              border: 'none',
+              borderRadius: 0,
+              boxShadow: 'none',
+              opacity: 1,
+              backdropFilter: 'none',
+              zIndex: 'auto',
+              pointerEvents: 'auto',
+            }
+          : {}),
       }}
     >
-      {/* 范围（深灰） */}
-      <Box component="span" sx={{ color: palette.text, fontVariantNumeric: 'tabular-nums' }}>
+      {/* 范围（深灰）；空间不够时只压缩这一段，bp / GC / Tm / 复制保持完整 */}
+      <Box
+        component="span"
+        sx={{
+          color: palette.text,
+          fontVariantNumeric: 'tabular-nums',
+          flexShrink: 1,
+          minWidth: 0,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+        }}
+      >
         {stats.rangeText}
       </Box>
 
       {/* N bp（蓝色粗体） */}
-      <Box component="span" sx={{ color: palette.blue, fontWeight: 700 }}>
+      <Box component="span" sx={{ color: palette.blue, fontWeight: 700, flexShrink: 0 }}>
         {`${groupThousands(stats.len)} ${gpT('gp.sel.bp', 'bp', 'bp')}`}
       </Box>
 
       {/* GC */}
-      <Box component="span" sx={{ color: palette.sub }}>
+      <Box component="span" sx={{ color: palette.sub, flexShrink: 0 }}>
         {`${gpT('gp.sel.gc', 'GC', 'GC')}: ${gcLabel}`}
       </Box>
 
       {/* Tm */}
-      <Box component="span" sx={{ color: palette.sub }}>
+      <Box component="span" sx={{ color: palette.sub, flexShrink: 0 }}>
         {`${gpT('gp.sel.tm', 'Tm', 'Tm')}: ${tmL}`}
       </Box>
 
@@ -173,7 +256,11 @@ export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null
           border: 'none',
           background: 'transparent',
           p: 0,
-          ml: 0.25,
+          px: 0.25,
+          ml: 'auto',
+          display: 'inline-flex',
+          alignItems: 'center',
+          alignSelf: 'stretch',
           color: palette.blue,
           fontWeight: 600,
           fontSize: 12,
@@ -186,8 +273,8 @@ export function SelectionBubble(props: SelectionBubbleProps): JSX.Element | null
         {gpT('gp.sel.copy', '复制', 'Copy')}
       </Box>
 
-      {/* 右上角：区间内酶名（灰字）+ 灰 ▼ */}
-      {props.enzymeName != null && props.enzymeName.length > 0 && (
+      {/* 右上角：区间内酶名（灰字）+ 灰 ▼；底部条 / 顶栏空间紧，只在浮动卡片显示 */}
+      {placement === 'floating' && props.enzymeName != null && props.enzymeName.length > 0 && (
         <Box
           component="button"
           type="button"

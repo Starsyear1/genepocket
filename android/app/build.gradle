@@ -19,8 +19,8 @@ android {
         applicationId "cn.genepocket.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 214
-        versionName "2.1.4"
+        versionCode 216
+        versionName "2.1.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
             // 与 Capacitor 模板一致：剔除 VCS/隐藏文件，减小体积
