@@ -433,7 +433,7 @@ export const en: Dict = {
   'settings.dataSource': 'Data sources',
   'settings.dataSource.body': 'Enzymes: NEB / REBASE · Tm: SantaLucia 1998 + Owczarzy 2004',
   'settings.feedback': 'Feedback',
-  'settings.feedback.body': 'Please email the file name and steps to the address below',
+  'settings.feedback.body': 'Questions, suggestions, or feedback? Email us at the address below',
   'settings.primerParams': 'Default primer parameters',
   'settings.fileCount': '{{n}} files',
 

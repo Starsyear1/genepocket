@@ -15,20 +15,21 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { parseAb1, type Ab1Trace } from '../../core/ab1';
+import { parseAb1 } from '../../core/ab1';
 import { alignPair } from '../../core/align';
 import { formatLength, formatRange } from '../../core/format';
 import { parseFastaRecords } from '../../io/fasta';
 import { SUPPORTED_EXTENSIONS } from '../../io/naming';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
+import { useAlignStore, type AlignReadItem, type AlignTemplateSource } from '../../store/alignStore';
 import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
-import type { AlignResult, Topology } from '../../types';
+import type { AlignResult } from '../../types';
 import AlignBenchView from '../align/AlignBenchView';
 import { projectAlignment } from '../align/alignProjection';
 import BottomSheet from '../components/BottomSheet';
@@ -51,20 +52,8 @@ const SEQ_ACCEPT = [
   'application/octet-stream',
 ].join(',');
 
-interface TemplateSource {
-  name: string;
-  sequence: string;
-  topology: Topology;
-}
-
-interface ReadItem {
-  id: string;
-  fileName: string;
-  sequence: string;
-  trace: Ab1Trace | null;
-  result: AlignResult | null;
-  status: 'idle' | 'ok' | 'nomatch';
-}
+type TemplateSource = AlignTemplateSource;
+type ReadItem = AlignReadItem;
 
 let readCounter = 0;
 
@@ -98,11 +87,22 @@ export function AlignPage(): JSX.Element {
   const showToast = useUiStore((state) => state.showToast);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const [templateOverride, setTemplateOverride] = useState<TemplateSource | null>(null);
-  const [reads, setReads] = useState<ReadItem[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [recentOpen, setRecentOpen] = useState(false);
   const [running, setRunning] = useState(false);
+
+  // 会话与测序记录：切换 Tab / 二级页后仍保留（含 AB1 峰图），并自动落盘
+  const templateOverride = useAlignStore((state) => state.templateOverride);
+  const reads = useAlignStore((state) => state.reads);
+  const selectedId = useAlignStore((state) => state.selectedId);
+  const hydrated = useAlignStore((state) => state.hydrated);
+  const setTemplateOverride = useAlignStore((state) => state.setTemplateOverride);
+  const setReads = useAlignStore((state) => state.setReads);
+  const setSelectedId = useAlignStore((state) => state.setSelectedId);
+  const removeReadFromStore = useAlignStore((state) => state.removeRead);
+
+  useEffect(() => {
+    void useAlignStore.getState().hydrate();
+  }, []);
 
   /** 模板：默认当前文件；选了最近文件则覆盖 */
   const template = useMemo<TemplateSource | null>(() => {
@@ -127,11 +127,13 @@ export function AlignPage(): JSX.Element {
     return projectAlignment(template.sequence, selectedRead.sequence, selectedRead.result);
   }, [template, selectedRead]);
 
-  const alignReads = (items: ReadItem[], source: TemplateSource): ReadItem[] =>
-    items.map((item) => {
+  const alignReads = (items: ReadItem[], source: TemplateSource): ReadItem[] => {
+    useAlignStore.getState().rememberTemplate(source);
+    return items.map((item) => {
       const result = alignOne(source, item.sequence);
       return { ...item, result, status: result === null ? 'nomatch' : 'ok' };
     });
+  };
 
   const handleFiles = async (files: FileList | null): Promise<void> => {
     if (files === null || files.length === 0) {
@@ -209,9 +211,7 @@ export function AlignPage(): JSX.Element {
   };
 
   const removeRead = (id: string): void => {
-    const remaining = reads.filter((item) => item.id !== id);
-    setReads(remaining);
-    setSelectedId((selected) => (selected === id ? (remaining[0]?.id ?? null) : selected));
+    removeReadFromStore(id);
   };
 
   const clearReads = (): void => {
@@ -248,7 +248,7 @@ export function AlignPage(): JSX.Element {
     );
   };
 
-  if (doc === null) {
+  if (doc === null && templateOverride === null) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
         <TopBar title={t('align.title')} onBack={() => void back()} />
@@ -327,7 +327,7 @@ export function AlignPage(): JSX.Element {
         {/* 测序文件 */}
         <Box sx={{ ...cardSx, mt: 1.25 }}>
           <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-            {gpT('gp.align.reads', '测序文件', 'Sequencing files')}
+            {gpT('gp.align.reads', '测序记录', 'Sequencing records')}
             {reads.length > 0 ? `（${reads.length}）` : ''}
           </Typography>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75, flexWrap: 'wrap' }}>
@@ -363,18 +363,24 @@ export function AlignPage(): JSX.Element {
           <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mt: 0.75, lineHeight: 1.5 }}>
             {gpT(
               'gp.align.multiHint',
-              '可一次选择多个 .fasta / .fa / .ab1 文件；FASTA 有多个记录时会分别列出。每条读段都单独与模板比对。',
-              'Select multiple .fasta / .fa / .ab1 files at once. Multi-record FASTA is split into separate reads; each read is aligned to the template independently.',
+              '可一次选择多个 .fasta / .fa / .ab1 文件；FASTA 有多个记录时会分别列出。比对完成后自动保存为测序记录，点右侧垃圾桶可删除。',
+              'Select multiple .fasta / .fa / .ab1 files at once. Multi-record FASTA is split into separate reads. Alignment results are saved as sequencing records automatically; tap the trash icon to delete.',
             )}
           </Typography>
 
-          {reads.length === 0 ? (
+          {!hydrated ? (
+            <Box sx={{ mt: 1.25, p: 1.5, borderRadius: 1.5, border: `1px dashed ${tokens.border}` }}>
+              <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
+                {gpT('gp.align.loadingRecords', '正在恢复测序记录…', 'Restoring sequencing records…')}
+              </Typography>
+            </Box>
+          ) : reads.length === 0 ? (
             <Box sx={{ mt: 1.25, p: 1.5, borderRadius: 1.5, border: `1px dashed ${tokens.border}` }}>
               <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
                 {gpT(
                   'gp.align.noReads',
-                  '还没有导入测序文件。选择后会自动与模板比对。',
-                  'No sequencing files yet. Imported reads are aligned to the template automatically.',
+                  '还没有测序记录。选择文件后会自动与模板比对并保存。',
+                  'No sequencing records yet. Imported reads are aligned and saved automatically.',
                 )}
               </Typography>
             </Box>

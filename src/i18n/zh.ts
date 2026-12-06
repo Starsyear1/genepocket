@@ -433,7 +433,7 @@ export const zh = {
   'settings.dataSource': '数据来源',
   'settings.dataSource.body': '酶数据：NEB / REBASE · Tm：SantaLucia 1998 + Owczarzy 2004',
   'settings.feedback': '意见反馈',
-  'settings.feedback.body': '遇到问题请把文件名与操作步骤发到下面的邮箱',
+  'settings.feedback.body': '欢迎反馈使用中遇到的问题、意见或建议，请发送到下面的邮箱',
   'settings.primerParams': '引物默认参数',
   'settings.fileCount': '{{n}} 个文件',
 

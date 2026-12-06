@@ -12,6 +12,8 @@ import { createDocSkeleton, createSourceInfo } from '../io/naming';
 import {
   MAX_RECENT,
   bootStorage,
+  clearAlignSession,
+  loadAlignSession,
   loadDocument,
   loadRecent,
   loadSettings,
@@ -19,6 +21,7 @@ import {
   putRecent,
   readSourceBytes,
   removeDocument,
+  saveAlignSession,
   saveSettings,
   writeDocument,
   writeSource,
@@ -36,6 +39,29 @@ function makeFixture(name = 'pEGFP-N1 测试.gb', sequence = 'ATGCGTACGTAGCTAGCT
 }
 
 describe('persist：单仓库 + 前缀命名空间', () => {
+  it('测序比对会话可写入、读回并清空', async () => {
+    const session = {
+      version: 1,
+      templateOverride: { name: 'pET28a.gb', sequence: 'ATGC', topology: 'circular' },
+      templateSnapshot: { name: 'pET28a.gb', sequence: 'ATGC', topology: 'circular' },
+      reads: [
+        {
+          id: 'read-1',
+          fileName: 'T7ter.ab1',
+          sequence: 'ATGC',
+          trace: null,
+          result: null,
+          status: 'idle',
+        },
+      ],
+      selectedId: 'read-1',
+    };
+    await saveAlignSession(session);
+    expect(await loadAlignSession()).toEqual(session);
+    await clearAlignSession();
+    expect(await loadAlignSession()).toBeNull();
+  });
+
   it('bootStorage 给出默认设置与空最近列表', async () => {
     const boot = await bootStorage();
     expect(boot.recent).toEqual([]);

@@ -12,7 +12,11 @@ import type { AlignDiff, AlignOp, AlignOpKind, AlignResult, Range, Strand, Topol
 import { nowMs } from './format';
 import { reverseComplement } from './seq';
 
+/** 序列字母表：核酸按 2 bit 编码并尝试反向互补；蛋白按 20 种氨基酸编码 */
+export type AlignAlphabet = 'dna' | 'protein';
+
 export interface AlignOptions {
+  alphabet: AlignAlphabet;
   k: number;
   band: number;
   maxSeedHits: number;
@@ -27,6 +31,7 @@ export interface AlignOptions {
 }
 
 export const DEFAULT_ALIGN_OPTIONS: AlignOptions = {
+  alphabet: 'dna',
   k: 12,
   band: 64,
   maxSeedHits: 64,
@@ -40,37 +45,86 @@ export const DEFAULT_ALIGN_OPTIONS: AlignOptions = {
   tryReverseComplement: true,
 };
 
+/** 蛋白模式默认参数：k=4，BLOSUM62 打分，gap 略重 */
+const PROTEIN_ALIGN_DEFAULTS: AlignOptions = {
+  ...DEFAULT_ALIGN_OPTIONS,
+  alphabet: 'protein',
+  k: 4,
+  gapOpen: -10,
+  gapExtend: -1,
+  minIdentity: 0.3,
+  minAlignedLength: 10,
+  tryReverseComplement: false,
+};
+
+/** BLOSUM62 顺序（编码下标与打分矩阵共用） */
+const PROTEIN_ORDER = 'ARNDCQEGHILKMFPSTWYV';
+const PROTEIN_INDEX: Readonly<Record<string, number>> = Object.fromEntries(
+  [...PROTEIN_ORDER].map((ch, index) => [ch, index]),
+);
+
+/** BLOSUM62 打分矩阵（行优先，顺序同 PROTEIN_ORDER） */
+const BLOSUM62 = new Int8Array([
+  4, -1, -2, -2, 0, -1, -1, 0, -2, -1, -1, -1, -1, -2, -1, 1, 0, -3, -2, 0,
+  -1, 5, 0, -2, -3, 1, 0, -2, 0, -3, -2, 2, -1, -3, -2, -1, -1, -3, -2, -3,
+  -2, 0, 6, 1, -3, 0, 0, 0, 1, -3, -3, 0, -2, -3, -2, 1, 0, -4, -2, -3,
+  -2, -2, 1, 6, -3, 0, 2, -1, -1, -3, -4, -1, -3, -3, -1, 0, -1, -4, -3, -3,
+  0, -3, -3, -3, 9, -3, -4, -3, -3, -1, -1, -3, -1, -2, -3, -1, -1, -2, -2, -1,
+  -1, 1, 0, 0, -3, 5, 2, -2, 0, -3, -2, 1, 0, -3, -1, 0, -1, -2, -1, -2,
+  -1, 0, 0, 2, -4, 2, 5, -2, 0, -3, -3, 1, -2, -3, -1, 0, -1, -3, -2, -2,
+  0, -2, 0, -1, -3, -2, -2, 6, -2, -4, -4, -2, -3, -3, -2, 0, -2, -2, -3, -3,
+  -2, 0, 1, -1, -3, 0, 0, -2, 8, -3, -3, -1, -2, -1, -2, -1, -2, -2, 2, -3,
+  -1, -3, -3, -3, -1, -3, -3, -4, -3, 4, 2, -3, 1, 0, -3, -2, -1, -3, -1, 3,
+  -1, -2, -3, -4, -1, -2, -3, -4, -3, 2, 4, -2, 2, 0, -3, -2, -1, -2, -1, 1,
+  -1, 2, 0, -1, -3, 1, 1, -2, -1, -3, -2, 5, -1, -3, -1, 0, -1, -3, -2, -2,
+  -1, -1, -2, -3, -1, 0, -2, -3, -2, 1, 2, -1, 5, 0, -2, -1, -1, -1, -1, 1,
+  -2, -3, -3, -3, -2, -3, -3, -3, -1, 0, 0, -3, 0, 6, -4, -2, -2, 1, 3, -1,
+  -1, -2, -2, -1, -3, -1, -1, -2, -2, -3, -3, -1, -2, -4, 7, -1, -1, -4, -3, -2,
+  1, -1, 1, 0, -1, 0, 0, 0, -1, -2, -2, 0, -1, -2, -1, 4, 1, -3, -2, -2,
+  0, -1, 0, -1, -1, -1, -1, -2, -2, -1, -1, -1, -1, -2, -1, 1, 5, -2, -2, 0,
+  -3, -3, -4, -4, -2, -2, -3, -2, -2, -3, -2, -3, -1, 1, -4, -3, -2, 11, 2, -3,
+  -2, -2, -2, -3, -2, -1, -2, -3, 2, -1, -1, -2, -1, 3, -3, -2, -2, 2, 7, -1,
+  0, -3, -3, -3, -1, -2, -2, -3, -3, 3, 1, -2, 1, -1, -2, -2, 0, -3, -1, 4,
+]);
+
 const NEG = -1_000_000;
 
-/** 2-bit 编码：A=0 C=1 G=2 T=3；其它 → -1（打断窗口） */
-function encode2bit(seq: string): Int8Array {
+/** 序列编码：DNA 用 2 bit，蛋白用 5 bit（20 种氨基酸） */
+function encodeSequence(seq: string, alphabet: AlignAlphabet): Int8Array {
   const out = new Int8Array(seq.length);
-  for (let i = 0; i < seq.length; i += 1) {
-    switch (seq.charCodeAt(i)) {
-      case 65:
-        out[i] = 0;
-        break;
-      case 67:
-        out[i] = 1;
-        break;
-      case 71:
-        out[i] = 2;
-        break;
-      case 84:
-        out[i] = 3;
-        break;
-      default:
-        out[i] = -1;
+  if (alphabet === 'dna') {
+    for (let i = 0; i < seq.length; i += 1) {
+      const code = seq.charCodeAt(i);
+      if (code === 65) out[i] = 0;
+      else if (code === 67) out[i] = 1;
+      else if (code === 71) out[i] = 2;
+      else if (code === 84 || code === 85) out[i] = 3;
+      else out[i] = -1;
     }
+    return out;
+  }
+  for (let i = 0; i < seq.length; i += 1) {
+    out[i] = PROTEIN_INDEX[seq[i]] ?? -1;
   }
   return out;
 }
 
+/** 每个字母占用的 bit 数 */
+function alphabetBits(alphabet: AlignAlphabet): number {
+  return alphabet === 'dna' ? 2 : 5;
+}
+
 /** 在 query 上建 k-mer 索引（O(m) 内存；reference 可能 2 Mb，不能建索引） */
-function buildQueryIndex(query: string, k: number, maxSeedHits: number): Map<number, number[]> {
+function buildQueryIndex(
+  query: string,
+  k: number,
+  maxSeedHits: number,
+  alphabet: AlignAlphabet,
+): Map<number, number[]> {
   const index = new Map<number, number[]>();
-  const code = encode2bit(query);
-  const mask = (1 << (2 * k)) - 1;
+  const bits = alphabetBits(alphabet);
+  const code = encodeSequence(query, alphabet);
+  const mask = (1 << (bits * k)) - 1;
   let key = 0;
   let valid = 0;
   for (let i = 0; i < code.length; i += 1) {
@@ -80,7 +134,7 @@ function buildQueryIndex(query: string, k: number, maxSeedHits: number): Map<num
       key = 0;
       continue;
     }
-    key = ((key << 2) | b) & mask;
+    key = ((key << bits) | b) & mask;
     valid += 1;
     if (valid < k) {
       continue;
@@ -108,9 +162,11 @@ function seedVotes(
   index: Map<number, number[]>,
   k: number,
   m: number,
+  alphabet: AlignAlphabet,
 ): Int32Array {
   const votes = new Int32Array(refCode.length + m + 1);
-  const mask = (1 << (2 * k)) - 1;
+  const bits = alphabetBits(alphabet);
+  const mask = (1 << (bits * k)) - 1;
   let key = 0;
   let valid = 0;
   for (let i = 0; i < refCode.length; i += 1) {
@@ -120,7 +176,7 @@ function seedVotes(
       key = 0;
       continue;
     }
-    key = ((key << 2) | b) & mask;
+    key = ((key << bits) | b) & mask;
     valid += 1;
     if (valid < k) {
       continue;
@@ -201,16 +257,18 @@ function bandedGotoh(
   }
   const cols = bw + 1;
   const tb = new Uint8Array((m + 1) * cols);
+  const qCodes = encodeSequence(query, opts.alphabet);
+  const refCodes = encodeSequence(refWin, opts.alphabet);
 
   /**
-   * 读段里的 N（非 ACGT）不允许作为「插入」参与比对。
+   * 读段里的非字母表字符不允许作为「插入」参与比对。
    * 否则连续 20 个 N 会被算成「删除 20 bp 参考 + 插入 20 bp N」——
    * 分数上比 20 个 mismatch 便宜，但会把测序噪声伪装成 indel（§5.4 必测用例 6）。
+   * 蛋白模式下所有标准氨基酸都可作为插入。
    */
   const gappable = new Uint8Array(m);
   for (let i = 0; i < m; i += 1) {
-    const c = query.charCodeAt(i);
-    gappable[i] = c === 65 || c === 67 || c === 71 || c === 84 ? 1 : 0;
+    gappable[i] = qCodes[i] >= 0 ? 1 : 0;
   }
 
   let prevM = new Int32Array(cols);
@@ -235,7 +293,8 @@ function bandedGotoh(
     // 第 0 列：读段前 i 个碱基全部是「相对参考的插入」
     const rowGappable = gappable[i - 1] === 1;
     curIx[0] = rowGappable ? opts.gapOpen + (i - 1) * opts.gapExtend : NEG;
-    const qCode = query.charCodeAt(i - 1);
+    const qChar = query.charCodeAt(i - 1);
+    const qCode = qCodes[i - 1];
     for (let j = 1; j <= bw; j += 1) {
       const dm = prevM[j - 1];
       const dx = prevIx[j - 1];
@@ -250,11 +309,16 @@ function bandedGotoh(
         bestPrev = dy;
         src = 2;
       }
-      const isMatch = qCode === refWin.charCodeAt(j - 1);
-      curM[j] =
-        bestPrev <= NEG / 2
-          ? NEG
-          : bestPrev + (isMatch ? opts.matchScore : opts.mismatchPenalty);
+      const isMatch = qChar === refWin.charCodeAt(j - 1);
+      let substitution: number;
+      if (opts.alphabet === 'protein') {
+        const rCode = refCodes[j - 1];
+        substitution =
+          qCode >= 0 && rCode >= 0 ? BLOSUM62[qCode * 20 + rCode] : opts.mismatchPenalty;
+      } else {
+        substitution = isMatch ? opts.matchScore : opts.mismatchPenalty;
+      }
+      curM[j] = bestPrev <= NEG / 2 ? NEG : bestPrev + substitution;
 
       // Ix：消费 query（读段插入）
       let ixSrc = 0;
@@ -449,18 +513,26 @@ export function alignPair(
   optsPartial: Partial<AlignOptions> = {},
 ): AlignResult | null {
   const t0 = nowMs();
-  const opts: AlignOptions = { ...DEFAULT_ALIGN_OPTIONS, ...optsPartial };
+  const alphabet = optsPartial.alphabet ?? 'dna';
+  const opts: AlignOptions = {
+    ...(alphabet === 'protein' ? PROTEIN_ALIGN_DEFAULTS : DEFAULT_ALIGN_OPTIONS),
+    ...optsPartial,
+    alphabet,
+  };
   const ref = reference.toUpperCase();
   const queryFull = queryRaw.toUpperCase();
   const n = ref.length;
+  /** 蛋白没有环状拓扑，也没有反向互补 */
+  const effectiveTopo: Topology = alphabet === 'protein' ? 'linear' : topo;
 
   /**
    * 软剪切：测序读段首尾常有几十个 N（低质量区）。它们既不该参与种子投票，
    * 也不该计入 identity 的分母 —— 否则头部长一点就会整段定位失败（QA-08）。
    * 中段的 N 仍然照常按错配计入。
    */
-  const clippedStart = countEdgeBases(queryFull, 'N', true);
-  const clippedEnd = countEdgeBases(queryFull, 'N', false);
+  // 蛋白里的 N 是天冬酰胺，不能当低质量屏蔽
+  const clippedStart = alphabet === 'dna' ? countEdgeBases(queryFull, 'N', true) : 0;
+  const clippedEnd = alphabet === 'dna' ? countEdgeBases(queryFull, 'N', false) : 0;
   const coreEnd = Math.max(clippedStart, queryFull.length - clippedEnd);
   const query0 = queryFull.slice(clippedStart, coreEnd);
   const m = query0.length;
@@ -469,20 +541,30 @@ export function alignPair(
   }
 
   // 环状参考补尾巴，否则跨原点读段会被判「无匹配」
-  const padLen = topo === 'circular' ? Math.min(m + opts.k, n) : 0;
+  const padLen = effectiveTopo === 'circular' ? Math.min(m + opts.k, n) : 0;
   const refScan = padLen > 0 ? ref + ref.slice(0, padLen) : ref;
-  const refCode = encode2bit(refScan);
+  const refCode = encodeSequence(refScan, alphabet);
   const minIdPct = opts.minIdentity <= 1 ? opts.minIdentity * 100 : opts.minIdentity;
 
-  const orientations: Strand[] = opts.tryReverseComplement ? [1, -1] : [1];
+  const orientations: Strand[] =
+    alphabet === 'dna' && opts.tryReverseComplement ? [1, -1] : [1];
+  /**
+   * 正反两个方向都要算完再选最优。
+   * 之前是「先正向，通过阈值就直接返回」：T7 terminator 这类反向读段
+   * 偶尔能在正向凑出 50% 出头的假比对，于是永远轮不到反向互补，
+   * 表现为一致度只有 50% 多。这里改为比较两条链的匹配碱基数。
+   */
+  let best: AlignResult | null = null;
+  let bestMatches = -1;
+  let bestIdentity = -1;
 
   for (const strand of orientations) {
     const query = strand === 1 ? query0 : reverseComplement(query0);
-    const index = buildQueryIndex(query, opts.k, opts.maxSeedHits);
+    const index = buildQueryIndex(query, opts.k, opts.maxSeedHits, alphabet);
     if (index.size === 0) {
       continue;
     }
-    const votes = seedVotes(refCode, index, opts.k, m);
+    const votes = seedVotes(refCode, index, opts.k, m, alphabet);
     const first = pickCluster(votes, m, -1, -1);
     if (first === null || first.votes < opts.minSeedVotes) {
       continue;
@@ -537,7 +619,7 @@ export function alignPair(
       const refRangeStart = refStart + refined.startCol;
       const refRangeEnd = refStart + refined.endCol;
       let refRange: Range = { start: refRangeStart, end: refRangeEnd };
-      if (topo === 'linear') {
+      if (effectiveTopo === 'linear') {
         refRange = {
           start: Math.min(refRangeStart, n),
           end: Math.min(refRangeEnd, n),
@@ -593,7 +675,13 @@ export function alignPair(
         }
       }
 
-      return {
+      const better =
+        matchCount > bestMatches || (matchCount === bestMatches && identity > bestIdentity);
+      if (!better) {
+        continue;
+      }
+
+      best = {
         strand,
         refRange,
         queryRange: { start: clippedStart, end: clippedStart + m },
@@ -607,12 +695,17 @@ export function alignPair(
         diffs,
         diagonal: cluster.diag,
         seedVotes: cluster.votes,
-        elapsedMs: Math.round((nowMs() - t0) * 10) / 10,
+        elapsedMs: 0,
         clippedStart,
         clippedEnd,
       };
+      bestMatches = matchCount;
+      bestIdentity = identity;
     }
   }
 
-  return null;
+  if (best !== null) {
+    best.elapsedMs = Math.round((nowMs() - t0) * 10) / 10;
+  }
+  return best;
 }

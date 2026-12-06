@@ -33,6 +33,8 @@ export const MAX_RECENT = 20;
 const ORPHAN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const K_SETTINGS = 'settings:app';
+/** 测序比对页的当前会话（模板 + 读段 + 比对结果），自动保存为测序记录 */
+const K_ALIGN_SESSION = 'align:session';
 const P_DOC = 'doc:';
 const P_FILE = 'file:';
 const P_RECENT = 'recent:';
@@ -311,6 +313,34 @@ export async function loadSettings(): Promise<AppSettings> {
 
 export async function saveSettings(settings: AppSettings): Promise<void> {
   await guarded(() => set(K_SETTINGS, settings, db()));
+}
+
+/** 读取测序比对会话；没有或损坏时返回 null */
+export async function loadAlignSession<T>(): Promise<T | null> {
+  try {
+    const value = await guarded(() => get<T>(K_ALIGN_SESSION, db()));
+    return value === undefined ? null : value;
+  } catch {
+    return null;
+  }
+}
+
+/** 保存测序比对会话（自动保存为测序记录） */
+export async function saveAlignSession(value: unknown): Promise<void> {
+  try {
+    await guarded(() => set(K_ALIGN_SESSION, value, db()));
+  } catch {
+    // 存储不可用 / 配额满：不影响当前比对
+  }
+}
+
+/** 清空测序比对会话 */
+export async function clearAlignSession(): Promise<void> {
+  try {
+    await guarded(() => del(K_ALIGN_SESSION, db()));
+  } catch {
+    // ignore
+  }
 }
 
 // ---------------------------------------------------------------------------

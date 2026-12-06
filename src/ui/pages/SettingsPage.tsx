@@ -7,7 +7,6 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import FolderIcon from '@mui/icons-material/Folder';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -15,14 +14,13 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
-import MuiLink from '@mui/material/Link';
 import Switch from '@mui/material/Switch';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ENZYME_COUNT } from '../../data/enzymes';
-import { CHANGELOG_MD, USAGE_MD } from '../../content/docs';
+import { USAGE_MD } from '../../content/docs';
 import { RELEASES_PAGE } from '../../core/update';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
@@ -56,7 +54,7 @@ function appVersion(): string {
 }
 
 /** 反馈邮箱（开发者 QQ 邮箱） */
-const FEEDBACK_EMAIL = '2956333532@qq.com';
+const FEEDBACK_EMAIL = '2549672825@qq.com';
 
 /** 回收站剩余天数（0 表示今天到期） */
 function daysLeftLabel(entry: TrashEntry): number {
@@ -232,9 +230,8 @@ export function SettingsPage(): JSX.Element {
     return `${when} · ${kept}`;
   };
 
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [docView, setDocView] = useState<'help' | 'changelog' | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [enzymeMgrOpen, setEnzymeMgrOpen] = useState(false);
   const [manualsOpen, setManualsOpen] = useState(false);
   const [markerOpen, setMarkerOpen] = useState(false);
@@ -492,18 +489,12 @@ export function SettingsPage(): JSX.Element {
         )}
 
         {section(
-          T('settings.helpSection', '帮助与关于', 'Help & About'),
+          T('settings.helpSection', '帮助与反馈', 'Help & Feedback'),
           <>
             {linkRow(
               T('settings.help', '使用说明', 'User guide'),
               '',
-              () => setDocView('help'),
-            )}
-            <Divider />
-            {linkRow(
-              T('settings.changelog', '更新日志', 'Changelog'),
-              `v${appVersion()}`,
-              () => setDocView('changelog'),
+              () => setHelpOpen(true),
             )}
             <Divider />
             <ButtonBase
@@ -537,17 +528,9 @@ export function SettingsPage(): JSX.Element {
               <ChevronRightIcon fontSize="small" sx={{ color: tokens.text.secondary }} />
             </ButtonBase>
             <Divider />
-            {linkRow(t('about.title'), t('about.version', { version: appVersion() }), () =>
-              setAboutOpen(true),
-            )}
-            <Divider />
             {linkRow(t('settings.feedback'), '', () => setFeedbackOpen(true))}
           </>,
         )}
-
-        <Typography sx={{ fontSize: 11, color: tokens.text.secondary, textAlign: 'center', mt: 2 }}>
-          {`GenePocket ${appVersion()} · ${t('about.tagline')}`}
-        </Typography>
       </Box>
 
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
@@ -557,18 +540,12 @@ export function SettingsPage(): JSX.Element {
       <GelMarkerManagerSheet open={markerOpen} onClose={() => setMarkerOpen(false)} />
       <CacheManagerSheet open={cacheOpen} onClose={() => setCacheOpen(false)} />
 
-      {/* 使用说明 / 更新日志（内置 Markdown 全屏阅读） */}
+      {/* 使用说明（内置 Markdown 全屏阅读） */}
       <MarkdownPage
-        open={docView !== null}
-        title={
-          docView === 'changelog'
-            ? T('settings.changelog', '更新日志', 'Changelog')
-            : T('settings.help', '使用说明', 'User guide')
-        }
-        subtitle={docView === 'changelog' ? `v${appVersion()} 起` : `GenePocket v${appVersion()}`}
-        markdown={docView === 'changelog' ? CHANGELOG_MD : USAGE_MD}
-        searchable={docView === 'changelog'}
-        onClose={() => setDocView(null)}
+        open={helpOpen}
+        title={T('settings.help', '使用说明', 'User guide')}
+        markdown={USAGE_MD}
+        onClose={() => setHelpOpen(false)}
       />
 
       {/* 检查更新：跨版本更新说明 */}
@@ -682,39 +659,6 @@ export function SettingsPage(): JSX.Element {
           >
             {t('settings.resetDefaults')}
           </Button>
-        </Box>
-      </BottomSheet>
-
-      {/* 关于 */}
-      <BottomSheet open={aboutOpen} onClose={() => setAboutOpen(false)} title={t('about.title')}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-          <InfoOutlinedIcon sx={{ color: tokens.primary }} />
-          <Typography sx={{ fontSize: 16, fontWeight: 700 }}>GenePocket</Typography>
-        </Box>
-        <Typography sx={{ fontSize: 13 }}>{t('about.version', { version: appVersion() })}</Typography>
-        <Typography sx={{ fontSize: 12, color: tokens.text.secondary, mt: 0.5 }}>
-          {t('about.tagline')}
-        </Typography>
-        <Divider sx={{ my: 1.5 }} />
-        <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-          {t('about.dataSource')}
-        </Typography>
-        <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 1 }}>
-          部分酶数据由 AI 辅助整理，基于 DeepSeek-V4.1-Flash 生成。
-        </Typography>
-        <Divider sx={{ my: 1.5 }} />
-        <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-          {t('about.reference')}
-        </Typography>
-        <Box sx={{ mt: 0.5 }}>
-          <MuiLink
-            href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4231299/"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{ fontSize: 11.5, wordBreak: 'break-all' }}
-          >
-            {t('about.reference.methyl')}
-          </MuiLink>
         </Box>
       </BottomSheet>
 
@@ -897,7 +841,7 @@ export function SettingsPage(): JSX.Element {
       <BottomSheet open={feedbackOpen} onClose={() => setFeedbackOpen(false)} title={t('settings.feedback')}>
         <Typography sx={{ fontSize: 13, lineHeight: 1.6 }}>{t('settings.feedback.body')}</Typography>
         <Typography sx={{ fontSize: 13, fontWeight: 700, mt: 1.5 }}>
-          繁星年华
+          Starsyear1
         </Typography>
         <Box
           component="button"
@@ -953,9 +897,6 @@ export function SettingsPage(): JSX.Element {
         >
           {FEEDBACK_EMAIL}
         </Box>
-        <Typography sx={{ fontSize: 12, color: tokens.text.secondary, mt: 1.5 }}>
-          {`${t('about.version', { version: appVersion() })} · Android`}
-        </Typography>
       </BottomSheet>
     </Box>
   );

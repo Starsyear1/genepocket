@@ -17,8 +17,8 @@ import Typography from '@mui/material/Typography';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import { useMemo, useRef, useState } from 'react';
 
-import { alignPair } from '../../core/align';
-import { formatBase, formatLength, formatRange } from '../../core/format';
+import { alignPair, type AlignAlphabet } from '../../core/align';
+import { formatBase, formatRange, groupThousands } from '../../core/format';
 import { parseFastaRecords, type FastaRecordRaw } from '../../io/fasta';
 import { gpT } from '../../i18n/gp';
 import { useThemeMode } from '../../theme/ThemeProvider';
@@ -28,6 +28,20 @@ import { projectAlignment, sliceAlignWindow } from './alignProjection';
 
 const WINDOW = 30;
 const MAX_RECORDS = 24;
+
+/** 蛋白特有、且不在核酸 IUPAC 字母表里的字符 */
+const PROTEIN_ONLY = /[EFILPQZJXO*]/;
+
+/** 自动识别核酸 / 蛋白：出现 E/F/I/L/P/Q/Z/J/X/* 即按蛋白处理 */
+function detectAlphabet(sequence: string): AlignAlphabet {
+  const cleaned = sequence.toUpperCase().replace(/[^A-Z]/g, '');
+  return PROTEIN_ONLY.test(cleaned) ? 'protein' : 'dna';
+}
+
+/** 长度单位：核酸 bp、蛋白 aa */
+function lengthLabel(length: number, alphabet: AlignAlphabet): string {
+  return `${groupThousands(length)} ${alphabet === 'protein' ? 'aa' : 'bp'}`;
+}
 
 interface MultiRecord {
   id: string;
@@ -71,12 +85,18 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
   /** 模板来源：当前文件 / 手动输入的序列 */
   const [templateMode, setTemplateMode] = useState<'doc' | 'custom'>('doc');
   const [customTemplate, setCustomTemplate] = useState('');
+  /** 序列类型：自动识别 / 强制核酸 / 强制蛋白（短肽可能全部由 IUPAC 字母组成） */
+  const [kindMode, setKindMode] = useState<'auto' | AlignAlphabet>('auto');
 
   const templateSequence =
     templateMode === 'doc'
       ? props.doc.sequence
       : customTemplate.replace(/[^A-Za-z]/g, '').toUpperCase();
+  /** 自动识别模板是核酸还是蛋白；蛋白没有环状拓扑 */
+  const templateAlphabet: AlignAlphabet =
+    kindMode === 'auto' ? detectAlphabet(templateSequence) : kindMode;
   const templateTopology = templateMode === 'doc' ? props.doc.topology : 'linear';
+  const effectiveTopology = templateAlphabet === 'protein' ? 'linear' : templateTopology;
   const templateLength = templateSequence.length;
   const templateName =
     templateMode === 'doc'
@@ -151,12 +171,29 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     setRunning(true);
     await new Promise((resolve) => setTimeout(resolve, 30));
     const next = records.map((record) => {
+      const recordAlphabet = kindMode === 'auto' ? detectAlphabet(record.sequence) : kindMode;
+      if (recordAlphabet !== templateAlphabet) {
+        return {
+          ...record,
+          result: null,
+          error: gpT(
+            'gp.multi.typeMismatch',
+            `类型不一致：模板为${templateAlphabet === 'protein' ? '蛋白' : '核酸'}`,
+            `Type mismatch: template is ${templateAlphabet === 'protein' ? 'protein' : 'nucleic acid'}`,
+          ),
+        };
+      }
       try {
-        const result = alignPair(templateSequence, record.sequence, templateTopology);
+        const result = alignPair(templateSequence, record.sequence, effectiveTopology, {
+          alphabet: templateAlphabet,
+        });
         return {
           ...record,
           result,
-          error: result === null ? gpT('gp.multi.noMatch', '未找到匹配', 'No match') : undefined,
+          error:
+            result === null
+              ? gpT('gp.multi.noMatch', '未找到匹配', 'No match')
+              : undefined,
         };
       } catch (error) {
         console.error('[gp:multi-align] failed', error);
@@ -214,11 +251,43 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             {templateName}
           </Typography>
           <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
-            {formatLength(templateLength)} ·{' '}
-            {templateTopology === 'circular'
+            {lengthLabel(templateLength, templateAlphabet)} ·{' '}
+            {effectiveTopology === 'circular'
               ? gpT('gp.common.circular', '环状', 'Circular')
-              : gpT('gp.common.linear', '线状', 'Linear')}
+              : gpT('gp.common.linear', '线状', 'Linear')}{' '}
+            ·{' '}
+            {templateAlphabet === 'protein'
+              ? gpT('gp.common.protein', '蛋白', 'Protein')
+              : gpT('gp.common.nucleicAcid', '核酸', 'Nucleic acid')}
           </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75, flexWrap: 'wrap' }}>
+            <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary }}>
+              {gpT('gp.multi.seqType', '序列类型', 'Sequence type')}
+            </Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={kindMode}
+              onChange={(_, value: 'auto' | AlignAlphabet | null) => {
+                if (value !== null) {
+                  setKindMode(value);
+                  setRecords((current) =>
+                    current.map((record) => ({ ...record, result: null, error: undefined })),
+                  );
+                }
+              }}
+            >
+              <ToggleButton value="auto" sx={{ px: 1.1, fontSize: 11 }}>
+                {gpT('gp.multi.seqTypeAuto', '自动', 'Auto')}
+              </ToggleButton>
+              <ToggleButton value="dna" sx={{ px: 1.1, fontSize: 11 }}>
+                {gpT('gp.multi.seqTypeDna', '核酸', 'DNA')}
+              </ToggleButton>
+              <ToggleButton value="protein" sx={{ px: 1.1, fontSize: 11 }}>
+                {gpT('gp.multi.seqTypeProtein', '蛋白', 'Protein')}
+              </ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
           {templateMode === 'custom' && (
             <TextField
               multiline
@@ -229,8 +298,8 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
               onChange={(event) => setCustomTemplate(event.target.value)}
               placeholder={gpT(
                 'gp.multi.customHint',
-                '粘贴或输入模板序列（可带 FASTA 标题行）',
-                'Paste or type the template sequence (FASTA header optional)',
+                '粘贴或输入模板序列（可带 FASTA 标题行；自动识别核酸 / 蛋白）',
+                'Paste or type the template sequence (FASTA header optional; DNA/protein auto-detected)',
               )}
               sx={{ mt: 1 }}
               inputProps={{ style: { fontFamily: 'var(--gp-font-mono)', fontSize: 12 } }}
@@ -239,8 +308,8 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.75, lineHeight: 1.5 }}>
             {gpT(
               'gp.multi.rule',
-              '导入的每条序列都单独与这条模板比对，序列之间不互相比较。',
-              'Each imported sequence is aligned to this template independently; sequences are not compared with each other.',
+              '导入的每条序列都单独与这条模板比对，序列之间不互相比较。自动识别核酸 / 蛋白；核酸模板会同时检查正反两条链，蛋白模板按 BLOSUM62 比对。核酸与蛋白不能混比。',
+              'Each imported sequence is aligned to this template independently; sequences are not compared with each other. DNA/protein is auto-detected. DNA templates check both strands; protein templates use BLOSUM62. DNA and protein cannot be mixed.',
             )}
           </Typography>
         </Box>
@@ -253,7 +322,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             onClick={() => inputRef.current?.click()}
             sx={{ minHeight: 44 }}
           >
-            {gpT('gp.multi.import', '导入多序列 FASTA', 'Import multi-FASTA')}
+            {gpT('gp.multi.import', '导入多序列 FASTA（核酸 / 蛋白）', 'Import multi-FASTA (DNA/protein)')}
           </Button>
           <Button
             size="small"
@@ -308,8 +377,8 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.5, lineHeight: 1.55 }}>
               {gpT(
                 'gp.multi.noQueryHint',
-                '支持多记录 FASTA；导入后点“开始比对”，每条序列都会与当前模板单独比对。',
-                'Supports multi-record FASTA. After import, run alignment; each sequence is aligned to the current template independently.',
+                '支持多记录 FASTA（核酸或蛋白）；导入后点“开始比对”，每条序列都会与当前模板单独比对。',
+                'Supports multi-record FASTA (DNA or protein). After import, run alignment; each sequence is aligned to the current template independently.',
               )}
             </Typography>
           </Box>
@@ -343,7 +412,10 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
                         {record.name}
                       </Typography>
                       <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }}>
-                        {formatLength(record.sequence.length)}
+                        {lengthLabel(
+                          record.sequence.length,
+                          kindMode === 'auto' ? detectAlphabet(record.sequence) : kindMode,
+                        )}
                         {record.error === undefined ? '' : ` · ${record.error}`}
                       </Typography>
                     </Box>
@@ -413,17 +485,19 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
                           size="small"
                           variant="outlined"
                           label={
-                            result.strand === -1
-                              ? gpT('gp.common.reverse', '反向', 'Reverse')
-                              : gpT('gp.common.forward', '正向', 'Forward')
+                            templateAlphabet === 'protein'
+                              ? gpT('gp.common.protein', '蛋白', 'Protein')
+                              : result.strand === -1
+                                ? gpT('gp.common.reverse', '反向', 'Reverse')
+                                : gpT('gp.common.forward', '正向', 'Forward')
                           }
                           sx={{ height: 22, fontSize: 10 }}
                         />
                       </Box>
                       <Typography sx={{ fontSize: 11, color: tokens.text.secondary, mt: 0.3 }} noWrap>
-                        {formatLength(record.sequence.length)} ·{' '}
+                        {lengthLabel(record.sequence.length, templateAlphabet)} ·{' '}
                         {gpT('gp.multi.coverageShort', '覆盖', 'Cov')}{' '}
-                        {formatRange(result.refRange, templateLength, templateTopology)} ·{' '}
+                        {formatRange(result.refRange, templateLength, effectiveTopology)} ·{' '}
                         {gpT('gp.multi.diffShort', '错/插/缺', 'M/I/D')} {diffLabel(result)}
                       </Typography>
                     </Box>

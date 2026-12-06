@@ -11,6 +11,36 @@ import {
 
 const REF = makeRandomSequence(2000, 505);
 
+/** 生成确定性蛋白序列 */
+function makeProtein(length: number, seed: number): string {
+  const aa = 'ACDEFGHIKLMNPQRSTVWY';
+  let state = seed >>> 0;
+  let out = '';
+  for (let i = 0; i < length; i += 1) {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    out += aa[state % aa.length];
+  }
+  return out;
+}
+
+/** 按固定比例替换碱基（确定性，便于复现） */
+function mutateSequence(seq: string, rate: number, seed: number, bases = 'ACGT'): string {
+  let state = seed >>> 0;
+  const random = (): number => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+  let out = '';
+  for (const base of seq) {
+    if (random() >= rate) {
+      out += base;
+      continue;
+    }
+    out += bases[(bases.indexOf(base) + 1 + Math.floor(random() * 3)) % bases.length];
+  }
+  return out;
+}
+
 describe('alignPair 完美匹配与反向', () => {
   it('① 正向完美匹配：identity 100%、refRange 起点精确', () => {
     const query = REF.slice(500, 1300);
@@ -96,6 +126,53 @@ describe('alignPair 完美匹配与反向', () => {
     const r = res as NonNullable<typeof res>;
     expect(r.mismatchCount).toBeGreaterThanOrEqual(20);
     expect(Number.isFinite(r.identity)).toBe(true);
+  });
+});
+
+describe('alignPair 蛋白模式', () => {
+  it('蛋白序列按 BLOSUM62 比对，不做反向互补', () => {
+    const ref = makeProtein(300, 2026);
+    const query = mutateSequence(ref, 0.02, 99, 'ACDEFGHIKLMNPQRSTVWY');
+    const res = alignPair(ref, query, 'linear', { alphabet: 'protein' });
+    expect(res).not.toBeNull();
+    const r = res as NonNullable<typeof res>;
+    expect(r.strand).toBe(1);
+    expect(r.identity).toBeGreaterThan(95);
+    expect(r.refRange.start).toBe(0);
+    expect(r.refRange.end).toBe(300);
+    expect(r.insertionCount).toBe(0);
+    expect(r.deletionCount).toBe(0);
+  });
+
+  it('蛋白模式可识别插入/缺失', () => {
+    const ref = makeProtein(200, 7);
+    const query = `${ref.slice(0, 80)}GGG${ref.slice(80, 150)}${ref.slice(151)}`;
+    const res = alignPair(ref, query, 'linear', { alphabet: 'protein' });
+    expect(res).not.toBeNull();
+    const r = res as NonNullable<typeof res>;
+    expect(r.insertionCount).toBeGreaterThanOrEqual(3);
+    expect(r.deletionCount).toBeGreaterThanOrEqual(1);
+    expect(r.identity).toBeGreaterThan(80);
+  });
+});
+
+describe('alignPair 双链择优', () => {
+  it('正向存在 80% 假比对时，仍选择 99% 的反向互补结果', () => {
+    const query = makeRandomSequence(300, 777);
+    // 参考里同时放一段 80% 相似的正向诱饵和一段 99% 相似的反向真目标
+    const decoy = mutateSequence(query, 0.2, 123);
+    const trueReverse = reverseComplement(mutateSequence(query, 0.01, 456));
+    const backbone = makeRandomSequence(4000, 42).split('');
+    backbone.splice(200, query.length, ...decoy.split(''));
+    backbone.splice(2200, query.length, ...trueReverse.split(''));
+    const ref = backbone.join('');
+
+    const res = alignPair(ref, query, 'linear');
+    expect(res).not.toBeNull();
+    const r = res as NonNullable<typeof res>;
+    expect(r.strand).toBe(-1);
+    expect(r.identity).toBeGreaterThan(95);
+    expect(r.matchCount).toBeGreaterThan(280);
   });
 });
 

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { findApproxAll, findBestApprox, minPrimerMismatch } from '../core/approxMatch';
+import { translate } from '../core/geneticCode';
 import { aaApproxFindAll, aaFindAll, dnaApproxFindAll, normalizeDnaQuery } from '../core/search';
+import { reverseComplement } from '../core/seq';
+import { makeRandomSequence } from './fixtures';
 
 const TEMPLATE = 'TTTTGAATTCGGGGGAATTCAAAACCCCC';
 
@@ -50,6 +53,17 @@ describe('近似匹配｜替换 / 少选 / 多选', () => {
     expect(exact.hits[0].length).toBe(9);
     const approx = aaApproxFindAll('ATGAAATTT', 'MRF', 1);
     expect(approx.hits.some((hit) => hit.start === 0)).toBe(true);
+  });
+
+  it('反向读框的 indel 坐标也映射回正链（不再停留在 RC 坐标）', () => {
+    const dna = makeRandomSequence(90, 4321);
+    const protein = translate(reverseComplement(dna), 0);
+    const query = `${protein.slice(5, 7)}K${protein.slice(7, 20)}`;
+    const result = aaApproxFindAll(dna, query, 1, 'reverse');
+    const hit = result.hits.find((item) => item.frame === '-1' && item.extra === 1);
+    expect(hit).toBeDefined();
+    // 正向帧的 indel 在序列后半段；旧实现会错误地返回 RC 坐标（约 6）
+    expect(hit?.indelAt).toBeGreaterThan(45);
   });
 });
 

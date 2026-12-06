@@ -288,10 +288,12 @@ export function aaApproxFindAll(
       if (start < 0) {
         continue;
       }
-      const mismatches = hit.mismatches.map((p) => {
-        const rcPos = offset + p * 3;
+      /** 蛋白坐标 → 正链核酸坐标（反向帧需要翻转） */
+      const toForward = (proteinPos: number): number => {
+        const rcPos = offset + proteinPos * 3;
         return reverse ? seqLen - 1 - rcPos : rcPos;
-      });
+      };
+      const mismatches = hit.mismatches.map((p) => toForward(p));
       raw.push({
         start,
         length: hitLen,
@@ -299,7 +301,10 @@ export function aaApproxFindAll(
         mismatches,
         missing: hit.missing,
         extra: hit.extra,
-        indelAt: hit.indelAt === null ? null : Math.min(seqLen - 1, Math.max(0, offset + hit.indelAt * 3)),
+        indelAt:
+          hit.indelAt === null
+            ? null
+            : Math.min(seqLen - 1, Math.max(0, toForward(hit.indelAt))),
       });
     }
   };

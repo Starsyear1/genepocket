@@ -203,14 +203,14 @@ export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
     ctx.rect(LABEL_W, 0, contentW, cssH);
     ctx.clip();
 
-    // 坐标尺：每 50 bp 一个刻度
+    // 坐标尺：每 10 bp 一个刻度（模板序号）
     ctx.font = `8.5px ${MONO}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = tokens.text.secondary;
     for (let index = first; index <= last; index += 1) {
       const column = columns[index];
-      if (column === undefined || column.refPos % 50 !== 0) {
+      if (column === undefined || column.refPos % 10 !== 0) {
         continue;
       }
       const x = centerX(index);
