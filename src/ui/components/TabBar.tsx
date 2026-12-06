@@ -36,6 +36,8 @@ const TABS: readonly TabDef[] = Object.freeze([
 export interface TabBarProps {
   value: TabId;
   onChange: (tab: TabId) => void;
+  /** 需要显示未读红点的 Tab（如发现新版本时的「设置」） */
+  dots?: Partial<Record<TabId, boolean>>;
 }
 
 /** 底部 Tab 栏 */
@@ -75,7 +77,25 @@ export function TabBar(props: TabBarProps): JSX.Element {
               '& svg': { fontSize: 22 },
             }}
           >
-            {tab.icon}
+            <Box component="span" sx={{ position: 'relative', display: 'inline-flex' }}>
+              {tab.icon}
+              {props.dots?.[tab.id] === true && (
+                <Box
+                  component="span"
+                  aria-label="new"
+                  sx={{
+                    position: 'absolute',
+                    top: -1,
+                    right: -4,
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    bgcolor: '#F04438',
+                    border: `1px solid ${tokens.bg.surface}`,
+                  }}
+                />
+              )}
+            </Box>
             <Typography
               component="span"
               sx={{

@@ -11,6 +11,8 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
+import CircularProgress from '@mui/material/CircularProgress';
+import Dialog from '@mui/material/Dialog';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import MuiLink from '@mui/material/Link';
@@ -21,6 +23,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ENZYME_COUNT } from '../../data/enzymes';
 import { CHANGELOG_MD, USAGE_MD } from '../../content/docs';
+import { RELEASES_PAGE } from '../../core/update';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
 import { writeClipboard } from '../../native/clipboard';
@@ -28,6 +31,7 @@ import { openAppSettings } from '../../native/fileTools';
 import { useUiStore } from '../../store/uiStore';
 import { createDefaultSettings } from '../../store/persist';
 import { useTrashStore, TRASH_RETENTION_DAYS, type TrashEntry } from '../../store/trashStore';
+import { useAppUpdateStore, checkAppUpdate as runAppUpdateCheck } from '../../store/appUpdateStore';
 import { useEnzymeManualStore } from '../../store/enzymeManualStore';
 import { activeFeatureEntries, useFeatureLibraryStore } from '../../store/featureLibraryStore';
 import { useGelMarkerStore } from '../../store/gelMarkerStore';
@@ -39,7 +43,7 @@ import EnzymeDataManagerSheet from '../dialogs/EnzymeDataManagerSheet';
 import FeatureLibraryManagerSheet from '../dialogs/FeatureLibraryManagerSheet';
 import GelMarkerManagerSheet from '../dialogs/GelMarkerManagerSheet';
 import ManualManagerSheet from '../dialogs/ManualManagerSheet';
-import { MarkdownPage } from '../components/MarkdownDoc';
+import { MarkdownDoc, MarkdownPage } from '../components/MarkdownDoc';
 import NumberSliderField from '../components/NumberSliderField';
 import SegmentedControl from '../components/SegmentedControl';
 import LanguageSheet from '../dialogs/LanguageSheet';
@@ -94,6 +98,9 @@ export function SettingsPage(): JSX.Element {
     [manuals],
   );
   const [trashOpen, setTrashOpen] = useState(false);
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const updateChecking = useAppUpdateStore((state) => state.checking);
+  const updateInfo = useAppUpdateStore((state) => state.info);
   /** 当前所在的回收站文件夹条目（null = 根级） */
   const [trashParentId, setTrashParentId] = useState<string | null>(null);
   const trashRootCount = trashItems.filter((entry) => entry.parentId === null).length;
@@ -289,6 +296,47 @@ export function SettingsPage(): JSX.Element {
 
   const languageLabel = (lang: Language): string => (lang === 'zh' ? '中文' : 'English');
 
+  /** 检查更新：已有检查结果时直接打开弹窗，否则发起一次手动检查 */
+  const handleCheckUpdate = async (): Promise<void> => {
+    if (updateChecking) {
+      return;
+    }
+    const store = useAppUpdateStore.getState();
+    if (store.info !== null) {
+      store.markSeen();
+      setUpdateOpen(true);
+      return;
+    }
+    const result = await runAppUpdateCheck('manual', appVersion());
+    if (result.kind === 'update') {
+      useAppUpdateStore.getState().markSeen();
+      setUpdateOpen(true);
+    } else if (result.kind === 'latest') {
+      showToast({
+        message: T(
+          'settings.update.latest',
+          `已是最新版本 v${appVersion()}`,
+          `Already up to date (v${appVersion()})`,
+        ),
+      });
+    } else if (result.kind === 'error') {
+      showToast({
+        message: T('settings.update.failed', '检查失败，请检查网络', 'Check failed. Please check your network'),
+        actionLabel: T('settings.update.openReleases', '打开 Releases', 'Open Releases'),
+        onAction: () => window.open(RELEASES_PAGE, '_blank', 'noopener'),
+      });
+    }
+  };
+
+  /** 下载最新 APK；没有匹配附件时回退到 Release 页面 */
+  const handleDownloadUpdate = (): void => {
+    if (updateInfo === null) {
+      return;
+    }
+    window.open(updateInfo.apkUrl ?? updateInfo.latest.htmlUrl, '_blank', 'noopener');
+    setUpdateOpen(false);
+  };
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
       <TopBar title={t('settings.title')} subtitle={t('app.subtitle')} />
@@ -458,6 +506,37 @@ export function SettingsPage(): JSX.Element {
               () => setDocView('changelog'),
             )}
             <Divider />
+            <ButtonBase
+              onClick={() => void handleCheckUpdate()}
+              disabled={updateChecking}
+              sx={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 1 }}
+            >
+              <Typography sx={{ fontSize: 14, flex: '1 1 auto', textAlign: 'left' }}>
+                {T('settings.update.check', '检查更新', 'Check for updates')}
+              </Typography>
+              {updateChecking ? (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                  <CircularProgress size={13} thickness={5} />
+                  <Typography sx={{ fontSize: 13, color: tokens.text.secondary }}>
+                    {T('settings.update.checking', '检查中…', 'Checking…')}
+                  </Typography>
+                </Box>
+              ) : updateInfo !== null ? (
+                <Typography sx={{ fontSize: 13, fontWeight: 600, color: tokens.primary }} noWrap>
+                  {T(
+                    'settings.update.available',
+                    `有新版本 v${updateInfo.latest.version}`,
+                    `v${updateInfo.latest.version} available`,
+                  )}
+                </Typography>
+              ) : (
+                <Typography sx={{ fontSize: 13, color: tokens.text.secondary }}>
+                  {`v${appVersion()}`}
+                </Typography>
+              )}
+              <ChevronRightIcon fontSize="small" sx={{ color: tokens.text.secondary }} />
+            </ButtonBase>
+            <Divider />
             {linkRow(t('about.title'), t('about.version', { version: appVersion() }), () =>
               setAboutOpen(true),
             )}
@@ -491,6 +570,62 @@ export function SettingsPage(): JSX.Element {
         searchable={docView === 'changelog'}
         onClose={() => setDocView(null)}
       />
+
+      {/* 检查更新：跨版本更新说明 */}
+      <Dialog
+        open={updateOpen && updateInfo !== null}
+        onClose={() => setUpdateOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: 3, bgcolor: tokens.bg.surface, backgroundImage: 'none' } }}
+      >
+        {updateInfo !== null && (
+          <Box sx={{ display: 'flex', flexDirection: 'column', maxHeight: '82vh' }}>
+            <Box sx={{ px: 2.5, pt: 2.25, pb: 1.25 }}>
+              <Typography sx={{ fontSize: 18, fontWeight: 700 }}>
+                {T(
+                  'settings.update.title',
+                  `发现新版本 v${updateInfo.latest.version}`,
+                  `New version v${updateInfo.latest.version}`,
+                )}
+              </Typography>
+              <Typography sx={{ fontSize: 12, color: tokens.text.secondary, mt: 0.5 }}>
+                {T(
+                  'settings.update.subtitle',
+                  `当前 v${appVersion()} · 横跨 ${updateInfo.versions.length} 个版本`,
+                  `Current v${appVersion()} · ${updateInfo.versions.length} version(s)`,
+                )}
+              </Typography>
+            </Box>
+            <Box sx={{ px: 2.5, pb: 1.25, overflowY: 'auto', minHeight: 0 }}>
+              {updateInfo.markdown.trim().length > 0 ? (
+                <MarkdownDoc markdown={updateInfo.markdown} />
+              ) : (
+                <Typography sx={{ fontSize: 13, color: tokens.text.secondary, py: 2 }}>
+                  {T('settings.update.empty', '该版本暂无更新说明', 'No release notes for this version')}
+                </Typography>
+              )}
+            </Box>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: 1,
+                px: 2.5,
+                py: 1.75,
+                borderTop: `1px solid ${tokens.border}`,
+              }}
+            >
+              <Button onClick={() => setUpdateOpen(false)}>
+                {T('settings.update.later', '稍后', 'Later')}
+              </Button>
+              <Button variant="contained" onClick={handleDownloadUpdate}>
+                {T('settings.update.download', '下载 APK', 'Download APK')}
+              </Button>
+            </Box>
+          </Box>
+        )}
+      </Dialog>
 
       {/* Tm 计算参数（弹窗） */}
       <BottomSheet open={tmOpen} onClose={() => setTmOpen(false)} title={t('settings.tmOptions')}>

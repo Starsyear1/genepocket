@@ -16,6 +16,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 
 import { t } from '../i18n';
 import { gpT } from '../i18n/gp';
+import { currentAppVersion } from '../core/update';
 import {
   deleteSourceFile,
   ensurePublicFile,
@@ -25,6 +26,7 @@ import {
 } from '../native/fileTools';
 import { consumePendingImport } from '../native/intentFile';
 import { useAnalysisStore } from '../store/analysisStore';
+import { maybeAutoCheckAppUpdate, useAppUpdateStore } from '../store/appUpdateStore';
 import { useDocStore } from '../store/docStore';
 import { flushHistory } from '../store/historyCache';
 import { useFolderStore } from '../store/folderStore';
@@ -117,6 +119,7 @@ export function AppShell(): JSX.Element {
   const confirm = useUiStore((state) => state.confirm);
   const closeConfirm = useUiStore((state) => state.closeConfirm);
   const pendingFasta = useDocStore((state) => state.pendingFasta);
+  const updateDot = useAppUpdateStore((state) => state.dot);
   const bootedRef = useRef(false);
 
   // 启动引导：设置 → 最近文件 → 分析参数同步 → 系统分享进来的文件
@@ -137,6 +140,10 @@ export function AppShell(): JSX.Element {
       await tryConsumeIntent();
       // 酶库数据自动检查（手动/每周/每月；无 URL 或未到期则静默跳过，失败不提示）
       void maybeAutoCheckEnzymeDataUpdate();
+      // App 版本自动检查：首屏稳定后延迟 3 秒，每天最多一次；有新版本只亮设置 Tab 红点
+      window.setTimeout(() => {
+        void maybeAutoCheckAppUpdate(currentAppVersion());
+      }, 3000);
     };
     void boot();
   }, []);
@@ -383,7 +390,7 @@ export function AppShell(): JSX.Element {
         {page}
       </Box>
 
-      <TabBar value={tab} onChange={setTab} />
+      <TabBar value={tab} onChange={setTab} dots={{ more: updateDot }} />
 
       <GpOverlays />
 
