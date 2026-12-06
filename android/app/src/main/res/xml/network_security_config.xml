@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- 愚公生物官网只有 HTTP（已实测不支持 HTTPS），其说明书 PDF 与产品页必须放行明文 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">ybiolab.com</domain>
+    </domain-config>
+</network-security-config>

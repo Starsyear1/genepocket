@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider 可分享目录（@capacitor/share 与 @capacitor/filesystem 依赖）。
+
+  导出路径固定为 Directory.Cache 下的 exports/，系统会自动清理；
+  这里把 cache / files / external-* 全部放行，避免「分享时 FileNotFoundException」这类
+  只在个别 ROM 上出现的问题。
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="cache" path="." />
+    <files-path name="files" path="." />
+    <external-cache-path name="external_cache" path="." />
+    <external-files-path name="external_files" path="." />
+    <external-path name="external" path="." />
+</paths>

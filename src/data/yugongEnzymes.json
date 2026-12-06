@@ -1,0 +1,3325 @@
+[
+ {
+  "id": "301",
+  "name": "LightNing® AatII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/301.html",
+  "catalogs": [
+   "EG25511S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GACGTC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25511-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25511-LightNing%C2%AE%20AatII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "219",
+  "name": "LightNing® AccI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/219.html",
+  "catalogs": [
+   "EG15502S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "XmiI, FblI",
+  "recognition": "GTMKAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15502.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15502-LightNing%E2%84%A2%20AccI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "355",
+  "name": "LightNing® Acc65I",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/355.html",
+  "catalogs": [
+   "EG26508S"
+  ],
+  "specs": [
+   "60 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Asp718I",
+  "recognition": "GGTACCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26508.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 Dcm甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "279",
+  "name": "LightNing® AciI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/279.html",
+  "catalogs": [
+   "EG25501V",
+   "EG25501S"
+  ],
+  "specs": [
+   "10 rxns",
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240",
+   "￥480"
+  ],
+  "concentration": "",
+  "isoschizomer": "BspACI, SsiI",
+  "recognition": "CCGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25501-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25501-LightNing%C2%AE%20AciI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "349",
+  "name": "LightNing® AfeI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/349.html",
+  "catalogs": [
+   "EG26501V",
+   "EG26501S"
+  ],
+  "specs": [
+   "10 rxns",
+   "20 rxns"
+  ],
+  "prices": [
+   "￥240",
+   "￥480"
+  ],
+  "concentration": "",
+  "isoschizomer": "Eco47III",
+  "recognition": "AGCGCT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26501-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG26501-LightNing%C2%AE%20AfeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "262",
+  "name": "LightNing® AflII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/262.html",
+  "catalogs": [
+   "EG24520S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BspTI, BfrI, BstAFI, MspCI, Vha464I",
+  "recognition": "CTTAAG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24520.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24520-LightNing%C2%AE%20AflII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "189",
+  "name": "LightNing® AgeI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/189.html",
+  "catalogs": [
+   "EG23501S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AsiGI, CspAI, BshTI, PinAI",
+  "recognition": "ACCGGT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23501.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23501-LightNing%E2%84%A2%20AgeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "247",
+  "name": "LightNing® AluI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/247.html",
+  "catalogs": [
+   "EG24509S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AluBI",
+  "recognition": "AGCT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24509.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24509-LightNing%C2%AE%20AluI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "281",
+  "name": "LightNing® ApaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/281.html",
+  "catalogs": [
+   "EG25502S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Bsp120I, PspOMI",
+  "recognition": "GGGCCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25502.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25502-LightNing%C2%AE%20ApaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "64",
+  "name": "LightNing® ApaLI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/64.html",
+  "catalogs": [
+   "EG15601S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Alw44I, VneI",
+  "recognition": "GTGCAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15601.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15601-LightNing%E2%84%A2%20ApaLI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoKI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "63",
+  "name": "LightNing® AscI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/63.html",
+  "catalogs": [
+   "EG15508S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "PalAI, SgsI",
+  "recognition": "GGCGCGCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15508.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15508-LightNing%E2%84%A2%20AscI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "282",
+  "name": "LightNing® AseI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/282.html",
+  "catalogs": [
+   "EG25503S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "PshBI, VspI",
+  "recognition": "ATTAAT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25503.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25503-LightNing%C2%AE%20AseI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "344",
+  "name": "LightNing® AvaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/344.html",
+  "catalogs": [
+   "EG26503S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BsiHKCI, Eco88I, BsoBI, Ama87I",
+  "recognition": "CYCGRG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26503-.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "296",
+  "name": "LightNing® AvaII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/296.html",
+  "catalogs": [
+   "EG25509S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Bme18I, Eco47I",
+  "recognition": "GGWCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25509.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25509-LightNing%C2%AE%20AvaII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "25",
+  "name": "LightNing® AvrII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/25.html",
+  "catalogs": [
+   "EG15509S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "AspA2I, BlnI, XmaJI",
+  "recognition": "CCTAGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15509.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15509-LightNing%E2%84%A2%20AvrII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "62",
+  "name": "LightNing® BamHI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/62.html",
+  "catalogs": [
+   "EG15510S"
+  ],
+  "specs": [
+   "500 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GGATCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15510.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15510-LightNing%E2%84%A2%20BamHI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "253",
+  "name": "LightNing® BbsI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/253.html",
+  "catalogs": [
+   "EG24512S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BstV2I, BpiI",
+  "recognition": "GAAGAC(2/6)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24512.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对 Dam 甲基化不敏感、对 Dcm 甲基化不敏感、对 CpG 甲基化不敏感。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "61",
+  "name": "LightNing® BclI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/61.html",
+  "catalogs": [
+   "EG15513S"
+  ],
+  "specs": [
+   "125 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "FbaI, Ksp22I",
+  "recognition": "TGATCA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15513.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15513-LightNing%E2%84%A2%20BclI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "85℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "243",
+  "name": "LightNing® BglI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/243.html",
+  "catalogs": [
+   "EG24507S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GCCNNNNNGGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24507.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24507-LightNing%C2%AE%20BglI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "60",
+  "name": "LightNing® BglII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/60.html",
+  "catalogs": [
+   "EG15591S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "AGATCT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15591.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15591-LightNing%E2%84%A2%20BglII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "59",
+  "name": "LightNing® BsaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/59.html",
+  "catalogs": [
+   "EG15518S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Eco31I, Bso31I, BspTNI",
+  "recognition": "GGTCTC(1/5)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15518.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15518-LightNing%E2%84%A2%20BsaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "312",
+  "name": "LightNing® Bsh1236I (BstUI)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/312.html",
+  "catalogs": [
+   "EG25515S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BstUI, BspFNI, BstFNI,AccII",
+  "recognition": "CGCG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25515-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25515-LightNing%C2%AE%20Bsh1236I%20(BstUI).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "345",
+  "name": "LightNing® BsmBI v2",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/345.html",
+  "catalogs": [
+   "EG26504V",
+   "EG26504S"
+  ],
+  "specs": [
+   "20 rxns",
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240",
+   "￥1200"
+  ],
+  "concentration": "",
+  "isoschizomer": "Esp3I",
+  "recognition": "CGTCTC(1/5)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26504-.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "287",
+  "name": "LightNing® BsmI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/287.html",
+  "catalogs": [
+   "EG25507S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BsaMI, Mva1269I, PctI",
+  "recognition": "GAATGCN",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG22507.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25507-LightNing%C2%AE%20BsmI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "302",
+  "name": "LightNing® BspHI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/302.html",
+  "catalogs": [
+   "EG25512S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "CciI, PagI",
+  "recognition": "TCATGA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25512-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25512-LightNing%C2%AE%20BspHI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被Dam甲基化的DNA，剪切可能受阻。 对于被EcoBI甲基化的DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "210",
+  "name": "LightNing® BsrGI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/210.html",
+  "catalogs": [
+   "EG23505S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BstAUI, Bsp1407I",
+  "recognition": "TGTACA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23505.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23505-LightNing%E2%84%A2%20BsrGI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "85℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "363",
+  "name": "LightNing® BssHII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/363.html",
+  "catalogs": [
+   "EG26509S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "PauI, BsePI",
+  "recognition": "GCGCGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26509.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "58",
+  "name": "LightNing® BstBI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/58.html",
+  "catalogs": [
+   "EG15607S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "AsuII, Bpu14I, Bsp119I, BspT104I, NspV, SfuI",
+  "recognition": "TTCGAA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15607.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15607-LightNing%E2%84%A2%20BstBI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoKI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "57",
+  "name": "LightNing® BstEII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/57.html",
+  "catalogs": [
+   "EG15528S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "BstPI，Eco91I，EcoO65I，PspEI",
+  "recognition": "GGTNACC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15528.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15528-LightNing%E2%84%A2%20BstEII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 EcoKI 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "354",
+  "name": "LightNing® Bsu36I",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/354.html",
+  "catalogs": [
+   "EG26502S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AxyI, Bse21I, Eco81I",
+  "recognition": "CCTNAGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26502-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG26502-LightNing%C2%AE%20Bsu36I.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "56",
+  "name": "LightNing® ClaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/56.html",
+  "catalogs": [
+   "EG15532S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "BspDI，Bsa29I，BseCI，BshVI，Bsu15I，BsuTUI",
+  "recognition": "ATCGAT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15532.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15532-LightNing%E2%84%A2%20ClaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻， 对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "294",
+  "name": "LightNing® Cfr42I (SacII)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/294.html",
+  "catalogs": [
+   "EG25508S"
+  ],
+  "specs": [
+   "60 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "SacII，KspI，Sfr303I，SgrBI",
+  "recognition": "CCGCGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25508-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25508-LightNing%C2%AE%20Cfr42I%20(SacII).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "230",
+  "name": "LightNing® DdeI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/230.html",
+  "catalogs": [
+   "EG24501S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BstDEI, HpyF3I",
+  "recognition": "CTNAG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24501.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24501-LightNing%C2%AE%20DdeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "55",
+  "name": "LightNing® DpnI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/55.html",
+  "catalogs": [
+   "EG15585S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "MalI",
+  "recognition": "GAᵐ⁶TC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15585.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15585-LightNing%E2%84%A2%20DpnI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "54",
+  "name": "LightNing® DpnII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/54.html",
+  "catalogs": [
+   "EG15533S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "MboI，Sau3AI，Bsp143I, BssMI，BstMBI，Kzo9I，NdeII",
+  "recognition": "GATC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15533.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15533-LightNing%E2%84%A2%20DpnII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "203",
+  "name": "LightNing® DraI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/203.html",
+  "catalogs": [
+   "EG23502S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "TTTAAA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23502.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23502-LightNing%E2%84%A2%20DraI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoKI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "244",
+  "name": "LightNing® DraIII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/244.html",
+  "catalogs": [
+   "EG24508S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AdeI",
+  "recognition": "CACNNNGTG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24508.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24508-LightNing%C2%AE%20DraIII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 EcoKI 甲基化的 DNA，剪切可能受阻。 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "53",
+  "name": "LightNing® EagI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/53.html",
+  "catalogs": [
+   "EG15535S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BseX3I, BstZI, EclXI, Eco52I",
+  "recognition": "CGGCCG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15535.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15535-LightNing%E2%84%A2%20EagI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "224",
+  "name": "LightNing® EarI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/224.html",
+  "catalogs": [
+   "EG23511S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Eam1104I, Bst6I",
+  "recognition": "CTCTTC(1/4)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/23511.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23511-LightNing%E2%84%A2%20EarI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "52",
+  "name": "LightNing® EcoRI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/52.html",
+  "catalogs": [
+   "EG15536S"
+  ],
+  "specs": [
+   "600 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "FunII",
+  "recognition": "GAATTC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15536.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15536-LightNing%E2%84%A2%20EcoRI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 对甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "51",
+  "name": "LightNing® EcoRV",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/51.html",
+  "catalogs": [
+   "EG15537S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Eco32I",
+  "recognition": "GATATC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15537.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15537-LightNing%E2%84%A2%20EcoRV.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 对甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "50",
+  "name": "LightNing® Esp3I (BsmBI)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/50.html",
+  "catalogs": [
+   "EG21503S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "BsmBI",
+  "recognition": "CGTCTC(1/5)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG21503.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG21503-LightNing%E2%84%A2%20Esp3I%20(BsmBI).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "272",
+  "name": "LightNing® FokI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/272.html",
+  "catalogs": [
+   "EG24523S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GGATG(9/13)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24523.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24523-LightNing%C2%AE%20FoKI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 Dcm 甲基化的 DNA，剪切可能受阻。 对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "49",
+  "name": "LightNing® FspI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/49.html",
+  "catalogs": [
+   "EG15586S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Acc16I,NsbI",
+  "recognition": "TGCGCA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15586.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15586-LightNing%E2%84%A2%20FspI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "220",
+  "name": "LightNing® HaeIII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/220.html",
+  "catalogs": [
+   "EG23509S"
+  ],
+  "specs": [
+   "300 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BsuRI, BshFI, BspANI, BsnI",
+  "recognition": "GGCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23509.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23509-LightNing%E2%84%A2%20HaeIII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "248",
+  "name": "LightNing® HhaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/248.html",
+  "catalogs": [
+   "EG24510S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "HinP1I, CfoI, AspLEI, Hin6I, HspAI, BstHHI",
+  "recognition": "GCGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24510.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24510-LightNing%C2%AE%20HhaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "48",
+  "name": "LightNing® HindIII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/48.html",
+  "catalogs": [
+   "EG15539S"
+  ],
+  "specs": [
+   "500 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "AAGCTT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15539.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15539-LightNing%E2%84%A2%20HindIII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "47",
+  "name": "LightNing® HinfI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/47.html",
+  "catalogs": [
+   "EG15593S"
+  ],
+  "specs": [
+   "500 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GANTC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15593.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15593-LightNing%E2%84%A2%20HinfI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "249",
+  "name": "LightNing® HinP1I",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/249.html",
+  "catalogs": [
+   "EG24511S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "HhaI, CfoI, AspLEI, Hin6I, HspAI, BstHHI",
+  "recognition": "GCGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24511.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24511-LightNing%C2%AE%20HinP1I.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "46",
+  "name": "LightNing® HpaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/46.html",
+  "catalogs": [
+   "EG15541S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "KspAI",
+  "recognition": "GTTAAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15541.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15541-LightNing%E2%84%A2%20HpaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoKI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "215",
+  "name": "LightNing® HpaII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/215.html",
+  "catalogs": [
+   "EG23507S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "MspI, HapII, BsiSI",
+  "recognition": "CCGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23507.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23507-LightNing%E2%84%A2%20HpaII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "45",
+  "name": "LightNing® KasI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/45.html",
+  "catalogs": [
+   "EG15543S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "SspDI",
+  "recognition": "GGCGCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15543S.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15543-LightNing%E2%84%A2%20KasI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-80℃保存 2 年"
+ },
+ {
+  "id": "44",
+  "name": "LightNing® KpnI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/44.html",
+  "catalogs": [
+   "EG15544S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GGTACC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15544.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15544-LightNing%E2%84%A2%20KpnI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "266",
+  "name": "LightNing® MboI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/266.html",
+  "catalogs": [
+   "EG24522S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Bsp143I, Kzo9I, BssMI, DpnII, BstMBI, NdeII, Sau3AI",
+  "recognition": "GATC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24522.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24522-LightNing%C2%AE%20MboI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻， 对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "43",
+  "name": "LightNing® MluI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/43.html",
+  "catalogs": [
+   "EG15547S",
+   "EG15547M"
+  ],
+  "specs": [
+   "100 rxns",
+   "250 rxns"
+  ],
+  "prices": [
+   "￥240.00",
+   "￥600"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "ACGCGT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15547.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15547-LightNing%E2%84%A2%20MluI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 EcoKI 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "42",
+  "name": "LightNing® MnlI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/42.html",
+  "catalogs": [
+   "EG15548S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "CCTC(7/6)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15548.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15548-LightNing%E2%84%A2%20MnlI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "284",
+  "name": "LightNing® MscI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/284.html",
+  "catalogs": [
+   "EG25505S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BalI, MlsI, Mox20I, Msp20I",
+  "recognition": "TGGCCA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25505.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25505-LightNing%C2%AE%20MscI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "260",
+  "name": "LightNing® MseI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/260.html",
+  "catalogs": [
+   "EG24518S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "SaqAI, Tru9I, Tru1I",
+  "recognition": "TTAA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24518.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24518-LightNing%C2%AE%20MseI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoKI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "216",
+  "name": "LightNing® MspI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/216.html",
+  "catalogs": [
+   "EG23508S"
+  ],
+  "specs": [
+   "250 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "HpaII, HapII, BsiSI",
+  "recognition": "CCGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23508.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23508-LightNing%E2%84%A2%20MspI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "85℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "222",
+  "name": "LightNing® MunI (MfeI)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/222.html",
+  "catalogs": [
+   "EG23510S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "MfeI",
+  "recognition": "CAATTG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23510.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23510-LightNing%E2%84%A2%20MunI%20(MfeI).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "41",
+  "name": "LightNing® NcoI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/41.html",
+  "catalogs": [
+   "EG15550S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Bsp19I",
+  "recognition": "CCATGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15550.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15550-LightNing%E2%84%A2%20NcoI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "40",
+  "name": "LightNing® NdeI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/40.html",
+  "catalogs": [
+   "EG15551S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "FauNDI",
+  "recognition": "CATATG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15551.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15551-LightNing%E2%84%A2%20NdeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "39",
+  "name": "LightNing® NheI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/39.html",
+  "catalogs": [
+   "EG15552S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AsuNHI",
+  "recognition": "GCTAGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15552.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15552-LightNing%E2%84%A2%20NheI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "38",
+  "name": "LightNing® NotI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/38.html",
+  "catalogs": [
+   "EG15553S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "CciNI",
+  "recognition": "GCGGCCGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15553.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15553-LightNing%E2%84%A2%20NotI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "37",
+  "name": "LightNing® NruI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/37.html",
+  "catalogs": [
+   "EG15602S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Bsp68I，BtuMI，RruI",
+  "recognition": "TCGCGA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15602.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15602-LightNing%E2%84%A2%20NruI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻， 对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "36",
+  "name": "LightNing® NsiI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/36.html",
+  "catalogs": [
+   "EG15606S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "EcoT22I, Mph1103I, Zsp2I",
+  "recognition": "ATGCAT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15606.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15606-LightNing%E2%84%A2%20NsiI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "35",
+  "name": "LightNing® PacI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/35.html",
+  "catalogs": [
+   "EG15603S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "TTAATTAA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15603.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15603-LightNing%E2%84%A2%20PacI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "214",
+  "name": "LightNing® PmeI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/214.html",
+  "catalogs": [
+   "EG23506S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "MssI",
+  "recognition": "GTTTAAAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23506.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23506-LightNing%E2%84%A2%20PmeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "85℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "300",
+  "name": "LightNing® PmlI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/300.html",
+  "catalogs": [
+   "EG25510S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AcvI, Eco72I, PspCI, BbrPI",
+  "recognition": "CACGTG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25510-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25510-LightNing%C2%AE%20PmlI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 EcoKI 甲基化的 DNA，剪切可能受阻。 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "347",
+  "name": "LightNing® PpuMI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/347.html",
+  "catalogs": [
+   "EG26506S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "PspPPI, Psp5II",
+  "recognition": "RGGWCCY",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26506-.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "201",
+  "name": "LightNing® PspGI (EcoRII)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/201.html",
+  "catalogs": [
+   "EG15560S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "EcoRII, Psp6I, AjnI",
+  "recognition": "CCWGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15560S.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15560-LightNing%E2%84%A2%20PspGI%20(EcoRII).pdf",
+  "reactionTemp": "75°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "128",
+  "name": "LightNing® PstI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/128.html",
+  "catalogs": [
+   "EG15561S"
+  ],
+  "specs": [
+   "500 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BspMAI",
+  "recognition": "CTGCAG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15561.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15561-LightNing%E2%84%A2%20PstI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "85℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "229",
+  "name": "LightNing® PvuI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/229.html",
+  "catalogs": [
+   "EG23513S"
+  ],
+  "specs": [
+   "30 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Ple19I",
+  "recognition": "CGATCG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23513.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23513-LightNing%C2%AE%20PvuI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "129",
+  "name": "LightNing® PvuII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/129.html",
+  "catalogs": [
+   "EG15604S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "CAGCTG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15604.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15604-LightNing%E2%84%A2%20PvuII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "237",
+  "name": "LightNing® RsaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/237.html",
+  "catalogs": [
+   "EG24503S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "AfaI",
+  "recognition": "GTAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24503S.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24503-LightNing%C2%AE%20RsaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "131",
+  "name": "LightNing® SacI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/131.html",
+  "catalogs": [
+   "EG15565S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Psp124BI, SstI",
+  "recognition": "GAGCTC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15565.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15565-LightNing%E2%84%A2%20SacI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "132",
+  "name": "LightNing® SacII",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/132.html",
+  "catalogs": [
+   "EG15605S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Cfr42I，KspI，Sfr303I，SgrBI",
+  "recognition": "CCGCGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15605.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15605-LightNing%E2%84%A2%20SacII.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "133",
+  "name": "LightNing® SalI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/133.html",
+  "catalogs": [
+   "EG15566S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GTCGAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15566.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15566-LightNing%E2%84%A2%20SalI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "327",
+  "name": "LightNing® SapI (BspQI)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/327.html",
+  "catalogs": [
+   "EG25524S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "BspQI, LguI, PciSI",
+  "recognition": "GCTCTTC(1/4)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25524-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25524-LightNing%C2%AE%20SapI%20(BspQI).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育20 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "130",
+  "name": "LightNing® SbfI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/130.html",
+  "catalogs": [
+   "EG15568S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "SdaI, Sse8387I",
+  "recognition": "CCTGCAGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/15568.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15568-LightNing%E2%84%A2%20SbfI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "231",
+  "name": "LightNing® ScaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/231.html",
+  "catalogs": [
+   "EG24502S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "ZrmI, BmcAI",
+  "recognition": "AGTACT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24502.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24502-LightNing%C2%AE%20ScaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "254",
+  "name": "LightNing® SdaI (SbfI)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/254.html",
+  "catalogs": [
+   "EG24515S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "SbfI, Sse8387I",
+  "recognition": "CCTGCAGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24515.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24515-LightNing%C2%AE%20SdaI%20(SbfI).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "134",
+  "name": "LightNing® SfiI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/134.html",
+  "catalogs": [
+   "EG15570S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "GGCCNNNNNGGCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15570.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15570-LightNing%E2%84%A2%20SfiI.pdf",
+  "reactionTemp": "50°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻， 对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "135",
+  "name": "LightNing® SmaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/135.html",
+  "catalogs": [
+   "EG15572S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "CCCGGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15572.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15572-LightNing%E2%84%A2%20SmaI.pdf",
+  "reactionTemp": "25°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "261",
+  "name": "LightNing® SnaBI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/261.html",
+  "catalogs": [
+   "EG24521S"
+  ],
+  "specs": [
+   "60 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "Eco105I, BstSNI",
+  "recognition": "TACGTA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24521.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24521-LightNing%C2%AE%20SnaBI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "136",
+  "name": "LightNing® SpeI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/136.html",
+  "catalogs": [
+   "EG15574S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "AhlI，BcuI",
+  "recognition": "ACTAGT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15574.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15574-LightNing%E2%84%A2%20SpeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoKI 甲基化的 DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "137",
+  "name": "LightNing® SphI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/137.html",
+  "catalogs": [
+   "EG15575S"
+  ],
+  "specs": [
+   "50 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "PaeI",
+  "recognition": "GCATGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15575.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15575-LightNing%E2%84%A2%20SphI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "138",
+  "name": "LightNing® SspI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/138.html",
+  "catalogs": [
+   "EG15576S"
+  ],
+  "specs": [
+   "60 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "AATATT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15576.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15576-LightNing%E2%84%A2%20SspI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "139",
+  "name": "LightNing® StuI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/139.html",
+  "catalogs": [
+   "EG15577S"
+  ],
+  "specs": [
+   "100 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "Eco147I, PceI, SseBI",
+  "recognition": "AGGCCT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15577.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15577-LightNing%E2%84%A2%20StuI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "140",
+  "name": "LightNing® TaqI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/140.html",
+  "catalogs": [
+   "EG15580S"
+  ],
+  "specs": [
+   "200 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "TCGA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15580.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15580-LightNing%E2%84%A2%20TaqI.pdf",
+  "reactionTemp": "65°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃"
+ },
+ {
+  "id": "346",
+  "name": "LightNing® TseI (ApeKI)",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/346.html",
+  "catalogs": [
+   "EG26505S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "ApeKI",
+  "recognition": "GCWGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG26505-.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "65°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "259",
+  "name": "LightNing® Tsp45I",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/259.html",
+  "catalogs": [
+   "EG24517S"
+  ],
+  "specs": [
+   "25 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "NmuCI, TseFI",
+  "recognition": "GTSAC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24517.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24517-LightNing%C2%AE%20Tsp45I.pdf",
+  "reactionTemp": "65°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "141",
+  "name": "LightNing® XbaI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/141.html",
+  "catalogs": [
+   "EG15581S"
+  ],
+  "specs": [
+   "500 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "TCTAGA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15581.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15581-LightNing%E2%84%A2%20XbaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "202",
+  "name": "LightNing® XcmI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/202.html",
+  "catalogs": [
+   "EG15582S"
+  ],
+  "specs": [
+   "60 rxns"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "",
+  "isoschizomer": "",
+  "recognition": "CCANNNNNNNNNTGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15582.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15582-LightNing%E2%84%A2%20XcmI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "142",
+  "name": "LightNing® XhoI",
+  "category": "LightNing® 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/LightNingxianzhixingneiqiemei/142.html",
+  "catalogs": [
+   "EG15583S"
+  ],
+  "specs": [
+   "500 rxns"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "",
+  "isoschizomer": "PaeR7I, Sfr274I, SlaI",
+  "recognition": "CTCGAG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG15583.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG15583-LightNing%E2%84%A2%20XhoI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "5~15 分钟",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "331",
+  "name": "AarI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/331.html",
+  "catalogs": [
+   "EG25526S"
+  ],
+  "specs": [
+   "100 U"
+  ],
+  "prices": [
+   "￥480"
+  ],
+  "concentration": "5 U/μl",
+  "isoschizomer": "PaqCI",
+  "recognition": "CACCTGC(4/8)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25526-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25526-AarI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "321",
+  "name": "ApeKI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/321.html",
+  "catalogs": [
+   "EG25519S"
+  ],
+  "specs": [
+   "500 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "TseI",
+  "recognition": "GCWGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25519.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25519-ApeKI.pdf",
+  "reactionTemp": "75°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "不可热失活，请使用酚氯仿抽提或柱纯化。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "313",
+  "name": "BbvCI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/313.html",
+  "catalogs": [
+   "EG25516S"
+  ],
+  "specs": [
+   "50 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "2 U/μl",
+  "isoschizomer": "",
+  "recognition": "CCTCAGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25516-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25516-BbvCI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "3 h",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "328",
+  "name": "BpiI (BbsI)",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/328.html",
+  "catalogs": [
+   "EG25525S"
+  ],
+  "specs": [
+   "250 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "BstV2I, BbsI",
+  "recognition": "GAAGAC(2/6)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25525-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25525-BpiI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "242",
+  "name": "BsiWI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/242.html",
+  "catalogs": [
+   "EG24506S"
+  ],
+  "specs": [
+   "300 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "PspLI, Pfl23II",
+  "recognition": "CGTACG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24506.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24506-BsiWI.pdf",
+  "reactionTemp": "55°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "165",
+  "name": "BsmBI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/165.html",
+  "catalogs": [
+   "EG22507V",
+   "EG22507S"
+  ],
+  "specs": [
+   "200 U",
+   "1000 U"
+  ],
+  "prices": [
+   "￥240",
+   "￥1200"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "Esp3I",
+  "recognition": "CGTCTC(1/5)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG22507.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG22507-BsmBI.pdf",
+  "reactionTemp": "55°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻； 对于被 EcoBI 甲基化的 DNA，剪切可能受阻",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "336",
+  "name": "BspEI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/336.html",
+  "catalogs": [
+   "EG25528S"
+  ],
+  "specs": [
+   "500 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "Kpn2I, MroI, AccIII, Aor13HI, Bsp13I, BseAI",
+  "recognition": "TCCGGA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25528-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/02nizhuanlu/SDS-CN-EG25528-BspEI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻； 对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "190",
+  "name": "BspQI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/190.html",
+  "catalogs": [
+   "EG23503S"
+  ],
+  "specs": [
+   "500 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "SapI, LguI, PciSI",
+  "recognition": "GCTCTTC(1/4)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23503.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23503-BspQI.pdf",
+  "reactionTemp": "50°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "285",
+  "name": "BsrDI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/285.html",
+  "catalogs": [
+   "EG25506S"
+  ],
+  "specs": [
+   "250 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "Bse3DI, BseMI",
+  "recognition": "GCAATGNN",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25506.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25506-BsrDI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer B",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "255",
+  "name": "BstXI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/255.html",
+  "catalogs": [
+   "EG24516S"
+  ],
+  "specs": [
+   "500 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "",
+  "recognition": "CCANNNNNNTGG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24516.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24516-BstXI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "305",
+  "name": "PciI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/305.html",
+  "catalogs": [
+   "EG25514S"
+  ],
+  "specs": [
+   "200 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "PscI",
+  "recognition": "ACATGT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25514-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25514-PciI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 EcoKI 甲基化的 DNA，剪切可能受阻。 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "143",
+  "name": "Sgel",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/143.html",
+  "catalogs": [
+   "EG21501S"
+  ],
+  "specs": [
+   "250 U"
+  ],
+  "prices": [
+   "￥240.00"
+  ],
+  "concentration": "5 U/μl",
+  "isoschizomer": "",
+  "recognition": "ᵐ⁵CNNG(9/13)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG21501.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG21501-SgeI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Sgel Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "304",
+  "name": "SgrAI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/304.html",
+  "catalogs": [
+   "EG25513S"
+  ],
+  "specs": [
+   "500 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "",
+  "recognition": "CRCCGGYG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25513-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25513-SgrAI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer B",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被 EcoKI 甲基化的 DNA，剪切可能受阻。 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "252",
+  "name": "SspDI (KasI)",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/252.html",
+  "catalogs": [
+   "EG24514S"
+  ],
+  "specs": [
+   "250 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "KasI",
+  "recognition": "GGCGCC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24514.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24514-SspDI%20(KasI).pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "335",
+  "name": "SwaI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/335.html",
+  "catalogs": [
+   "EG25527S"
+  ],
+  "specs": [
+   "1000 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "SmiI",
+  "recognition": "ATTTAAAT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25527-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25527-SwaI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "85℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "315",
+  "name": "XmnI",
+  "category": "常规限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/changguixianzhixingneiqiemei/315.html",
+  "catalogs": [
+   "EG25517S"
+  ],
+  "specs": [
+   "500 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "PdmI, MroXI",
+  "recognition": "GAANNNNTTC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25517-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25517-XmnI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。 对于被EcoBI甲基化的DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "153",
+  "name": "Esp3I(BsmBI), ADCF",
+  "category": "ADCF 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/ADCFxianzhixingneiqiemei/153.html",
+  "catalogs": [
+   "EG21504S",
+   "EG21504H"
+  ],
+  "specs": [
+   "2000 U",
+   "2000 U"
+  ],
+  "prices": [
+   "￥3200.00",
+   "￥3200.00"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "BsmBI",
+  "recognition": "CGTCTC(1/5)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG21504-3.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG21504-Esp3I(BsmBI)%2C%20ADCF.pdf",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× Esp3I Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "162",
+  "name": "EcoRI, ADCF",
+  "category": "ADCF 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/ADCFxianzhixingneiqiemei/162.html",
+  "catalogs": [
+   "EG22504S"
+  ],
+  "specs": [
+   "5000 U"
+  ],
+  "prices": [
+   "￥750.00"
+  ],
+  "concentration": "20 U/μl",
+  "isoschizomer": "FunII",
+  "recognition": "GAATTC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG22504-2.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG22504-EcoRI%2C%20ADCF.pdf",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× CutOne® Buffer (ADCF)",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的DNA，剪切可能受阻， 对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "212",
+  "name": "BsaI, GMP Grade",
+  "category": "GMP Grade 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/GMPGradexianzhixingneiqiemei/212.html",
+  "catalogs": [
+   "GMP501S"
+  ],
+  "specs": [
+   "20000 U"
+  ],
+  "prices": [
+   "￥6400"
+  ],
+  "concentration": "20 U/μl",
+  "isoschizomer": "Eco31I, Bso31I, BspTNI",
+  "recognition": "GGTCTC(1/5)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/GMP501.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-GMP501-BsaI%2C%20GMP%20Grade-1.pdf",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× Cut Buffer F",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻； 对于被 Dcm 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20 ± 5℃保存，有效期 24 个月。运输条件：≤ 0℃。"
+ },
+ {
+  "id": "264",
+  "name": "BspQI, GMP Grade",
+  "category": "GMP Grade 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/GMPGradexianzhixingneiqiemei/264.html",
+  "catalogs": [
+   "GMP503S"
+  ],
+  "specs": [
+   "10000 U"
+  ],
+  "prices": [
+   "￥6400"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "SapI, LguI, PciSI",
+  "recognition": "GCTCTTC(1/4)",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/GMP503.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对 Dam 甲基化不敏感、对 Dcm 甲基化不敏感、对 CpG 甲基化不敏感。",
+  "storage": "-20 ± 5℃保存，有效期 24 个月。运输条件：≤ 0℃。"
+ },
+ {
+  "id": "265",
+  "name": "NheI, GMP Grade",
+  "category": "GMP Grade 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/GMPGradexianzhixingneiqiemei/265.html",
+  "catalogs": [
+   "GMP505S"
+  ],
+  "specs": [
+   "20000 U"
+  ],
+  "prices": [
+   "￥9600"
+  ],
+  "concentration": "20 U/μl",
+  "isoschizomer": "AsuNHI",
+  "recognition": "GCTAGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/GMP505.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× Cutone® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20 ± 5℃保存，有效期 24 个月。运输条件：≤ 0℃。"
+ },
+ {
+  "id": "213",
+  "name": "XbaI, GMP Grade",
+  "category": "GMP Grade 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/GMPGradexianzhixingneiqiemei/213.html",
+  "catalogs": [
+   "GMP502S"
+  ],
+  "specs": [
+   "20000 U"
+  ],
+  "prices": [
+   "￥3000"
+  ],
+  "concentration": "20 U/μl",
+  "isoschizomer": "",
+  "recognition": "TCTAGA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/GMP502.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-GMP502-XbaI%2C%20GMP%20Grade-1.pdf",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 Dam 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20 ± 5℃保存，有效期24个月。运输条件：≤ 0℃。"
+ },
+ {
+  "id": "235",
+  "name": "XhoI, GMP Grade",
+  "category": "GMP Grade 限制性内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/GMPGradexianzhixingneiqiemei/235.html",
+  "catalogs": [
+   "GMP504S"
+  ],
+  "specs": [
+   "20000 U"
+  ],
+  "prices": [
+   "￥3000"
+  ],
+  "concentration": "20 U/μl",
+  "isoschizomer": "PaeR7I, Sfr274I, SlaI",
+  "recognition": "CTCGAG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/GMP504.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-GMP504-XhoI%2C%20GMP%20Grade.pdf",
+  "reactionTemp": "",
+  "reactionTime": "15 min",
+  "buffer": "1× Cut Buffer F",
+  "inactivation": "80℃温育20 min。",
+  "methylation": "对于被 CpG 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20 ± 5℃保存，有效期24个月。运输条件：≤ 0℃。"
+ },
+ {
+  "id": "316",
+  "name": "Nb.BbvCI",
+  "category": "切刻内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/qiekeneiqiemei/316.html",
+  "catalogs": [
+   "EG25518S"
+  ],
+  "specs": [
+   "300 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "",
+  "recognition": "CCTCAGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25518-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25518-Nb_BbvCI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "228",
+  "name": "Nb.BsrDI",
+  "category": "切刻内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/qiekeneiqiemei/228.html",
+  "catalogs": [
+   "EG23514S"
+  ],
+  "specs": [
+   "2000 U"
+  ],
+  "prices": [
+   "￥900"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "",
+  "recognition": "GCAATGNN",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23514.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "65°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "322",
+  "name": "Nt.BbvCI",
+  "category": "切刻内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/qiekeneiqiemei/322.html",
+  "catalogs": [
+   "EG25520S"
+  ],
+  "specs": [
+   "150 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "5 U/μl",
+  "isoschizomer": "",
+  "recognition": "CCTCAGC",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25520-.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "225",
+  "name": "Nt.BspQI",
+  "category": "切刻内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/qiekeneiqiemei/225.html",
+  "catalogs": [
+   "EG23512S"
+  ],
+  "specs": [
+   "2000 U"
+  ],
+  "prices": [
+   "￥900"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "",
+  "recognition": "GCTCTTCN",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG23512.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG23512-Nt_BspQI.pdf",
+  "reactionTemp": "50°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "对于被 EcoBI 甲基化的 DNA，剪切可能受阻。",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "239",
+  "name": "Nt.BstNBI",
+  "category": "切刻内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/qiekeneiqiemei/239.html",
+  "catalogs": [
+   "EG24504S"
+  ],
+  "specs": [
+   "2000 U"
+  ],
+  "prices": [
+   "￥900"
+  ],
+  "concentration": "10 U/μl",
+  "isoschizomer": "",
+  "recognition": "GAGTCNNNNN",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24504.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG24504-Nt_BstNBI.pdf",
+  "reactionTemp": "55°C",
+  "reactionTime": "",
+  "buffer": "1× Cut Buffer C",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "238",
+  "name": "MazF",
+  "category": "RNA 内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/RNAneiqiemei/238.html",
+  "catalogs": [
+   "EG24505S"
+  ],
+  "specs": [
+   "1000 U"
+  ],
+  "prices": [
+   "￥1280"
+  ],
+  "concentration": "20 U/μl",
+  "isoschizomer": "",
+  "recognition": "ACA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG24505.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "",
+  "reactionTime": "",
+  "buffer": "1× MazF Buffer",
+  "inactivation": "",
+  "methylation": "",
+  "storage": "-20℃保存 2 年"
+ },
+ {
+  "id": "324",
+  "name": "RNase GG",
+  "category": "RNA 内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/RNAneiqiemei/324.html",
+  "catalogs": [
+   "EG25521S",
+   "EG25521M"
+  ],
+  "specs": [
+   "2500 U",
+   "12500 U"
+  ],
+  "prices": [
+   "￥1000",
+   "￥4000"
+  ],
+  "concentration": "50 U/μl",
+  "isoschizomer": "",
+  "recognition": "GG",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25521.pdf",
+  "sdsPdf": "",
+  "reactionTemp": "20°C",
+  "reactionTime": "",
+  "buffer": "1× RNase GG Buffer",
+  "inactivation": "",
+  "methylation": "",
+  "storage": ""
+ },
+ {
+  "id": "337",
+  "name": "I-CeuI",
+  "category": "归位内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/guiweineiqiemei/337.html",
+  "catalogs": [
+   "EG25529S"
+  ],
+  "specs": [
+   "250 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "5 U/μl",
+  "isoschizomer": "",
+  "recognition": "TAACTATAACGGTCCTAAGGTAGCGAA",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25529-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/02nizhuanlu/SDS-CN-EG25529-I-CeuI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "80℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存2年"
+ },
+ {
+  "id": "283",
+  "name": "I-SceI",
+  "category": "归位内切酶",
+  "url": "http://www.ybiolab.com/index.php/cms/guiweineiqiemei/283.html",
+  "catalogs": [
+   "EG25504S"
+  ],
+  "specs": [
+   "250 U"
+  ],
+  "prices": [
+   "￥240"
+  ],
+  "concentration": "5 U/μl",
+  "isoschizomer": "",
+  "recognition": "TAGGGATAACAGGGTAAT",
+  "manualPdf": "http://www.ybiolab.com/storage/upload/files/directions/04xianzhimei/EG25504-.pdf",
+  "sdsPdf": "http://www.ybiolab.com/storage/upload/files/MSDS/04xianzhimei/SDS-CN-EG25504-I-SceI.pdf",
+  "reactionTemp": "37°C",
+  "reactionTime": "",
+  "buffer": "1× CutOne® Buffer",
+  "inactivation": "65℃温育5 min。",
+  "methylation": "",
+  "storage": "-20℃保存2年"
+ }
+]

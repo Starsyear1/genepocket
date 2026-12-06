@@ -1,0 +1,39 @@
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Android build outputs / signing material
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.keystore
+*.jks
+
+# Editor / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Android release signing (local only, never commit)
+android/keystore.properties
+
+# Built APK output
+release/
+# APK 归档：请通过 GitHub Releases 上传，不要提交进仓库
+releases/
+*.apk
+
+# Local verification artifacts
+.verify/
+
+# Kotlin / Gradle local artifacts
+android/.kotlin/

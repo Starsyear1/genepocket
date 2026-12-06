@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <title>GenePocket</title>
+    <link rel="icon" type="image/png" href="./dna-192.png" />
+    <!--
+      首屏底色在 React 挂载前就定好：读 localStorage 里镜像的应用主题（gp:themeMode）。
+      否则「系统夜间 + 应用浅色」会先用系统深色画一帧黑屏，React 加载设置后再变白。
+    -->
+    <style id="gp-boot-style">
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f6f7f9;
+      }
+    </style>
+    <script>
+      (function () {
+        var dark = false;
+        try {
+          // 键不存在（首次安装 / 从旧版升级）时按浅色兜底：
+          // 应用默认与绝大多数用户是浅色，避免「系统夜间」把首帧染黑
+          var mode = window.localStorage.getItem('gp:themeMode');
+          dark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              typeof window.matchMedia === 'function' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (err) {
+          // localStorage 不可用：按浅色兜底
+        }
+        var bg = dark ? '#0B1220' : '#F6F7F9';
+        var fg = dark ? '#E6E8EA' : '#101828';
+        var root = document.documentElement;
+        root.style.backgroundColor = bg;
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        root.style.setProperty('--gp-boot-bg', bg);
+        root.style.setProperty('--gp-boot-fg', fg);
+        var style = document.getElementById('gp-boot-style');
+        if (style) {
+          style.textContent = 'html,body{margin:0;padding:0;background:' + bg + ';}';
+        }
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) {
+          meta.setAttribute('content', dark ? 'dark' : 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

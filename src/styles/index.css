@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * 全局 CSS 变量：与 theme/tokens.ts 一一对应，ThemeProvider 在 <html> 上按当前模式写入。
+ * 组件只允许读这些变量或 MUI theme，禁止写死颜色。
+ */
+:root {
+  --gp-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+  --gp-font-ui: system-ui, -apple-system, 'Roboto', sans-serif;
+
+  --gp-bg-canvas: #f6f7f9;
+  --gp-bg-surface: #ffffff;
+  --gp-bg-surface-alt: #eef0f4;
+  --gp-text-primary: #101828;
+  --gp-text-secondary: #5a6066;
+  --gp-border: rgba(16, 24, 40, 0.1);
+  --gp-primary: #1d6fe0;
+
+  /*
+   * 安全区：优先用 Capacitor SystemBars 注入的 --safe-area-inset-*
+   * （Android WebView < 140 时 env() 会返回 0，插件仍会注入正确值），
+   * 没有插件变量时回退到 env()，网页端则为 0。
+   */
+  --gp-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --gp-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --gp-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --gp-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  /* 固定尺寸：顶栏 / TabBar / 弹层圆角（移动优先，真机验收用） */
+  --gp-topbar-height: 48px;
+  --gp-tabbar-height: 56px;
+  --gp-sheet-radius: 16px;
+  /* 序列内容区底部额外留白，避免最后一行被 TabBar 遮挡（PRD 6.2） */
+  --gp-safe-bottom-extra: 32px;
+
+  /*
+   * 横屏适配：应用主体左右避开系统导航栏 / 挖孔区。
+   * 优先使用插件注入的物理安全区，再与 20px 的最小视觉留白取较大值；
+   * 竖屏左右为 0。侧带底色用主题 canvas 的暗化版本，看起来是有意的设计。
+   */
+  --gp-app-inset-left: 0px;
+  --gp-app-inset-right: 0px;
+  --gp-app-side-bg: #e2e6ec;
+}
+
+html[data-theme='dark'] {
+  --gp-app-side-bg: #101318;
+}
+
+/*
+ * 横竖屏判定用 html[data-orientation]（AppShell 按物理屏幕方向写入），
+ * 不用 @media (orientation: ...)：软键盘弹出时 adjustResize 会把竖屏的
+ * 可视高度压到比宽度小，媒体查询会误判成横屏，导致整页左右收边。
+ */
+html[data-orientation='landscape'] {
+  /* 真实导航栏 / 挖孔安全区优先；读取不到时至少留 20px 视觉边距 */
+  --gp-app-inset-left: max(20px, var(--gp-safe-left));
+  --gp-app-inset-right: max(20px, var(--gp-safe-right));
+  /* 横屏可视高度紧张：顶栏压到 44px，文件名整体上移 */
+  --gp-topbar-height: 44px;
+}
+
+html[data-orientation='landscape'] body {
+  background: var(--gp-app-side-bg);
+}
+
+html[data-theme='dark'] {
+  --gp-bg-canvas: #0b1220;
+  --gp-bg-surface: #151c2c;
+  --gp-bg-surface-alt: #1d2637;
+  --gp-text-primary: #e6e8ea;
+  --gp-text-secondary: #a8b0b6;
+  --gp-border: rgba(255, 255, 255, 0.1);
+  --gp-primary: #7fb3ff;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: var(--gp-font-ui);
+  background: var(--gp-bg-canvas);
+  color: var(--gp-text-primary);
+  /* 移动端 WebView：禁掉长按选择与回弹，交互自己接管 */
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* 序列视图与图谱容器上禁止原生滚动条/选择，命中测试由 usePointerSelect 接管 */
+.gp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.gp-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.gp-select-none {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 极细滚动条（次要列表用，避免 Android 上粗黑条） */
+.gp-thin-scrollbar::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+.gp-thin-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--gp-border);
+  border-radius: 2px;
+}

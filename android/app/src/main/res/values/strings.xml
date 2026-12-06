@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GenePocket</string>
+    <string name="title_activity_main">GenePocket</string>
+    <string name="package_name">cn.genepocket.app</string>
+    <string name="custom_url_scheme">cn.genepocket.app</string>
+</resources>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/AppTheme">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBar"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- ① 文件管理器「用其他应用打开」（file:// + 扩展名） -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.gb" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.gbk" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.genbank" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.fa" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.fasta" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.fna" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.dna" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.faa" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.ffn" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.fas" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.gbff" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.seq" />
+                <data android:scheme="file" android:host="*" android:mimeType="*/*" android:pathPattern=".*\\.txt" />
+            </intent-filter>
+
+            <!-- ②′ content:// 按扩展名无法过滤，按 GenBank / FASTA 常见 MIME 声明，
+                 让文件管理器 / 聊天软件里能选到本应用 -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="text/x-fasta" />
+                <data android:scheme="content" android:mimeType="application/x-fasta" />
+                <data android:scheme="content" android:mimeType="text/fasta" />
+                <data android:scheme="content" android:mimeType="application/genbank" />
+                <data android:scheme="content" android:mimeType="text/x-genbank" />
+                <data android:scheme="content" android:mimeType="application/x-genbank" />
+            </intent-filter>
+
+            <!-- ②″ 兜底：部分 ROM（OPPO/ColorOS 等）的「使用其他应用打开」只展示声明
+                 */* 的应用；gb/gbk/gbff/fa/fasta/dna 没有统一 MIME，必须兜底声明，
+                 否则文件会被文本编辑器直接接管、列表里看不到本应用。 -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="*/*" />
+            </intent-filter>
+
+            <!--
+              ② content:// 打开：Android 不允许对 content URI 做 pathPattern 匹配，只能按 MIME 声明。
+              因此本应用可能出现在任意文件的「打开方式」里，导入时用扩展名 + 魔数嗅探兜底
+              （err.import.unsupported）。这是平台限制，不可绕过。
+            -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" android:mimeType="chemical/seq-na-genbank" />
+                <data android:scheme="content" android:mimeType="chemical/seq-na-fasta" />
+                <data android:scheme="content" android:mimeType="application/x-snapgene-dna" />
+                <data android:scheme="content" android:mimeType="application/octet-stream" />
+                <data android:scheme="content" android:mimeType="text/plain" />
+            </intent-filter>
+
+            <!-- ③ 微信 / QQ「分享到」：只声明可能承载序列文件的 MIME，
+                 避免本应用出现在图片/视频等所有分享面板里 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="chemical/seq-na-genbank" />
+                <data android:mimeType="chemical/seq-na-fasta" />
+                <data android:mimeType="application/x-snapgene-dna" />
+                <data android:mimeType="text/x-fasta" />
+                <data android:mimeType="application/x-fasta" />
+                <data android:mimeType="application/genbank" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+    <!-- 在线供应商网页读取 / 说明书 PDF 下载 / 在线 BLAST -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 删源文件兜底：Android 11+ 无法通过 SAF 授权 Download 根目录时使用（暂时停用，排查删除链路中） -->
+    <!-- <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" /> -->
+    <!--
+      存储：常规读写走 SAF 目录授权（用户一次性选择 Download），不申请传统存储权限。
+      说明书 PDF 写入 App 专属目录 Android/data/cn.genepocket.app/files。
+    -->
+</manifest>

@@ -1,0 +1,582 @@
+/**
+ * 测序比对页：模板 vs 测序读段（1 对 1）。
+ *
+ * 模板默认取当前打开的文件，也可从最近文件里另选；测序文件支持一次导入多个
+ * （FASTA / AB1），每条读段单独与模板比对，选中哪条就展示哪条的纵向堆叠视图：
+ * 模板 → 峰图（AB1）→ 读段 → 底部细条。
+ */
+import { Capacitor } from '@capacitor/core';
+import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import MyLocationIcon from '@mui/icons-material/MyLocation';
+import UploadFileIcon from '@mui/icons-material/UploadFile';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import { useMemo, useRef, useState } from 'react';
+
+import { parseAb1, type Ab1Trace } from '../../core/ab1';
+import { alignPair } from '../../core/align';
+import { formatLength, formatRange } from '../../core/format';
+import { parseFastaRecords } from '../../io/fasta';
+import { SUPPORTED_EXTENSIONS } from '../../io/naming';
+import { t } from '../../i18n';
+import { gpT } from '../../i18n/gp';
+import { useDocStore } from '../../store/docStore';
+import { useUiStore } from '../../store/uiStore';
+import { useThemeMode } from '../../theme/ThemeProvider';
+import { tokensFor } from '../../theme/tokens';
+import type { AlignResult, Topology } from '../../types';
+import AlignBenchView from '../align/AlignBenchView';
+import { projectAlignment } from '../align/alignProjection';
+import BottomSheet from '../components/BottomSheet';
+import EmptyState from '../components/EmptyState';
+import TopBar from '../components/TopBar';
+
+/**
+ * Android WebView 对 .fasta 这类扩展名没有稳定 MIME 映射，原生端不限制类型，
+ * 由代码按内容识别；Web 端保留类型过滤并补常见 MIME 兜底。
+ */
+const SEQ_ACCEPT = [
+  ...SUPPORTED_EXTENSIONS,
+  '.ab1',
+  '.abi',
+  '.txt',
+  'text/plain',
+  'chemical/seq-na-fasta',
+  'text/x-fasta',
+  'application/x-fasta',
+  'application/octet-stream',
+].join(',');
+
+interface TemplateSource {
+  name: string;
+  sequence: string;
+  topology: Topology;
+}
+
+interface ReadItem {
+  id: string;
+  fileName: string;
+  sequence: string;
+  trace: Ab1Trace | null;
+  result: AlignResult | null;
+  status: 'idle' | 'ok' | 'nomatch';
+}
+
+let readCounter = 0;
+
+function nextReadId(): string {
+  readCounter += 1;
+  return `read-${Date.now()}-${readCounter}`;
+}
+
+/** 单条读段与模板比对；异常按「未找到匹配」处理，不打断整批导入 */
+function alignOne(template: TemplateSource, sequence: string): AlignResult | null {
+  try {
+    return alignPair(template.sequence, sequence, template.topology);
+  } catch (error) {
+    console.error('[gp:align] alignPair failed', error);
+    return null;
+  }
+}
+
+/** 测序比对页 */
+export function AlignPage(): JSX.Element {
+  const { resolvedMode } = useThemeMode();
+  const tokens = tokensFor(resolvedMode);
+
+  const doc = useDocStore((state) => state.current);
+  const recent = useDocStore((state) => state.recent);
+  const readSequenceOf = useDocStore((state) => state.readSequenceOf);
+  const back = useUiStore((state) => state.back);
+  const setTab = useUiStore((state) => state.setTab);
+  const setSelection = useUiStore((state) => state.setSelection);
+  const setHighlight = useUiStore((state) => state.setHighlight);
+  const showToast = useUiStore((state) => state.showToast);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [templateOverride, setTemplateOverride] = useState<TemplateSource | null>(null);
+  const [reads, setReads] = useState<ReadItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [recentOpen, setRecentOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+
+  /** 模板：默认当前文件；选了最近文件则覆盖 */
+  const template = useMemo<TemplateSource | null>(() => {
+    if (templateOverride !== null) {
+      return templateOverride;
+    }
+    if (doc === null) {
+      return null;
+    }
+    return { name: doc.name, sequence: doc.sequence, topology: doc.topology };
+  }, [templateOverride, doc]);
+
+  const selectedRead = useMemo(
+    () => reads.find((item) => item.id === selectedId) ?? reads[0] ?? null,
+    [reads, selectedId],
+  );
+
+  const columns = useMemo(() => {
+    if (template === null || selectedRead === null || selectedRead.result === null) {
+      return [];
+    }
+    return projectAlignment(template.sequence, selectedRead.sequence, selectedRead.result);
+  }, [template, selectedRead]);
+
+  const alignReads = (items: ReadItem[], source: TemplateSource): ReadItem[] =>
+    items.map((item) => {
+      const result = alignOne(source, item.sequence);
+      return { ...item, result, status: result === null ? 'nomatch' : 'ok' };
+    });
+
+  const handleFiles = async (files: FileList | null): Promise<void> => {
+    if (files === null || files.length === 0) {
+      return;
+    }
+    const added: ReadItem[] = [];
+    let failed = 0;
+    for (const file of Array.from(files)) {
+      const buffer = await file.arrayBuffer();
+      const head = new TextDecoder().decode(buffer.slice(0, 4));
+      if (head === 'ABIF' || /\.ab[1i]$/i.test(file.name)) {
+        try {
+          const trace = parseAb1(buffer);
+          added.push({
+            id: nextReadId(),
+            fileName: file.name,
+            sequence: trace.bases.toUpperCase(),
+            trace,
+            result: null,
+            status: 'idle',
+          });
+        } catch (error) {
+          console.error('[gp:align] AB1 parse failed', error);
+          failed += 1;
+        }
+        continue;
+      }
+      const records = parseFastaRecords(new TextDecoder().decode(buffer));
+      if (records.length === 0) {
+        failed += 1;
+        continue;
+      }
+      records.forEach((record, index) => {
+        added.push({
+          id: nextReadId(),
+          fileName:
+            records.length > 1 ? `${file.name} · ${record.name || index + 1}` : file.name,
+          sequence: record.sequence.toUpperCase(),
+          trace: null,
+          result: null,
+          status: 'idle',
+        });
+      });
+    }
+    if (inputRef.current !== null) {
+      inputRef.current.value = '';
+    }
+    if (added.length > 0) {
+      // 导入即算好结果；用户也可以点「开始比对」重算
+      const aligned = template === null ? added : alignReads(added, template);
+      setReads((current) => [...current, ...aligned]);
+      setSelectedId((current) => current ?? aligned[0]?.id ?? null);
+    }
+    if (failed > 0) {
+      showToast({
+        message: gpT(
+          'gp.align.filesFailed',
+          `有 ${failed} 个文件无法识别，已跳过`,
+          `${failed} file(s) could not be read and were skipped`,
+        ),
+      });
+    }
+  };
+
+  const runAll = (): void => {
+    if (template === null || reads.length === 0 || running) {
+      return;
+    }
+    setRunning(true);
+    // 先让按钮进入「比对中」，再同步计算
+    window.setTimeout(() => {
+      setReads((current) => alignReads(current, template));
+      setRunning(false);
+    }, 20);
+  };
+
+  const removeRead = (id: string): void => {
+    const remaining = reads.filter((item) => item.id !== id);
+    setReads(remaining);
+    setSelectedId((selected) => (selected === id ? (remaining[0]?.id ?? null) : selected));
+  };
+
+  const clearReads = (): void => {
+    setReads([]);
+    setSelectedId(null);
+    setRunning(false);
+  };
+
+  const chooseRecentTemplate = (docId: string): void => {
+    const entry = recent.find((item) => item.docId === docId);
+    void readSequenceOf(docId).then((result) => {
+      if (result === null) {
+        showToast({ message: t('err.file.notFound') });
+        return;
+      }
+      const next: TemplateSource = {
+        name: result.name,
+        sequence: result.sequence,
+        topology: entry?.topology ?? 'linear',
+      };
+      setTemplateOverride(next);
+      setReads((current) => alignReads(current, next));
+      setRecentOpen(false);
+    });
+  };
+
+  const useCurrentTemplate = (): void => {
+    if (doc === null || templateOverride === null) {
+      return;
+    }
+    setTemplateOverride(null);
+    setReads((current) =>
+      alignReads(current, { name: doc.name, sequence: doc.sequence, topology: doc.topology }),
+    );
+  };
+
+  if (doc === null) {
+    return (
+      <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
+        <TopBar title={t('align.title')} onBack={() => void back()} />
+        <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <EmptyState
+            icon={<CompareArrowsIcon />}
+            title={t('align.noDoc')}
+            message={t('seq.empty.body')}
+            actionLabel={t('seq.openFile')}
+            onAction={() => setTab('files')}
+          />
+        </Box>
+      </Box>
+    );
+  }
+
+  const cardSx = {
+    p: 1.5,
+    borderRadius: 2,
+    bgcolor: tokens.bg.surface,
+    border: `1px solid ${tokens.border}`,
+  } as const;
+
+  const result = selectedRead?.result ?? null;
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
+      <TopBar
+        title={t('align.title')}
+        subtitle={template === null ? undefined : t('align.ref', { name: template.name })}
+        onBack={() => void back()}
+      />
+
+      <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 2, py: 1.5 }}>
+        {/* 模板 */}
+        <Box sx={cardSx}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+              <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
+                {gpT('gp.align.template', '模板', 'Template')}
+              </Typography>
+              <Typography sx={{ fontSize: 15, fontWeight: 700 }} noWrap>
+                {template?.name ?? '—'}
+              </Typography>
+              <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary }} noWrap>
+                {template === null
+                  ? '—'
+                  : `${formatLength(template.sequence.length)} · ${
+                      template.topology === 'circular'
+                        ? gpT('gp.common.circular', '环状', 'Circular')
+                        : gpT('gp.common.linear', '线状', 'Linear')
+                    }`}
+              </Typography>
+            </Box>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => setRecentOpen(true)}
+              sx={{ minHeight: 44, flex: '0 0 auto' }}
+            >
+              {t('align.fromRecent')}
+            </Button>
+            {templateOverride !== null && (
+              <Button
+                size="small"
+                variant="text"
+                onClick={useCurrentTemplate}
+                sx={{ minHeight: 44, flex: '0 0 auto' }}
+              >
+                {gpT('gp.align.useCurrent', '用当前文件', 'Use current')}
+              </Button>
+            )}
+          </Box>
+        </Box>
+
+        {/* 测序文件 */}
+        <Box sx={{ ...cardSx, mt: 1.25 }}>
+          <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
+            {gpT('gp.align.reads', '测序文件', 'Sequencing files')}
+            {reads.length > 0 ? `（${reads.length}）` : ''}
+          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.75, flexWrap: 'wrap' }}>
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={<UploadFileIcon fontSize="small" />}
+              onClick={() => inputRef.current?.click()}
+              sx={{ minHeight: 44 }}
+            >
+              {gpT('gp.align.pickFiles', '选择测序文件', 'Choose sequencing files')}
+            </Button>
+            <Button
+              size="small"
+              variant="text"
+              disabled={reads.length === 0}
+              onClick={clearReads}
+              sx={{ minHeight: 44 }}
+            >
+              {gpT('gp.common.clear', '清空', 'Clear')}
+            </Button>
+          </Box>
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept={Capacitor.isNativePlatform() ? undefined : SEQ_ACCEPT}
+            hidden
+            onChange={(event) => {
+              void handleFiles(event.target.files);
+            }}
+          />
+          <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mt: 0.75, lineHeight: 1.5 }}>
+            {gpT(
+              'gp.align.multiHint',
+              '可一次选择多个 .fasta / .fa / .ab1 文件；FASTA 有多个记录时会分别列出。每条读段都单独与模板比对。',
+              'Select multiple .fasta / .fa / .ab1 files at once. Multi-record FASTA is split into separate reads; each read is aligned to the template independently.',
+            )}
+          </Typography>
+
+          {reads.length === 0 ? (
+            <Box sx={{ mt: 1.25, p: 1.5, borderRadius: 1.5, border: `1px dashed ${tokens.border}` }}>
+              <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
+                {gpT(
+                  'gp.align.noReads',
+                  '还没有导入测序文件。选择后会自动与模板比对。',
+                  'No sequencing files yet. Imported reads are aligned to the template automatically.',
+                )}
+              </Typography>
+            </Box>
+          ) : (
+            <Box sx={{ mt: 1.25, border: `1px solid ${tokens.border}`, borderRadius: '10px', overflow: 'hidden' }}>
+              {reads.map((item, index) => {
+                const active = selectedRead?.id === item.id;
+                return (
+                  <Box
+                    key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedId(item.id)}
+                    sx={{
+                      px: 1.25,
+                      py: 0.9,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      cursor: 'pointer',
+                      bgcolor: active ? tokens.bg.surfaceAlt : 'transparent',
+                      borderBottom: index === reads.length - 1 ? 'none' : `1px solid ${tokens.border}`,
+                    }}
+                  >
+                    <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
+                        {item.fileName}
+                      </Typography>
+                      <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
+                        {formatLength(item.sequence.length)}
+                        {item.trace !== null ? ' · AB1' : ''}
+                        {item.status === 'nomatch'
+                          ? ` · ${gpT('gp.align.noMatch', '未找到匹配', 'No match')}`
+                          : ''}
+                      </Typography>
+                    </Box>
+                    {item.result !== null && (
+                      <Chip
+                        size="small"
+                        label={`${item.result.identity.toFixed(1)}%`}
+                        sx={{ height: 22, fontSize: 10 }}
+                      />
+                    )}
+                    <IconButton
+                      size="small"
+                      aria-label="移除"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        removeRead(item.id);
+                      }}
+                    >
+                      <DeleteOutlineIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
+        </Box>
+
+        {/* 结果：1 对 1 纵向视图 */}
+        {selectedRead !== null && result !== null && template !== null && (
+          <Box sx={{ mt: 1.5 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1 }}>
+              {(
+                [
+                  [t('align.identity'), `${result.identity.toFixed(1)}%`],
+                  [t('align.mismatch'), String(result.mismatchCount)],
+                  [t('align.insertion'), String(result.insertionCount)],
+                  [t('align.deletion'), String(result.deletionCount)],
+                ] as const
+              ).map(([label, value]) => (
+                <Box
+                  key={label}
+                  sx={{
+                    p: 1,
+                    borderRadius: 2,
+                    bgcolor: tokens.bg.surface,
+                    border: `1px solid ${tokens.border}`,
+                    textAlign: 'center',
+                  }}
+                >
+                  <Typography sx={{ fontSize: 16, fontWeight: 700 }}>{value}</Typography>
+                  <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>{label}</Typography>
+                </Box>
+              ))}
+            </Box>
+
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, mb: 1, flexWrap: 'wrap' }}>
+              <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary }}>
+                {t('align.coverage')}
+              </Typography>
+              <Typography sx={{ fontSize: 11.5, fontFamily: 'var(--gp-font-mono)' }}>
+                {formatRange(result.refRange, template.sequence.length, template.topology)}
+              </Typography>
+              <Chip
+                size="small"
+                label={result.strand === -1 ? t('align.strand.reverse') : t('align.strand.forward')}
+                sx={{ height: 22, fontSize: 10 }}
+              />
+            </Box>
+
+            <AlignBenchView
+              templateName={template.name}
+              templateLength={template.sequence.length}
+              readName={selectedRead.fileName}
+              columns={columns}
+              result={result}
+              trace={selectedRead.trace}
+            />
+          </Box>
+        )}
+
+        {selectedRead !== null && selectedRead.status === 'nomatch' && (
+          <Box sx={{ ...cardSx, mt: 1.5 }}>
+            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>{t('align.none')}</Typography>
+            <Typography sx={{ fontSize: 12, color: tokens.text.secondary, mt: 0.5 }}>
+              {t('align.none.hint')}
+            </Typography>
+          </Box>
+        )}
+      </Box>
+
+      {/* 主操作（拇指区） */}
+      <Box
+        sx={{
+          flex: '0 0 auto',
+          display: 'flex',
+          gap: 1,
+          px: 1.5,
+          py: 1,
+          bgcolor: tokens.bg.surface,
+          borderTop: `1px solid ${tokens.border}`,
+        }}
+      >
+        <Button
+          fullWidth
+          variant="contained"
+          onClick={runAll}
+          disabled={running || reads.length === 0}
+          sx={{ minHeight: 48 }}
+        >
+          {running ? t('align.running') : t('align.run')}
+        </Button>
+        <Button
+          variant="outlined"
+          startIcon={<MyLocationIcon fontSize="small" />}
+          disabled={result === null || templateOverride !== null}
+          onClick={() => {
+            if (result === null) {
+              return;
+            }
+            setHighlight(result.refRange, 'align');
+            setSelection(result.refRange);
+            setTab('map');
+          }}
+          sx={{ minHeight: 48, flex: '0 0 auto', fontSize: 12 }}
+        >
+          {t('align.locate')}
+        </Button>
+      </Box>
+
+      {/* 从最近文件选模板 */}
+      <BottomSheet
+        open={recentOpen}
+        onClose={() => setRecentOpen(false)}
+        title={gpT('gp.align.pickTemplate', '选择模板文件', 'Choose template file')}
+        flush
+      >
+        <Box sx={{ pb: 2 }}>
+          {recent.map((entry) => (
+            <Box
+              key={entry.docId}
+              role="button"
+              tabIndex={0}
+              onClick={() => chooseRecentTemplate(entry.docId)}
+              sx={{
+                minHeight: 56,
+                px: 2,
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                borderBottom: `1px solid ${tokens.border}`,
+                cursor: 'pointer',
+                bgcolor: entry.name === template?.name ? tokens.bg.surfaceAlt : 'transparent',
+              }}
+            >
+              <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
+                {entry.name}
+              </Typography>
+              <Typography sx={{ fontSize: 11, color: tokens.text.secondary }}>
+                {formatLength(entry.seqLength)} ·{' '}
+                {entry.topology === 'circular'
+                  ? gpT('gp.common.circular', '环状', 'Circular')
+                  : gpT('gp.common.linear', '线状', 'Linear')}
+              </Typography>
+            </Box>
+          ))}
+        </Box>
+      </BottomSheet>
+    </Box>
+  );
+}
+
+export default AlignPage;
