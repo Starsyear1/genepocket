@@ -93,6 +93,7 @@ export function AlignPage(): JSX.Element {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const [recentOpen, setRecentOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [running, setRunning] = useState(false);
 
   // 会话与测序记录：按当前文件隔离，切换 Tab / 二级页后仍保留（含 AB1 峰图）
@@ -154,23 +155,18 @@ export function AlignPage(): JSX.Element {
     });
   };
 
-  /** 每条完成的比对都存成一条历史记录（同一读段重复比对时覆盖旧结果） */
+  /** 一次比对存成一条历史记录，里面包含本次参与比对的所有测序文件 */
   const recordHistory = (items: ReadItem[], source: TemplateSource): void => {
-    for (const item of items) {
-      if (item.result === null) {
-        continue;
-      }
-      addHistory({
-        readId: item.id,
-        templateName: source.name,
-        templateSequence: source.sequence,
-        templateTopology: source.topology,
-        fileName: item.fileName,
-        sequence: item.sequence,
-        trace: item.trace,
-        result: item.result,
-      });
+    const aligned = items.filter((item) => item.result !== null);
+    if (aligned.length === 0) {
+      return;
     }
+    addHistory({
+      templateName: source.name,
+      templateSequence: source.sequence,
+      templateTopology: source.topology,
+      reads: aligned,
+    });
   };
 
   const handleFiles = async (files: FileList | null): Promise<void> => {
@@ -299,7 +295,7 @@ export function AlignPage(): JSX.Element {
     recordHistory(aligned, source);
   };
 
-  /** 调出一条历史记录：恢复模板与读段，直接在下方展示比对结果 */
+  /** 调出一条历史记录：恢复模板与整批读段，直接在下方展示比对结果 */
   const openHistory = (entry: AlignHistoryEntry): void => {
     setTemplateOverride(
       doc !== null && entry.templateName === doc.name
@@ -310,24 +306,79 @@ export function AlignPage(): JSX.Element {
             topology: entry.templateTopology,
           },
     );
-    setReads((current) => [
-      {
-        id: entry.readId,
-        fileName: entry.fileName,
-        sequence: entry.sequence,
-        trace: entry.trace,
-        result: entry.result,
-        status: 'ok',
-      },
-      ...current.filter((item) => item.id !== entry.readId),
-    ]);
-    setSelectedId(entry.readId);
+    setReads(entry.reads);
+    setSelectedId(entry.reads[0]?.id ?? null);
+    setHistoryOpen(false);
   };
+
+  /** 右上角历史记录弹窗：一条记录 = 一次比对（可含多个测序文件） */
+  const historySheet = (
+    <BottomSheet
+      open={historyOpen}
+      onClose={() => setHistoryOpen(false)}
+      title={gpT('gp.align.history', '历史记录', 'History')}
+      flush
+    >
+      {history.length === 0 ? (
+        <Typography sx={{ fontSize: 13, py: 3, textAlign: 'center', color: tokens.text.secondary }}>
+          {gpT('gp.align.historyEmpty', '还没有历史记录', 'No history yet')}
+        </Typography>
+      ) : (
+        <Box sx={{ pb: 2 }}>
+          {history.map((entry) => (
+            <Box
+              key={entry.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => openHistory(entry)}
+              sx={{
+                px: 2,
+                py: 1,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                borderBottom: `1px solid ${tokens.border}`,
+                cursor: 'pointer',
+              }}
+            >
+              <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
+                  {gpT('gp.align.historyTemplate', '模板', 'Template')} {entry.templateName}
+                </Typography>
+                <Typography sx={{ fontSize: 11, color: tokens.text.secondary }} noWrap>
+                  {gpT(
+                    'gp.align.historyReads',
+                    `${entry.reads.length} 个测序文件`,
+                    `${entry.reads.length} sequencing file(s)`,
+                  )}{' '}
+                  · {new Date(entry.createdAt).toLocaleString()}
+                </Typography>
+              </Box>
+              <IconButton
+                size="small"
+                aria-label={gpT('gp.align.historyDelete', '删除历史记录', 'Delete history entry')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  removeHistory(entry.id);
+                }}
+              >
+                <DeleteOutlineIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          ))}
+        </Box>
+      )}
+    </BottomSheet>
+  );
 
   if (doc === null && templateOverride === null) {
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
-        <TopBar title={t('align.title')} onBack={() => void back()} />
+        <TopBar
+          title={t('align.title')}
+          onBack={() => void back()}
+          onHistory={() => setHistoryOpen(true)}
+        />
         <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <EmptyState
             icon={<CompareArrowsIcon />}
@@ -337,6 +388,7 @@ export function AlignPage(): JSX.Element {
             onAction={() => setTab('files')}
           />
         </Box>
+        {historySheet}
       </Box>
     );
   }
@@ -356,6 +408,7 @@ export function AlignPage(): JSX.Element {
         title={t('align.title')}
         subtitle={template === null ? undefined : t('align.ref', { name: template.name })}
         onBack={() => void back()}
+        onHistory={() => setHistoryOpen(true)}
       />
 
       <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 2, py: 1.5 }}>
@@ -517,67 +570,6 @@ export function AlignPage(): JSX.Element {
           )}
         </Box>
 
-        {/* 历史记录：一条比对结果一条，可调出查看或单独删除（按文件隔离） */}
-        {history.length > 0 && (
-          <Box sx={{ ...cardSx, mt: 1.25 }}>
-            <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-              {gpT('gp.align.history', '历史记录', 'History')}（{history.length}）
-            </Typography>
-            <Box
-              sx={{
-                mt: 0.75,
-                border: `1px solid ${tokens.border}`,
-                borderRadius: '10px',
-                overflow: 'hidden',
-              }}
-            >
-              {history.map((entry, index) => (
-                <Box
-                  key={entry.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => openHistory(entry)}
-                  sx={{
-                    px: 1.25,
-                    py: 0.9,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    cursor: 'pointer',
-                    borderBottom:
-                      index === history.length - 1 ? 'none' : `1px solid ${tokens.border}`,
-                  }}
-                >
-                  <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
-                    <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
-                      {entry.fileName}
-                    </Typography>
-                    <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
-                      {gpT('gp.align.historyTemplate', '模板', 'Template')} {entry.templateName} ·{' '}
-                      {new Date(entry.createdAt).toLocaleString()}
-                    </Typography>
-                  </Box>
-                  <Chip
-                    size="small"
-                    label={`${entry.result.identity.toFixed(1)}%`}
-                    sx={{ height: 22, fontSize: 10 }}
-                  />
-                  <IconButton
-                    size="small"
-                    aria-label={gpT('gp.align.historyDelete', '删除历史记录', 'Delete history entry')}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      removeHistory(entry.id);
-                    }}
-                  >
-                    <DeleteOutlineIcon fontSize="small" />
-                  </IconButton>
-                </Box>
-              ))}
-            </Box>
-          </Box>
-        )}
-
         {/* 结果：1 对 1 纵向视图 */}
         {selectedRead !== null && result !== null && template !== null && (
           <Box sx={{ mt: 1.5 }}>
@@ -718,6 +710,8 @@ export function AlignPage(): JSX.Element {
           ))}
         </Box>
       </BottomSheet>
+
+      {historySheet}
     </Box>
   );
 }

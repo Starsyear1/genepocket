@@ -5,7 +5,7 @@
  * 1. 会话按「当前打开的序列文件」隔离；切换到其他文件时自动换成该文件自己的
  *    会话（没有则从空白开始），不会把上一条序列的读段带过去；
  * 2. 切换到其他 Tab / 二级页时，比对页不会因为组件卸载而丢状态（含 AB1 峰图）；
- * 3. 每条完成的比对结果自动保存为一条历史记录，可单独调出查看、单独删除；
+ * 3. 一次比对（可含多个测序文件）自动保存为一条历史记录，可调出查看或删除；
  * 4. 历史记录同样按文件隔离，删除文件时一并清理。
  *
  * 存储：IndexedDB `align:session:<docId>`（会话）与 `align:history:<docId>`（历史）。
@@ -26,8 +26,8 @@ import {
 /** 没有打开文件时使用的存储 key */
 const NO_DOC_KEY = '__none__';
 
-/** 每个文件最多保留的历史记录数（读段带 AB1 峰图，限制体积） */
-const MAX_ALIGN_HISTORY = 30;
+/** 每个文件最多保留的历史记录数（一条记录含一批读段，限制体积） */
+const MAX_ALIGN_HISTORY = 20;
 
 /** 比对模板快照（不依赖当前打开的文档） */
 export interface AlignTemplateSource {
@@ -46,19 +46,18 @@ export interface AlignReadItem {
   status: 'idle' | 'ok' | 'nomatch';
 }
 
-/** 一条测序比对历史记录（readId 用于同一条读段重复比对时覆盖旧结果） */
+/**
+ * 一条测序比对历史记录：一次比对动作（可含多个测序文件）为一整条记录，
+ * 展开后才是每条读段各自的结果。
+ */
 export interface AlignHistoryEntry {
   id: string;
   docId: string;
-  readId: string;
   createdAt: number;
   templateName: string;
   templateSequence: string;
   templateTopology: Topology;
-  fileName: string;
-  sequence: string;
-  trace: Ab1Trace | null;
-  result: AlignResult;
+  reads: AlignReadItem[];
 }
 
 interface StoredAlignSession {
@@ -88,7 +87,7 @@ export interface AlignState {
   setReads: (next: AlignReadItem[] | ((current: AlignReadItem[]) => AlignReadItem[])) => void;
   setSelectedId: (id: string | null | ((current: string | null) => string | null)) => void;
   removeRead: (id: string) => void;
-  /** 新增 / 覆盖一条历史记录（按 readId 去重） */
+  /** 新增一条历史记录（一次比对 = 一条，含多个测序文件） */
   addHistory: (entry: Omit<AlignHistoryEntry, 'id' | 'docId' | 'createdAt'>) => void;
   removeHistory: (id: string) => void;
   /** 文件被删除后清掉内存缓存，避免再次切换时把已删除的会话写回存储 */
@@ -134,15 +133,13 @@ function isHistoryEntry(value: unknown): value is AlignHistoryEntry {
   }
   return (
     typeof value.id === 'string' &&
-    typeof value.readId === 'string' &&
     typeof value.createdAt === 'number' &&
     typeof value.templateName === 'string' &&
     typeof value.templateSequence === 'string' &&
     (value.templateTopology === 'circular' || value.templateTopology === 'linear') &&
-    typeof value.fileName === 'string' &&
-    typeof value.sequence === 'string' &&
-    (value.trace === null || isRecord(value.trace)) &&
-    isRecord(value.result)
+    Array.isArray(value.reads) &&
+    value.reads.length > 0 &&
+    value.reads.every(isRead)
   );
 }
 
@@ -294,35 +291,19 @@ export const useAlignStore = create<AlignState>((set, get) => ({
 
   addHistory: (entry) => {
     const state = get();
-    if (!state.hydrated) {
+    if (!state.hydrated || entry.reads.length === 0) {
       return;
     }
     const key = docKeyOf(state.docId);
-    const existing = state.history.find((item) => item.readId === entry.readId);
-    let history: AlignHistoryEntry[];
-    if (existing !== undefined) {
-      history = state.history.map((item) =>
-        item.readId === entry.readId
-          ? {
-              ...item,
-              ...entry,
-              id: item.id,
-              docId: key,
-              createdAt: item.createdAt,
-            }
-          : item,
-      );
-    } else {
-      history = [
-        {
-          ...entry,
-          id: `ah-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-          docId: key,
-          createdAt: Date.now(),
-        },
-        ...state.history,
-      ].slice(0, MAX_ALIGN_HISTORY);
-    }
+    const history = [
+      {
+        ...entry,
+        id: `ah-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        docId: key,
+        createdAt: Date.now(),
+      },
+      ...state.history,
+    ].slice(0, MAX_ALIGN_HISTORY);
     set({ history });
     void saveAlignHistory(key, history);
   },

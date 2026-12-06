@@ -45,19 +45,14 @@ export function AnalyzePage(): JSX.Element {
   // 订阅语言，新增卡片的 gpT 文案随语言切换重渲染
   useUiStore((state) => state.language);
 
-  const cards: CardDef[] = [
+  /** 序列分析：需要当前打开的序列才能使用 */
+  const sequenceCards: CardDef[] = [
     {
       page: 'enzyme',
       // 与图谱页「酶切位点」一致，直接用 MUI 剪刀图标
       icon: <ContentCutIcon />,
       title: t('enzyme.title'),
       body: t('enzyme.trackHint'),
-    },
-    {
-      page: 'primer',
-      icon: <PrimerIcon />,
-      title: t('primer.title'),
-      body: t('primer.needRegion'),
     },
     {
       page: 'align',
@@ -73,6 +68,42 @@ export function AnalyzePage(): JSX.Element {
             ),
     },
     {
+      page: 'orf',
+      icon: <CodeIcon />,
+      title: t('orf.title'),
+      body: t('orf.body'),
+    },
+    {
+      page: 'methyl',
+      icon: <MethylIcon />,
+      title: gpT('gp.methyl.title', '甲基化位点预测', 'Methylation Site Prediction'),
+      body: gpT(
+        'gp.methyl.card.body',
+        'dam / dcm / EcoBI / EcoKI / CpG：预测位点、序列高亮与线性图谱标记',
+        'dam / dcm / EcoBI / EcoKI / CpG: sites, highlighted bases and linear map marks',
+      ),
+    },
+    {
+      page: 'codon',
+      icon: <CodonBarIcon />,
+      title: gpT('gp.codon.card.title', '密码子使用频率表', 'Codon Usage Table'),
+      body: gpT(
+        'gp.codon.card.body',
+        '仅统计 CDS 注释中的密码子使用频率与 RSCU',
+        'Codon usage & RSCU from CDS annotations only',
+      ),
+    },
+  ];
+
+  /** 通用工具：不依赖打开的序列 */
+  const generalCards: CardDef[] = [
+    {
+      page: 'primer',
+      icon: <PrimerIcon />,
+      title: t('primer.title'),
+      body: t('primer.needRegion'),
+    },
+    {
       page: 'multialign',
       icon: <ViewColumnIcon />,
       title: gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment'),
@@ -81,18 +112,6 @@ export function AnalyzePage(): JSX.Element {
         '仅导入 FASTA，多条序列分别与当前文件（或自定义模板）比对',
         'Import FASTA only; each sequence is aligned to the current file (or a custom template)',
       ),
-    },
-    {
-      page: 'orf',
-      icon: <CodeIcon />,
-      title: t('orf.title'),
-      body: t('orf.body'),
-    },
-    {
-      page: 'codon',
-      icon: <CodonBarIcon />,
-      title: gpT('gp.codon.card.title', '密码子使用频率表', 'Codon Usage Table'),
-      body: gpT('gp.codon.card.body', '仅统计 CDS 注释中的密码子使用频率与 RSCU', 'Codon usage & RSCU from CDS annotations only'),
     },
     {
       page: 'aacode',
@@ -121,16 +140,6 @@ export function AnalyzePage(): JSX.Element {
       ),
     },
     {
-      page: 'methyl',
-      icon: <MethylIcon />,
-      title: gpT('gp.methyl.title', '甲基化位点预测', 'Methylation Site Prediction'),
-      body: gpT(
-        'gp.methyl.card.body',
-        'dam / dcm / EcoBI / EcoKI / CpG：预测位点、序列高亮与线性图谱标记',
-        'dam / dcm / EcoBI / EcoKI / CpG: sites, highlighted bases and linear map marks',
-      ),
-    },
-    {
       page: 'dpni',
       icon: <DpniIcon />,
       title: gpT('gp.dpni.title', 'DpnI 酶量计算器', 'DpnI Amount Calculator'),
@@ -142,11 +151,13 @@ export function AnalyzePage(): JSX.Element {
     },
   ];
 
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
-      <TopBar title={t('nav.analyze')} subtitle={doc?.name} />
-
-      <Box sx={{ flex: '1 1 auto', overflowY: 'auto', px: 2, py: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+  /** 卡片组：标题 + 卡片列表（与设置页的分组样式一致） */
+  const renderGroup = (title: string, cards: CardDef[]): JSX.Element => (
+    <Box>
+      <Typography sx={{ fontSize: 12, color: tokens.text.secondary, px: 0.5, mb: 0.75 }}>
+        {title}
+      </Typography>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         {cards.map((card) => (
           <ButtonBase
             key={card.page}
@@ -198,6 +209,17 @@ export function AnalyzePage(): JSX.Element {
             <ChevronRightIcon sx={{ color: tokens.text.secondary, flex: '0 0 auto' }} />
           </ButtonBase>
         ))}
+      </Box>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
+      <TopBar title={t('nav.analyze')} subtitle={doc?.name} />
+
+      <Box sx={{ flex: '1 1 auto', overflowY: 'auto', px: 2, py: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {renderGroup(gpT('gp.tools.sequence', '序列分析', 'Sequence analysis'), sequenceCards)}
+        {renderGroup(gpT('gp.tools.general', '通用工具', 'General tools'), generalCards)}
       </Box>
     </Box>
   );

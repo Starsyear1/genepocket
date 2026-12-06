@@ -3,15 +3,18 @@
  *
  * 只导入 FASTA：当前打开的文件（或手动输入的序列）作为模板，导入的每条序列
  * 分别与模板比对，保留原有的并排对齐视图与差异窗口。
+ * 历史记录放在右上角，一条记录 = 一次比对（包含本次导入的全部序列）。
  */
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import Box from '@mui/material/Box';
+import { useState } from 'react';
 
 import { gpT } from '../../i18n/gp';
 import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
+import MultiAlignHistorySheet from '../align/MultiAlignHistorySheet';
 import MultiAlignPanel from '../align/MultiAlignPanel';
 import EmptyState from '../components/EmptyState';
 import TopBar from '../components/TopBar';
@@ -23,6 +26,7 @@ export function MultiAlignPage(): JSX.Element {
   const back = useUiStore((state) => state.back);
   const setTab = useUiStore((state) => state.setTab);
   const showToast = useUiStore((state) => state.showToast);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   if (doc === null) {
     return (
@@ -30,6 +34,7 @@ export function MultiAlignPage(): JSX.Element {
         <TopBar
           title={gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment')}
           onBack={() => void back()}
+          onHistory={() => setHistoryOpen(true)}
         />
         <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <EmptyState
@@ -44,6 +49,7 @@ export function MultiAlignPage(): JSX.Element {
             onAction={() => setTab('files')}
           />
         </Box>
+        <MultiAlignHistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
       </Box>
     );
   }
@@ -54,8 +60,10 @@ export function MultiAlignPage(): JSX.Element {
         title={gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment')}
         subtitle={doc.name}
         onBack={() => void back()}
+        onHistory={() => setHistoryOpen(true)}
       />
       <MultiAlignPanel doc={doc} onToast={(message) => showToast({ message })} />
+      <MultiAlignHistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />
     </Box>
   );
 }

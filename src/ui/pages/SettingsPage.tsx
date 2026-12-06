@@ -500,10 +500,8 @@ export function SettingsPage(): JSX.Element {
               () => setDocView('help'),
             )}
             <Divider />
-            {linkRow(
-              T('settings.changelog', '更新日志', 'Changelog'),
-              `v${appVersion()}`,
-              () => setDocView('changelog'),
+            {linkRow(T('settings.changelog', '更新日志', 'Changelog'), '', () =>
+              setDocView('changelog'),
             )}
             <Divider />
             <ButtonBase
@@ -537,13 +535,16 @@ export function SettingsPage(): JSX.Element {
               <ChevronRightIcon fontSize="small" sx={{ color: tokens.text.secondary }} />
             </ButtonBase>
             <Divider />
-            {linkRow(t('about.title'), t('about.version', { version: appVersion() }), () =>
-              setAboutOpen(true),
-            )}
+            {linkRow(t('about.title'), '', () => setAboutOpen(true))}
             <Divider />
             {linkRow(t('settings.feedback'), '', () => setFeedbackOpen(true))}
           </>,
         )}
+
+        {/* 底部标语：保留文字，不显示版本号 */}
+        <Typography sx={{ fontSize: 11, color: tokens.text.secondary, textAlign: 'center', mt: 2 }}>
+          {`GenePocket · ${t('about.tagline')}`}
+        </Typography>
       </Box>
 
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
