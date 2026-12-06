@@ -33,8 +33,14 @@ export const MAX_RECENT = 20;
 const ORPHAN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const K_SETTINGS = 'settings:app';
-/** 测序比对页的当前会话（模板 + 读段 + 比对结果），自动保存为测序记录 */
-const K_ALIGN_SESSION = 'align:session';
+/** 测序比对会话：按当前打开的序列文件隔离（key 后缀 = docId，无文件时为 __none__） */
+const P_ALIGN_SESSION = 'align:session:';
+/** v2.3.0 的全局会话（仅为兼容迁移保留读取，不再写入） */
+const K_ALIGN_SESSION_LEGACY = 'align:session';
+/** 测序比对历史记录：按文件隔离，一条记录 = 一条读段的比对结果 */
+const P_ALIGN_HISTORY = 'align:history:';
+/** 多序列比对历史记录：与打开的文件无关 */
+const K_MULTI_HISTORY = 'multi:history';
 const P_DOC = 'doc:';
 const P_FILE = 'file:';
 const P_RECENT = 'recent:';
@@ -315,31 +321,98 @@ export async function saveSettings(settings: AppSettings): Promise<void> {
   await guarded(() => set(K_SETTINGS, settings, db()));
 }
 
-/** 读取测序比对会话；没有或损坏时返回 null */
-export async function loadAlignSession<T>(): Promise<T | null> {
+/** 读取某个文件的测序比对会话；没有或损坏时返回 null */
+export async function loadAlignSession<T>(docKey: string): Promise<T | null> {
   try {
-    const value = await guarded(() => get<T>(K_ALIGN_SESSION, db()));
+    const value = await guarded(() => get<T>(`${P_ALIGN_SESSION}${docKey}`, db()));
     return value === undefined ? null : value;
   } catch {
     return null;
   }
 }
 
-/** 保存测序比对会话（自动保存为测序记录） */
-export async function saveAlignSession(value: unknown): Promise<void> {
+/** 保存某个文件的测序比对会话 */
+export async function saveAlignSession(docKey: string, value: unknown): Promise<void> {
   try {
-    await guarded(() => set(K_ALIGN_SESSION, value, db()));
+    await guarded(() => set(`${P_ALIGN_SESSION}${docKey}`, value, db()));
   } catch {
     // 存储不可用 / 配额满：不影响当前比对
   }
 }
 
-/** 清空测序比对会话 */
-export async function clearAlignSession(): Promise<void> {
+/** 清空某个文件的测序比对会话 */
+export async function clearAlignSession(docKey: string): Promise<void> {
   try {
-    await guarded(() => del(K_ALIGN_SESSION, db()));
+    await guarded(() => del(`${P_ALIGN_SESSION}${docKey}`, db()));
   } catch {
     // ignore
+  }
+}
+
+/** 读取 v2.3.0 遗留的全局会话（仅用于迁移判断） */
+export async function loadLegacyAlignSession<T>(): Promise<T | null> {
+  try {
+    const value = await guarded(() => get<T>(K_ALIGN_SESSION_LEGACY, db()));
+    return value === undefined ? null : value;
+  } catch {
+    return null;
+  }
+}
+
+/** 删除遗留的全局会话 */
+export async function clearLegacyAlignSession(): Promise<void> {
+  try {
+    await guarded(() => del(K_ALIGN_SESSION_LEGACY, db()));
+  } catch {
+    // ignore
+  }
+}
+
+/** 读取某个文件的测序比对历史（按时间倒序由调用方维护） */
+export async function loadAlignHistory<T>(docKey: string): Promise<T[]> {
+  try {
+    const value = await guarded(() => get<T[]>(`${P_ALIGN_HISTORY}${docKey}`, db()));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 保存某个文件的测序比对历史 */
+export async function saveAlignHistory(docKey: string, list: readonly unknown[]): Promise<void> {
+  try {
+    await guarded(() => set(`${P_ALIGN_HISTORY}${docKey}`, list, db()));
+  } catch {
+    // 存储不可用 / 配额满：不影响当前浏览
+  }
+}
+
+/** 删除某个文件的全部测序比对数据（会话 + 历史），删除文件时调用 */
+export async function clearAlignData(docId: string): Promise<void> {
+  await clearAlignSession(docId);
+  try {
+    await guarded(() => del(`${P_ALIGN_HISTORY}${docId}`, db()));
+  } catch {
+    // ignore
+  }
+}
+
+/** 读取多序列比对历史（与打开的文件无关） */
+export async function loadMultiHistory<T>(): Promise<T[]> {
+  try {
+    const value = await guarded(() => get<T[]>(K_MULTI_HISTORY, db()));
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 保存多序列比对历史 */
+export async function saveMultiHistory(list: readonly unknown[]): Promise<void> {
+  try {
+    await guarded(() => set(K_MULTI_HISTORY, list, db()));
+  } catch {
+    // 存储不可用 / 配额满：不影响当前比对
   }
 }
 
@@ -388,6 +461,7 @@ export async function pruneRecent(list?: RecentEntry[]): Promise<RecentEntry[]> 
     await removeDocument(entry.docId);
     await removeSource(entry.docId, entry.format);
     await removeRecent(entry.docId);
+    await clearAlignData(entry.docId);
   }
   return keep;
 }
@@ -414,6 +488,7 @@ export async function evictOldest(n: number): Promise<DocId[]> {
     await removeDocument(entry.docId);
     await removeSource(entry.docId, entry.format);
     await removeRecent(entry.docId);
+    await clearAlignData(entry.docId);
   }
   return victims.map((victim) => victim.docId);
 }

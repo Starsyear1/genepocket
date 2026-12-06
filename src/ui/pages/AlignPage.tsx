@@ -24,7 +24,12 @@ import { parseFastaRecords } from '../../io/fasta';
 import { SUPPORTED_EXTENSIONS } from '../../io/naming';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
-import { useAlignStore, type AlignReadItem, type AlignTemplateSource } from '../../store/alignStore';
+import {
+  useAlignStore,
+  type AlignHistoryEntry,
+  type AlignReadItem,
+  type AlignTemplateSource,
+} from '../../store/alignStore';
 import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
@@ -90,19 +95,33 @@ export function AlignPage(): JSX.Element {
   const [recentOpen, setRecentOpen] = useState(false);
   const [running, setRunning] = useState(false);
 
-  // 会话与测序记录：切换 Tab / 二级页后仍保留（含 AB1 峰图），并自动落盘
-  const templateOverride = useAlignStore((state) => state.templateOverride);
-  const reads = useAlignStore((state) => state.reads);
+  // 会话与测序记录：按当前文件隔离，切换 Tab / 二级页后仍保留（含 AB1 峰图）
+  const storeDocId = useAlignStore((state) => state.docId);
+  const storedTemplateOverride = useAlignStore((state) => state.templateOverride);
+  const storedReads = useAlignStore((state) => state.reads);
   const selectedId = useAlignStore((state) => state.selectedId);
-  const hydrated = useAlignStore((state) => state.hydrated);
+  const storedHydrated = useAlignStore((state) => state.hydrated);
+  const storedHistory = useAlignStore((state) => state.history);
+  /**
+   * 只有会话已恢复到「当前文件」时才展示数据：避免切换文件后的首帧
+   * 闪一下上一个文件的读段（switchDoc 在 effect 里执行）。
+   */
+  const sessionDocId = doc?.id ?? null;
+  const hydrated = storedHydrated && storeDocId === sessionDocId;
+  const templateOverride = hydrated ? storedTemplateOverride : null;
+  const reads = hydrated ? storedReads : [];
+  const history = hydrated ? storedHistory : [];
   const setTemplateOverride = useAlignStore((state) => state.setTemplateOverride);
   const setReads = useAlignStore((state) => state.setReads);
   const setSelectedId = useAlignStore((state) => state.setSelectedId);
   const removeReadFromStore = useAlignStore((state) => state.removeRead);
+  const addHistory = useAlignStore((state) => state.addHistory);
+  const removeHistory = useAlignStore((state) => state.removeHistory);
 
+  // 切换文件时切换会话：只对当前打开的序列生效，不把上一条序列的读段带过来
   useEffect(() => {
-    void useAlignStore.getState().hydrate();
-  }, []);
+    void useAlignStore.getState().switchDoc(doc?.id ?? null, doc?.name ?? null);
+  }, [doc?.id, doc?.name]);
 
   /** 模板：默认当前文件；选了最近文件则覆盖 */
   const template = useMemo<TemplateSource | null>(() => {
@@ -131,8 +150,27 @@ export function AlignPage(): JSX.Element {
     useAlignStore.getState().rememberTemplate(source);
     return items.map((item) => {
       const result = alignOne(source, item.sequence);
-      return { ...item, result, status: result === null ? 'nomatch' : 'ok' };
+      return { ...item, result, status: result === null ? 'nomatch' : 'ok' } as ReadItem;
     });
+  };
+
+  /** 每条完成的比对都存成一条历史记录（同一读段重复比对时覆盖旧结果） */
+  const recordHistory = (items: ReadItem[], source: TemplateSource): void => {
+    for (const item of items) {
+      if (item.result === null) {
+        continue;
+      }
+      addHistory({
+        readId: item.id,
+        templateName: source.name,
+        templateSequence: source.sequence,
+        templateTopology: source.topology,
+        fileName: item.fileName,
+        sequence: item.sequence,
+        trace: item.trace,
+        result: item.result,
+      });
+    }
   };
 
   const handleFiles = async (files: FileList | null): Promise<void> => {
@@ -186,6 +224,9 @@ export function AlignPage(): JSX.Element {
       const aligned = template === null ? added : alignReads(added, template);
       setReads((current) => [...current, ...aligned]);
       setSelectedId((current) => current ?? aligned[0]?.id ?? null);
+      if (template !== null) {
+        recordHistory(aligned, template);
+      }
     }
     if (failed > 0) {
       showToast({
@@ -205,7 +246,10 @@ export function AlignPage(): JSX.Element {
     setRunning(true);
     // 先让按钮进入「比对中」，再同步计算
     window.setTimeout(() => {
-      setReads((current) => alignReads(current, template));
+      const source = template;
+      const aligned = alignReads(useAlignStore.getState().reads, source);
+      setReads(aligned);
+      recordHistory(aligned, source);
       setRunning(false);
     }, 20);
   };
@@ -233,7 +277,9 @@ export function AlignPage(): JSX.Element {
         topology: entry?.topology ?? 'linear',
       };
       setTemplateOverride(next);
-      setReads((current) => alignReads(current, next));
+      const aligned = alignReads(useAlignStore.getState().reads, next);
+      setReads(aligned);
+      recordHistory(aligned, next);
       setRecentOpen(false);
     });
   };
@@ -243,9 +289,39 @@ export function AlignPage(): JSX.Element {
       return;
     }
     setTemplateOverride(null);
-    setReads((current) =>
-      alignReads(current, { name: doc.name, sequence: doc.sequence, topology: doc.topology }),
+    const source: TemplateSource = {
+      name: doc.name,
+      sequence: doc.sequence,
+      topology: doc.topology,
+    };
+    const aligned = alignReads(useAlignStore.getState().reads, source);
+    setReads(aligned);
+    recordHistory(aligned, source);
+  };
+
+  /** 调出一条历史记录：恢复模板与读段，直接在下方展示比对结果 */
+  const openHistory = (entry: AlignHistoryEntry): void => {
+    setTemplateOverride(
+      doc !== null && entry.templateName === doc.name
+        ? null
+        : {
+            name: entry.templateName,
+            sequence: entry.templateSequence,
+            topology: entry.templateTopology,
+          },
     );
+    setReads((current) => [
+      {
+        id: entry.readId,
+        fileName: entry.fileName,
+        sequence: entry.sequence,
+        trace: entry.trace,
+        result: entry.result,
+        status: 'ok',
+      },
+      ...current.filter((item) => item.id !== entry.readId),
+    ]);
+    setSelectedId(entry.readId);
   };
 
   if (doc === null && templateOverride === null) {
@@ -363,8 +439,8 @@ export function AlignPage(): JSX.Element {
           <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mt: 0.75, lineHeight: 1.5 }}>
             {gpT(
               'gp.align.multiHint',
-              '可一次选择多个 .fasta / .fa / .ab1 文件；FASTA 有多个记录时会分别列出。比对完成后自动保存为测序记录，点右侧垃圾桶可删除。',
-              'Select multiple .fasta / .fa / .ab1 files at once. Multi-record FASTA is split into separate reads. Alignment results are saved as sequencing records automatically; tap the trash icon to delete.',
+              '可一次选择多个 .fasta / .fa / .ab1 文件。比对结果会自动保存为历史记录，可随时调出查看或单独删除。',
+              'Select multiple .fasta / .fa / .ab1 files at once. Each result is saved to History automatically and can be reopened or deleted individually.',
             )}
           </Typography>
 
@@ -440,6 +516,67 @@ export function AlignPage(): JSX.Element {
             </Box>
           )}
         </Box>
+
+        {/* 历史记录：一条比对结果一条，可调出查看或单独删除（按文件隔离） */}
+        {history.length > 0 && (
+          <Box sx={{ ...cardSx, mt: 1.25 }}>
+            <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
+              {gpT('gp.align.history', '历史记录', 'History')}（{history.length}）
+            </Typography>
+            <Box
+              sx={{
+                mt: 0.75,
+                border: `1px solid ${tokens.border}`,
+                borderRadius: '10px',
+                overflow: 'hidden',
+              }}
+            >
+              {history.map((entry, index) => (
+                <Box
+                  key={entry.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openHistory(entry)}
+                  sx={{
+                    px: 1.25,
+                    py: 0.9,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    cursor: 'pointer',
+                    borderBottom:
+                      index === history.length - 1 ? 'none' : `1px solid ${tokens.border}`,
+                  }}
+                >
+                  <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 13, fontWeight: 600 }} noWrap>
+                      {entry.fileName}
+                    </Typography>
+                    <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
+                      {gpT('gp.align.historyTemplate', '模板', 'Template')} {entry.templateName} ·{' '}
+                      {new Date(entry.createdAt).toLocaleString()}
+                    </Typography>
+                  </Box>
+                  <Chip
+                    size="small"
+                    label={`${entry.result.identity.toFixed(1)}%`}
+                    sx={{ height: 22, fontSize: 10 }}
+                  />
+                  <IconButton
+                    size="small"
+                    aria-label={gpT('gp.align.historyDelete', '删除历史记录', 'Delete history entry')}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      removeHistory(entry.id);
+                    }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        )}
 
         {/* 结果：1 对 1 纵向视图 */}
         {selectedRead !== null && result !== null && template !== null && (

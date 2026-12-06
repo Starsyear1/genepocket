@@ -56,10 +56,12 @@ describe('persist：单仓库 + 前缀命名空间', () => {
       ],
       selectedId: 'read-1',
     };
-    await saveAlignSession(session);
-    expect(await loadAlignSession()).toEqual(session);
-    await clearAlignSession();
-    expect(await loadAlignSession()).toBeNull();
+    await saveAlignSession('doc-1', session);
+    expect(await loadAlignSession('doc-1')).toEqual(session);
+    // 会话按文件隔离：另一个文件读不到这条记录
+    expect(await loadAlignSession('doc-2')).toBeNull();
+    await clearAlignSession('doc-1');
+    expect(await loadAlignSession('doc-1')).toBeNull();
   });
 
   it('bootStorage 给出默认设置与空最近列表', async () => {

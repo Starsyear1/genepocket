@@ -33,6 +33,7 @@ import type {
 } from '../types';
 import {
   bootStorage,
+  clearAlignData,
   loadDocument,
   pruneRecent,
   putRecent,
@@ -43,6 +44,7 @@ import {
   writeDocument,
   writeSource,
 } from './persist';
+import { useAlignStore } from './alignStore';
 import {
   clearHistoryCache,
   flushHistory,
@@ -859,6 +861,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     const state = get();
     const target = state.recent.find((r) => r.docId === docId);
     await clearHistoryCache(docId);
+    // 顺带清理这个文件自己的测序会话与历史记录
+    await clearAlignData(docId);
+    useAlignStore.getState().resetForDeletedDoc(docId);
     await removeDocument(docId);
     if (target !== undefined) {
       await removeSource(docId, target.format);

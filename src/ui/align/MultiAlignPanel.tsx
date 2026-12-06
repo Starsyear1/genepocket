@@ -5,6 +5,8 @@
  * `alignPair`，序列之间不互相比较。这样结果可解释、可并行，也符合
  * “以一条为模板”的实验习惯。
  */
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -14,16 +16,21 @@ import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { alignPair, type AlignAlphabet } from '../../core/align';
 import { formatBase, formatRange, groupThousands } from '../../core/format';
 import { parseFastaRecords, type FastaRecordRaw } from '../../io/fasta';
+import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
+import {
+  useMultiAlignHistoryStore,
+  type MultiAlignHistoryEntry,
+} from '../../store/multiAlignHistoryStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 import type { AlignResult, SequenceDoc } from '../../types';
+import BottomSheet from '../components/BottomSheet';
 import { projectAlignment, sliceAlignWindow } from './alignProjection';
 
 const WINDOW = 30;
@@ -87,6 +94,14 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
   const [customTemplate, setCustomTemplate] = useState('');
   /** 序列类型：自动识别 / 强制核酸 / 强制蛋白（短肽可能全部由 IUPAC 字母组成） */
   const [kindMode, setKindMode] = useState<'auto' | AlignAlphabet>('auto');
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyDetail, setHistoryDetail] = useState<MultiAlignHistoryEntry | null>(null);
+  const historyEntries = useMultiAlignHistoryStore((state) => state.entries);
+
+  // 历史记录与打开的文件无关：进入页面即恢复
+  useEffect(() => {
+    void useMultiAlignHistoryStore.getState().hydrate();
+  }, []);
 
   const templateSequence =
     templateMode === 'doc'
@@ -202,6 +217,23 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     });
     setRecords(next);
     setSelectedId(next.find((record) => record.result !== null)?.id ?? next[0]?.id ?? null);
+    // 每条比对成功的序列存成一条历史记录（同一条序列重复比对时覆盖旧结果）
+    const history = useMultiAlignHistoryStore.getState();
+    for (const record of next) {
+      if (record.result === null) {
+        continue;
+      }
+      history.add({
+        sourceId: record.id,
+        templateName,
+        templateSequence,
+        templateTopology: effectiveTopology,
+        alphabet: templateAlphabet,
+        name: record.name,
+        sequence: record.sequence,
+        result: record.result,
+      });
+    }
     setRunning(false);
   };
 
@@ -340,6 +372,17 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             sx={{ minHeight: 44 }}
           >
             {gpT('gp.common.clear', '清空', 'Clear')}
+          </Button>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => {
+              setHistoryDetail(null);
+              setHistoryOpen(true);
+            }}
+            sx={{ minHeight: 44 }}
+          >
+            {gpT('gp.multi.history', '历史记录', 'History')}（{historyEntries.length}）
           </Button>
           <input
             ref={inputRef}
@@ -573,6 +616,177 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             : gpT('gp.multi.run', '开始比对（均为模板比对）', 'Align all to template')}
         </Button>
       </Box>
+
+      {/* 历史记录：与打开的文件无关，一条记录一条，可调出查看或单独删除 */}
+      <BottomSheet
+        open={historyOpen}
+        onClose={() => {
+          setHistoryOpen(false);
+          setHistoryDetail(null);
+        }}
+        title={gpT('gp.multi.history', '历史记录', 'History')}
+        flush
+      >
+        {historyDetail === null ? (
+          <Box sx={{ pb: 2 }}>
+            {historyEntries.length === 0 ? (
+              <Typography sx={{ fontSize: 13, py: 3, textAlign: 'center', color: tokens.text.secondary }}>
+                {gpT('gp.multi.historyEmpty', '还没有历史记录', 'No history yet')}
+              </Typography>
+            ) : (
+              historyEntries.map((entry) => (
+                <Box
+                  key={entry.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setHistoryDetail(entry)}
+                  sx={{
+                    px: 2,
+                    py: 1,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    borderBottom: `1px solid ${tokens.border}`,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                    <Typography sx={{ fontSize: 14, fontWeight: 600 }} noWrap>
+                      {entry.name}
+                    </Typography>
+                    <Typography sx={{ fontSize: 11, color: tokens.text.secondary }} noWrap>
+                      {gpT('gp.multi.historyTemplate', '模板', 'Template')} {entry.templateName} ·{' '}
+                      {new Date(entry.createdAt).toLocaleString()}
+                    </Typography>
+                  </Box>
+                  <Chip
+                    size="small"
+                    label={`${entry.result.identity.toFixed(1)}%`}
+                    sx={{ height: 22, fontSize: 10 }}
+                  />
+                  <IconButton
+                    size="small"
+                    aria-label={gpT('gp.multi.historyDelete', '删除历史记录', 'Delete history entry')}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      useMultiAlignHistoryStore.getState().remove(entry.id);
+                    }}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Box>
+              ))
+            )}
+          </Box>
+        ) : (
+          (() => {
+            const entry = historyDetail;
+            const columns = projectAlignment(entry.templateSequence, entry.sequence, entry.result);
+            const windows = entry.result.diffs.slice(0, 8).flatMap((diff, index) => {
+              const view = sliceAlignWindow(columns, diff.refPos, diff.length, WINDOW);
+              return view === null ? [] : [{ index, diff, view }];
+            });
+            return (
+              <Box sx={{ px: 2, pb: 2 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1, minWidth: 0 }}>
+                  <IconButton
+                    size="small"
+                    aria-label={gpT('gp.common.back', '返回', 'Back')}
+                    onClick={() => setHistoryDetail(null)}
+                  >
+                    <ArrowBackIcon fontSize="small" />
+                  </IconButton>
+                  <Typography sx={{ fontSize: 12, color: tokens.text.secondary }} noWrap>
+                    {gpT('gp.multi.history', '历史记录', 'History')}
+                  </Typography>
+                </Box>
+                <Typography sx={{ fontSize: 16, fontWeight: 700 }} noWrap>
+                  {entry.name}
+                </Typography>
+                <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
+                  {gpT('gp.multi.historyTemplate', '模板', 'Template')} {entry.templateName} ·{' '}
+                  {lengthLabel(entry.templateSequence.length, entry.alphabet)} ·{' '}
+                  {entry.alphabet === 'protein'
+                    ? gpT('gp.common.protein', '蛋白', 'Protein')
+                    : gpT('gp.common.nucleicAcid', '核酸', 'Nucleic acid')}
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, mt: 1.25 }}>
+                  {(
+                    [
+                      [t('align.identity'), `${entry.result.identity.toFixed(1)}%`],
+                      [t('align.mismatch'), String(entry.result.mismatchCount)],
+                      [t('align.insertion'), String(entry.result.insertionCount)],
+                      [t('align.deletion'), String(entry.result.deletionCount)],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <Box
+                      key={label}
+                      sx={{
+                        p: 1,
+                        borderRadius: 2,
+                        bgcolor: tokens.bg.surface,
+                        border: `1px solid ${tokens.border}`,
+                        textAlign: 'center',
+                      }}
+                    >
+                      <Typography sx={{ fontSize: 15, fontWeight: 700 }}>{value}</Typography>
+                      <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>
+                        {label}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+                <Typography sx={{ fontSize: 11, color: tokens.text.secondary, mt: 1 }}>
+                  {gpT('gp.multi.coverageShort', '覆盖', 'Cov')}{' '}
+                  {formatRange(
+                    entry.result.refRange,
+                    entry.templateSequence.length,
+                    entry.templateTopology,
+                  )}
+                </Typography>
+                {windows.map((item) => (
+                  <Box
+                    key={`${entry.id}-${item.index}`}
+                    sx={{
+                      mt: 1,
+                      p: 1,
+                      borderRadius: 1.5,
+                      bgcolor: tokens.bg.surface,
+                      border: `1px solid ${tokens.border}`,
+                      overflowX: 'auto',
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>
+                      {formatBase(Math.max(0, item.view.startRef), entry.templateSequence.length)} ·{' '}
+                      {item.diff.kind}
+                    </Typography>
+                    <Typography
+                      sx={{ fontSize: 11, fontFamily: 'var(--gp-font-mono)', whiteSpace: 'nowrap' }}
+                    >
+                      {item.view.refLine}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        fontFamily: 'var(--gp-font-mono)',
+                        whiteSpace: 'nowrap',
+                        color: tokens.diff.mismatch,
+                      }}
+                    >
+                      {item.view.symLine}
+                    </Typography>
+                    <Typography
+                      sx={{ fontSize: 11, fontFamily: 'var(--gp-font-mono)', whiteSpace: 'nowrap' }}
+                    >
+                      {item.view.queryLine}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            );
+          })()
+        )}
+      </BottomSheet>
     </Box>
   );
 }
