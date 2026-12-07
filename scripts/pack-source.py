@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -14,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "2.1.6"
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
 NAME = f"genepocket-{VERSION}"
 
 # 与 .gitignore 对应：绝不进源码包的东西

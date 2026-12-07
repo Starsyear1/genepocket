@@ -40,7 +40,7 @@ describe('持久化自愈', () => {
 
     // bootStorage 内部走 open(db, 2)：v1 → v2 升级，创建 kv 仓库
     const boot = await persist.bootStorage();
-    expect(boot.settings.schemaVersion).toBe(2);
+    expect(boot.settings.schemaVersion).toBe(3);
     expect(boot.recent).toEqual([]);
 
     const sequence = 'ATGCGTACGTAGCTAGCTAGC';

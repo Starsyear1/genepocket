@@ -777,65 +777,69 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
           x2: head + ux * ext,
           y2: barTop + barH + uy * ext,
         };
+    const hitPointerDown = (event: React.PointerEvent<HTMLElement>): void => {
+      event.stopPropagation();
+      const point = { x: event.clientX, y: event.clientY };
+      primerLongFiredRef.current = false;
+      if (primerPressRef.current !== 0) {
+        window.clearTimeout(primerPressRef.current);
+      }
+      if (props.onPrimerLongPress !== undefined) {
+        primerPressRef.current = window.setTimeout(() => {
+          primerPressRef.current = 0;
+          primerLongFiredRef.current = true;
+          props.onPrimerLongPress?.(primer, point);
+        }, 500);
+      }
+    };
+    const hitPointerUp = (): void => {
+      if (primerPressRef.current !== 0 && !primerLongFiredRef.current) {
+        window.clearTimeout(primerPressRef.current);
+        primerPressRef.current = 0;
+      }
+    };
+    const hitPointerLeave = (): void => {
+      if (primerPressRef.current !== 0 && !primerLongFiredRef.current) {
+        window.clearTimeout(primerPressRef.current);
+        primerPressRef.current = 0;
+      }
+    };
+    const hitClick = (event: React.MouseEvent<HTMLElement>): void => {
+      event.stopPropagation();
+      // 长按刚触发过：不再当作单击框选
+      if (primerLongFiredRef.current) {
+        primerLongFiredRef.current = false;
+        return;
+      }
+      props.onPrimerTap?.(primer, { x: event.clientX, y: event.clientY });
+    };
     const node = (
       <Box
         key={primer.id}
-        role="button"
-        tabIndex={0}
-        title={`${primer.name} · ${forward ? "5′→3′" : "5′→3′（反向）"}`}
-        // 不让选区系统接管 pointerdown（否则 click 会被吞掉）
-        onPointerDown={(event: React.PointerEvent<HTMLDivElement>) => {
-          event.stopPropagation();
-          const point = { x: event.clientX, y: event.clientY };
-          primerLongFiredRef.current = false;
-          if (primerPressRef.current !== 0) {
-            window.clearTimeout(primerPressRef.current);
-          }
-          if (props.onPrimerLongPress !== undefined) {
-            primerPressRef.current = window.setTimeout(() => {
-              primerPressRef.current = 0;
-              primerLongFiredRef.current = true;
-              props.onPrimerLongPress?.(primer, point);
-            }, 500);
-          }
-        }}
-        onPointerUp={() => {
-          if (primerPressRef.current !== 0 && !primerLongFiredRef.current) {
-            window.clearTimeout(primerPressRef.current);
-            primerPressRef.current = 0;
-          }
-        }}
-        onPointerLeave={() => {
-          if (primerPressRef.current !== 0 && !primerLongFiredRef.current) {
-            window.clearTimeout(primerPressRef.current);
-            primerPressRef.current = 0;
-          }
-        }}
-        onClick={(event: React.MouseEvent<HTMLDivElement>) => {
-          event.stopPropagation();
-          // 长按刚触发过：不再当作单击框选
-          if (primerLongFiredRef.current) {
-            primerLongFiredRef.current = false;
-            return;
-          }
-          props.onPrimerTap?.(primer, { x: event.clientX, y: event.clientY });
-        }}
         sx={{
           position: 'absolute',
           left: x1,
           top: 0,
           width,
           height: sideH,
-          cursor:
-            props.onPrimerTap === undefined && props.onPrimerLongPress === undefined
-              ? 'default'
-              : 'pointer',
+          // 只有实际画出的引物条 / 名称可点，避免整条泳道的透明盒子抢走
+          // 其他重叠引物的点击（点到谁就选谁）
+          pointerEvents: 'none',
         }}
       >
         <Box
           component="svg"
           viewBox={`0 0 ${width + 4} ${sideH}`}
-          sx={{ position: 'absolute', left: 0, top: 0, width: width + 4, height: sideH, display: 'block', overflow: 'visible' }}
+          sx={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: width + 4,
+            height: sideH,
+            display: 'block',
+            overflow: 'visible',
+            pointerEvents: 'none',
+          }}
         >
           <path d={path} fill={primerColor} />
           <line
@@ -849,7 +853,32 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
           />
         </Box>
         <Box
+          role="button"
+          tabIndex={0}
+          title={`${primer.name} · ${forward ? "5′→3′" : "5′→3′（反向）"}`}
+          onPointerDown={hitPointerDown}
+          onPointerUp={hitPointerUp}
+          onPointerLeave={hitPointerLeave}
+          onClick={hitClick}
+          sx={{
+            position: 'absolute',
+            left: 0,
+            top: barTop - 2,
+            width: Math.max(10, width),
+            height: barH + 4,
+            cursor:
+              props.onPrimerTap === undefined && props.onPrimerLongPress === undefined
+                ? 'default'
+                : 'pointer',
+            pointerEvents: 'auto',
+          }}
+        />
+        <Box
           component="span"
+          onPointerDown={hitPointerDown}
+          onPointerUp={hitPointerUp}
+          onPointerLeave={hitPointerLeave}
+          onClick={hitClick}
           sx={{
             position: 'absolute',
             // 反向引物的斜边延伸线在左下，引物名右移让开
@@ -861,6 +890,11 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
             color: primerColor,
             whiteSpace: 'nowrap',
             fontFamily: 'var(--gp-font-ui)',
+            cursor:
+              props.onPrimerTap === undefined && props.onPrimerLongPress === undefined
+                ? 'default'
+                : 'pointer',
+            pointerEvents: 'auto',
           }}
         >
           {primer.name}

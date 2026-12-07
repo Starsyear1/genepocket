@@ -45,6 +45,7 @@ import {
   writeSource,
 } from './persist';
 import { useAlignStore } from './alignStore';
+import { usePrimerLibraryStore } from './primerLibraryStore';
 import {
   clearHistoryCache,
   flushHistory,
@@ -301,6 +302,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         largeFileMode: doc.seqLength > LARGE_FILE_BYTES,
         warnings: parsed.warnings,
       });
+      usePrimerLibraryStore.getState().ingestDoc(doc);
       return { kind: 'doc', doc, warnings: parsed.warnings };
     } catch (err) {
       console.error('[gp:docStore] import failed', err);
@@ -343,6 +345,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         largeFileMode: doc.seqLength > LARGE_FILE_BYTES,
         warnings: pending.warnings,
       });
+      usePrimerLibraryStore.getState().ingestDoc(doc);
       return { kind: 'doc', doc, warnings: pending.warnings };
     } catch (err) {
       console.error('[gp:docStore] fasta record import failed', err);
@@ -390,6 +393,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         originalBlobKey: opened.source.blobKey,
         largeFileMode: opened.seqLength > LARGE_FILE_BYTES,
       });
+      usePrimerLibraryStore.getState().ingestDoc(opened);
     } catch (err) {
       console.error('[gp:docStore] open failed', err);
       set({ status: 'error', error: 'err.fatal.unknown' });
@@ -603,6 +607,20 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       primers: [...current.primers, ...full],
       label: 'history.primers.add',
     });
+    const library = usePrimerLibraryStore.getState();
+    // 手动添加 / 自动注释发生在当前时刻；库条目若已存在会保留更早的来源时间
+    const sourceAt = now;
+    for (const primer of full) {
+      if (primer.universal === undefined) {
+        library.ingestPrimer({
+          name: primer.name,
+          sequence: primer.sequence,
+          docId: current.id,
+          docName: current.name,
+          createdAt: primer.createdAt || sourceAt,
+        });
+      }
+    }
   },
 
   deletePrimer: (id) => {
@@ -610,6 +628,8 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     if (current === null || !current.primers.some((p) => p.id === id)) {
       return;
     }
+    const removed = current.primers.find((p) => p.id === id);
+    const remaining = current.primers.filter((p) => p.id !== id);
     // 旧版本添加引物时会成对生成 primer_bind 标注（id = f-<primerId>），
     // 删除时顺手清掉，避免历史文档里留下孤立标注。
     const pairFeatureId = `f-${id}`;
@@ -618,9 +638,18 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       seqDeleteCount: 0,
       seqInsert: '',
       features: current.features.filter((f) => f.id !== pairFeatureId),
-      primers: current.primers.filter((p) => p.id !== id),
+      primers: remaining,
       label: 'history.primers.delete',
     });
+    if (
+      removed !== undefined &&
+      removed.universal === undefined &&
+      !remaining.some((p) => p.name === removed.name && p.sequence === removed.sequence)
+    ) {
+      usePrimerLibraryStore
+        .getState()
+        .removePrimerSource(removed.name, removed.sequence, current.id);
+    }
   },
 
   deletePrimers: (ids) => {
@@ -629,6 +658,8 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       return;
     }
     const dropIds = new Set(ids);
+    const removed = current.primers.filter((p) => dropIds.has(p.id));
+    const remaining = current.primers.filter((p) => !dropIds.has(p.id));
     // 与单条删除一致：一并清掉旧版本成对生成的 primer_bind 标注
     const pairFeatureIds = new Set(ids.map((id) => `f-${id}`));
     get().commit({
@@ -636,9 +667,18 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       seqDeleteCount: 0,
       seqInsert: '',
       features: current.features.filter((f) => !pairFeatureIds.has(f.id)),
-      primers: current.primers.filter((p) => !dropIds.has(p.id)),
+      primers: remaining,
       label: 'history.primers.delete',
     });
+    const library = usePrimerLibraryStore.getState();
+    for (const primer of removed) {
+      if (
+        primer.universal === undefined &&
+        !remaining.some((p) => p.name === primer.name && p.sequence === primer.sequence)
+      ) {
+        library.removePrimerSource(primer.name, primer.sequence, current.id);
+      }
+    }
   },
 
   updatePrimer: (id, next) => {
@@ -674,6 +714,25 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       primers,
       label: 'history.primer.update',
     });
+    if (
+      after.universal === undefined &&
+      (before.name !== after.name || before.sequence !== after.sequence)
+    ) {
+      const library = usePrimerLibraryStore.getState();
+      const stillUsed = primers.some(
+        (p) => p.id !== id && p.name === before.name && p.sequence === before.sequence,
+      );
+      if (!stillUsed) {
+        library.removePrimerSource(before.name, before.sequence, current.id);
+      }
+      library.ingestPrimer({
+        name: after.name,
+        sequence: after.sequence,
+        docId: current.id,
+        docName: current.name,
+        createdAt: Date.now(),
+      });
+    }
   },
 
   createSequenceDoc: async (name, sequence, topology) => {
@@ -772,6 +831,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       await putRecent(toRecent(newDoc));
       const recent = await pruneRecent();
       set({ recent });
+      usePrimerLibraryStore.getState().ingestDoc(newDoc);
       return newDoc;
     } catch (err) {
       console.error('[gp:docStore] duplicate failed', err);
@@ -869,6 +929,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       await removeSource(docId, target.format);
     }
     await removeRecent(docId);
+    usePrimerLibraryStore.getState().removeDocSource(docId);
     const recent = await pruneRecent();
     if (state.current !== null && state.current.id === docId) {
       set({

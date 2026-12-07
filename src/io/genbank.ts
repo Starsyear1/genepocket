@@ -429,7 +429,11 @@ export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: 60 | 70 }
 
   // 兼容旧文档：历史版本导入时把 primer_bind 同时存成了特征，导出时只写一次，
   // 否则 parse→serialize→parse 会多出一条重复注释。
-  const primerKeys = new Set(doc.primers.map((p) => `${p.bindStart}:${p.bindEnd}:${p.strand}:${p.name}`));
+  const primerKeys = new Set(
+    doc.primers
+      .filter((p) => p.universal === undefined)
+      .map((p) => `${p.bindStart}:${p.bindEnd}:${p.strand}:${p.name}`),
+  );
 
   for (const f of doc.features) {
     if (
@@ -475,6 +479,10 @@ export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: 60 | 70 }
 
   // 引物写成 `primer`（ApE 惯例：`primer` 才是引物，`primer_bind` 只是结合位点标签）
   for (const p of doc.primers) {
+    // 通用引物只是应用内注释，不写入 GenBank
+    if (p.universal !== undefined) {
+      continue;
+    }
     const length = rangeLength({ start: p.bindStart, end: p.bindEnd }, len, doc.topology);
     if (length <= 0) {
       continue;

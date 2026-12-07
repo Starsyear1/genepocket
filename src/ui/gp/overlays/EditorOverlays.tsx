@@ -28,6 +28,7 @@ import { calculateTm } from '../../../core/tm';
 import { gpT } from '../../../i18n/gp';
 import { FEATURE_TYPES, PALETTE_COLORS, normalizeColor, randomPaletteColor } from '../../../io/colorMap';
 import { useDocStore } from '../../../store/docStore';
+import { usePrimerLibraryStore } from '../../../store/primerLibraryStore';
 import { useUiStore } from '../../../store/uiStore';
 import type { Feature, FeatureType, Range, Strand, Topology } from '../../../types';
 import {
@@ -85,6 +86,8 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
   const p = useGpPalette();
   const doc = useDocStore((s) => s.current);
   const addPrimers = useDocStore((s) => s.addPrimers);
+  const libraryEntries = usePrimerLibraryStore((state) => state.entries);
+  const [useLibrary, setUseLibrary] = useState(false);
   const range = props.range ?? resolveRange();
   const len = doc?.seqLength ?? 0;
   const topo: Topology = doc?.topology ?? 'linear';
@@ -131,6 +134,19 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
   }, [selectionSeq, isEdit]);
 
   const clean = seq.toUpperCase().replace(ACGT_CLEAN, '');
+  /** 与引物库完全相同的序列 */
+  const libraryMatch = useMemo(
+    () => (clean.length >= 12 ? libraryEntries.find((entry) => entry.sequence === clean) : undefined),
+    [clean, libraryEntries],
+  );
+  useEffect(() => {
+    if (libraryMatch !== undefined) {
+      setUseLibrary(true);
+      setName((current) => (current.trim() === '' ? libraryMatch.name : current));
+    } else {
+      setUseLibrary(false);
+    }
+  }, [libraryMatch]);
   const stats = useMemo(() => {
     if (clean.length < 8) {
       return null;
@@ -159,6 +175,24 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
       notify(gpT('gp.primer.tooShort', '引物序列至少 12 bp', 'Primer must be at least 12 bp'));
       return;
     }
+    const chosenName =
+      useLibrary && libraryMatch !== undefined ? libraryMatch.name : nameAuto;
+    if (
+      !(useLibrary && libraryMatch !== undefined) &&
+      libraryEntries.some(
+        (entry) => entry.name.toLowerCase() === chosenName.trim().toLowerCase(),
+      )
+    ) {
+      notify(
+        gpT(
+          'gp.primer.nameTaken',
+          '该名称已在引物库中，请改名或直接使用引物库条目',
+          'This name is already in the primer library. Rename it or use the library entry.',
+        ),
+      );
+      return;
+    }
+    const libraryId = useLibrary && libraryMatch !== undefined ? libraryMatch.id : undefined;
     if (isEdit && editing !== null) {
       if (parsedEditRange === null) {
         notify(
@@ -171,12 +205,13 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
         return;
       }
       useDocStore.getState().updatePrimer(editing.id, {
-        name: nameAuto,
+        name: chosenName,
         bindStart: parsedEditRange.start,
         bindEnd: parsedEditRange.end,
         strand,
         color,
         tm: stats?.tm ?? editing.tm,
+        libraryId,
       });
       notify(gpT('gp.primer.saved', '已保存引物', 'Primer saved'));
       closeOverlay();
@@ -184,13 +219,14 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
     }
     addPrimers([
       {
-        name: nameAuto,
+        name: chosenName,
         sequence: clean,
         bindStart: bind.start,
         bindEnd: bind.end,
         strand,
         tm: stats?.tm ?? null,
         color,
+        libraryId,
       },
     ]);
     notify(gpT('gp.primer.added', '已写入引物', 'Primer added'));
@@ -235,6 +271,7 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
           label={gpT('gp.primer.name', '名称', 'Name')}
           placeholder={nameAuto}
           value={name}
+          disabled={useLibrary && libraryMatch !== undefined}
           onChange={(e) => setName(e.target.value)}
         />
         <TextField
@@ -255,6 +292,23 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
           {metric(gpT('gp.primer.tm', 'Tm', 'Tm'), stats?.tm != null ? `${stats.tm} ℃` : '—', stats != null && stats.tm != null && stats.tm >= 55 && stats.tm <= 65 ? p.greenBar : p.orangeBar)}
           {metric(gpT('gp.primer.gc', 'GC', 'GC'), stats !== null ? `${stats.gc}%` : '—')}
         </Box>
+
+        {libraryMatch !== undefined && (
+          <GpSwitchRow
+            label={gpT(
+              'gp.primer.useLibrary',
+              `使用引物库中的引物「${libraryMatch.name}」`,
+              `Use “${libraryMatch.name}” from the primer library`,
+            )}
+            checked={useLibrary}
+            onChange={setUseLibrary}
+            hint={gpT(
+              'gp.primer.nameTakenHint',
+              '不选择时不能使用与引物库相同的名称。',
+              'If disabled, the name must differ from every primer-library entry.',
+            )}
+          />
+        )}
 
         {/* 颜色：与标注一致（15 色板 + 当前色 + hex） */}
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>

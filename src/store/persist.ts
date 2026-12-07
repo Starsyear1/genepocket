@@ -57,7 +57,7 @@ export interface StoredSource {
 /** 默认设置（「恢复默认」也用它） */
 export function createDefaultSettings(): AppSettings {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     themeMode: 'system',
     language: 'zh',
     tm: { ...DEFAULT_TM_OPTIONS },
@@ -303,6 +303,17 @@ function migrateSettings(stored: Partial<AppSettings>): AppSettings {
   // v1 默认显示小写（导入时又强制转大写），v2 改为随原始文件；老用户只迁移一次
   if ((stored.schemaVersion ?? 1) < 2) {
     merged.seqView = { ...merged.seqView, baseCase: 'original' };
+  }
+  // v3：Tm 默认体系改为 0.25 µM / 50 mM / 0 / 0。
+  // 只迁移「仍是旧版默认值」的用户，手动改过参数的不动。
+  if ((stored.schemaVersion ?? 1) < 3) {
+    const tm = stored.tm;
+    const oldDefault =
+      tm === undefined ||
+      (tm.primerConc === 0.5 && tm.naConc === 50 && tm.mgConc === 2 && tm.dntpConc === 0.2);
+    if (oldDefault) {
+      merged.tm = { ...def.tm };
+    }
   }
   merged.schemaVersion = def.schemaVersion;
   return merged;

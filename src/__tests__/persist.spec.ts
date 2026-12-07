@@ -67,9 +67,9 @@ describe('persist：单仓库 + 前缀命名空间', () => {
   it('bootStorage 给出默认设置与空最近列表', async () => {
     const boot = await bootStorage();
     expect(boot.recent).toEqual([]);
-    expect(boot.settings.schemaVersion).toBe(2);
+    expect(boot.settings.schemaVersion).toBe(3);
     expect(boot.settings.seqView.baseCase).toBe('original');
-    expect(boot.settings.tm.primerConc).toBe(0.5);
+    expect(boot.settings.tm.primerConc).toBe(0.25);
   });
 
   it('字节 / 文档 / 最近列表可以同时存活（P0 回归）', async () => {
@@ -112,14 +112,32 @@ describe('persist：单仓库 + 前缀命名空间', () => {
       themeMode: 'dark' as const,
       language: 'en' as const,
       exportLineWidth: 70 as const,
-      tm: { ...boot.settings.tm, primerConc: 0.5 },
+      tm: { ...boot.settings.tm, primerConc: 0.25 },
     };
     await saveSettings(next);
     const loaded = await loadSettings();
     expect(loaded.themeMode).toBe('dark');
     expect(loaded.language).toBe('en');
     expect(loaded.exportLineWidth).toBe(70);
-    expect(loaded.tm.primerConc).toBe(0.5);
+    expect(loaded.tm.primerConc).toBe(0.25);
+  });
+
+  it('旧版默认 Tm 参数迁移为新默认，自定义值保留', async () => {
+    const boot = await bootStorage();
+    await saveSettings({
+      ...boot.settings,
+      schemaVersion: 2,
+      tm: { primerConc: 0.5, naConc: 50, mgConc: 2, dntpConc: 0.2 },
+    });
+    const migrated = await loadSettings();
+    expect(migrated.schemaVersion).toBe(3);
+    expect(migrated.tm).toEqual({ primerConc: 0.25, naConc: 50, mgConc: 0, dntpConc: 0 });
+
+    const custom = { primerConc: 0.8, naConc: 60, mgConc: 1, dntpConc: 0.1 };
+    await saveSettings({ ...boot.settings, schemaVersion: 2, tm: custom });
+    const kept = await loadSettings();
+    expect(kept.schemaVersion).toBe(3);
+    expect(kept.tm).toEqual(custom);
   });
 
   it('pruneRecent 只保留最近 MAX_RECENT 条并连带删除文档', async () => {

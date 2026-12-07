@@ -94,7 +94,6 @@ export function AlignPage(): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
   const [recentOpen, setRecentOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [running, setRunning] = useState(false);
 
   // 会话与测序记录：按当前文件隔离，切换 Tab / 二级页后仍保留（含 AB1 峰图）
   const storeDocId = useAlignStore((state) => state.docId);
@@ -216,13 +215,10 @@ export function AlignPage(): JSX.Element {
       inputRef.current.value = '';
     }
     if (added.length > 0) {
-      // 导入即算好结果；用户也可以点「开始比对」重算
+      // 导入即算好结果；点「保存测序记录」再写入历史，避免每次导入都产生一条记录
       const aligned = template === null ? added : alignReads(added, template);
       setReads((current) => [...current, ...aligned]);
       setSelectedId((current) => current ?? aligned[0]?.id ?? null);
-      if (template !== null) {
-        recordHistory(aligned, template);
-      }
     }
     if (failed > 0) {
       showToast({
@@ -235,19 +231,25 @@ export function AlignPage(): JSX.Element {
     }
   };
 
-  const runAll = (): void => {
-    if (template === null || reads.length === 0 || running) {
+  /** 比对在导入时已完成；这里只把当前结果保存成一条测序记录 */
+  const saveRecord = (): void => {
+    if (template === null || reads.length === 0) {
       return;
     }
-    setRunning(true);
-    // 先让按钮进入「比对中」，再同步计算
-    window.setTimeout(() => {
-      const source = template;
-      const aligned = alignReads(useAlignStore.getState().reads, source);
-      setReads(aligned);
-      recordHistory(aligned, source);
-      setRunning(false);
-    }, 20);
+    const source = template;
+    const aligned = reads.map((item) =>
+      item.result === null
+        ? (() => {
+            const result = alignOne(source, item.sequence);
+            return { ...item, result, status: result === null ? 'nomatch' : 'ok' } as ReadItem;
+          })()
+        : item,
+    );
+    setReads(aligned);
+    recordHistory(aligned, source);
+    showToast({
+      message: gpT('gp.align.recordSaved', '已保存测序记录', 'Sequencing record saved'),
+    });
   };
 
   const removeRead = (id: string): void => {
@@ -257,7 +259,6 @@ export function AlignPage(): JSX.Element {
   const clearReads = (): void => {
     setReads([]);
     setSelectedId(null);
-    setRunning(false);
   };
 
   const chooseRecentTemplate = (docId: string): void => {
@@ -275,7 +276,6 @@ export function AlignPage(): JSX.Element {
       setTemplateOverride(next);
       const aligned = alignReads(useAlignStore.getState().reads, next);
       setReads(aligned);
-      recordHistory(aligned, next);
       setRecentOpen(false);
     });
   };
@@ -292,7 +292,6 @@ export function AlignPage(): JSX.Element {
     };
     const aligned = alignReads(useAlignStore.getState().reads, source);
     setReads(aligned);
-    recordHistory(aligned, source);
   };
 
   /** 调出一条历史记录：恢复模板与整批读段，直接在下方展示比对结果 */
@@ -648,11 +647,11 @@ export function AlignPage(): JSX.Element {
         <Button
           fullWidth
           variant="contained"
-          onClick={runAll}
-          disabled={running || reads.length === 0}
+          onClick={saveRecord}
+          disabled={reads.length === 0 || template === null}
           sx={{ minHeight: 48 }}
         >
-          {running ? t('align.running') : t('align.run')}
+          {t('align.saveRecord')}
         </Button>
         <Button
           variant="outlined"

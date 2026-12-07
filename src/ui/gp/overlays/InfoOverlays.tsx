@@ -7,6 +7,11 @@ import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Checkbox from '@mui/material/Checkbox';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -15,6 +20,12 @@ import { findAutoAnnotationCandidates, type AnnotationCandidate } from '../../..
 import { rangeLength, sliceRange } from '../../../core/coords';
 import { minPrimerMismatch } from '../../../core/approxMatch';
 import { formatDateTime, formatGc, formatLength, formatRange, groupThousands } from '../../../core/format';
+import {
+  matchPrimerLibrary,
+  matchUniversalPrimers,
+  type PrimerLibraryMatch,
+  type UniversalPrimerMatch,
+} from '../../../core/primerLibrary';
 import { gcContent } from '../../../core/seq';
 import { calculateTm } from '../../../core/tm';
 import { gpT } from '../../../i18n/gp';
@@ -23,6 +34,8 @@ import { writeClipboard } from '../../../native/clipboard';
 import { useAnalysisStore } from '../../../store/analysisStore';
 import { useDocStore } from '../../../store/docStore';
 import { activeFeatureEntries, useFeatureLibraryStore } from '../../../store/featureLibraryStore';
+import { usePrimerLibraryStore } from '../../../store/primerLibraryStore';
+import { saveUniversalPrimerToLibrary } from '../../../store/primerSync';
 import { useUiStore } from '../../../store/uiStore';
 import { useThemeMode } from '../../../theme/ThemeProvider';
 import type { Feature, Primer } from '../../../types';
@@ -202,6 +215,14 @@ export function AnnotationsOverlay({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [autoOpen, setAutoOpen] = useState(false);
   const [autoCandidates, setAutoCandidates] = useState<AnnotationCandidate[]>([]);
+  const primerLibrary = usePrimerLibraryStore((state) => state.entries);
+  const universalLibraries = usePrimerLibraryStore((state) => state.universal);
+  const [primerAutoOpen, setPrimerAutoOpen] = useState(false);
+  const [primerCandidates, setPrimerCandidates] = useState<PrimerLibraryMatch[]>([]);
+  const [primerPicked, setPrimerPicked] = useState<Set<string>>(new Set());
+  const [universalAutoOpen, setUniversalAutoOpen] = useState(false);
+  const [universalCandidates, setUniversalCandidates] = useState<UniversalPrimerMatch[]>([]);
+  const [universalPicked, setUniversalPicked] = useState<Set<string>>(new Set());
   const isPrimers = mode === 'primers';
 
   /** 用当前启用的标签库扫描全序列，打开勾选确认 */
@@ -249,6 +270,113 @@ export function AnnotationsOverlay({
         'gp.auto.added',
         `已添加 ${picked.length} 个标注`,
         `${picked.length} feature(s) added`,
+      ),
+    });
+  };
+
+  /** 引物库自动注释：扫描全序列，打开勾选确认 */
+  const runPrimerLibraryAnnotate = (): void => {
+    if (doc === null) {
+      return;
+    }
+    const found = matchPrimerLibrary(
+      doc.sequence,
+      primerLibrary,
+      doc.topology,
+      doc.primers,
+    );
+    setPrimerCandidates(found);
+    setPrimerPicked(new Set(found.map((item) => `${item.entry.id}|${item.start}|${item.strand}`)));
+    setPrimerAutoOpen(true);
+  };
+
+  const applyPrimerLibraryAnnotate = (): void => {
+    if (doc === null) {
+      return;
+    }
+    const picked = primerCandidates.filter((item) =>
+      primerPicked.has(`${item.entry.id}|${item.start}|${item.strand}`),
+    );
+    if (picked.length === 0) {
+      return;
+    }
+    useDocStore.getState().addPrimers(
+      picked.map((item) => ({
+        name: item.entry.name,
+        sequence: item.entry.sequence,
+        bindStart: item.start,
+        bindEnd: item.end,
+        strand: item.strand,
+        tm: calculateTm(item.entry.sequence),
+        color: gpFeatureColor('primer_bind'),
+        libraryId: item.entry.id,
+      })),
+    );
+    setPrimerAutoOpen(false);
+    showToast({
+      message: gpT(
+        'gp.primerLib.annotated',
+        `已添加 ${picked.length} 个引物`,
+        `${picked.length} primer(s) added`,
+      ),
+    });
+  };
+
+  /** 通用引物注释：只写入应用内元数据，不进入 GenBank */
+  const runUniversalAnnotate = (): void => {
+    if (doc === null) {
+      return;
+    }
+    const found = matchUniversalPrimers(
+      doc.sequence,
+      universalLibraries,
+      doc.topology,
+      doc.primers,
+    );
+    setUniversalCandidates(found);
+    setUniversalPicked(
+      new Set(
+        found.map(
+          (item) =>
+            `${item.libraryId}|${item.entry.id}|${item.start}|${item.strand}`,
+        ),
+      ),
+    );
+    setUniversalAutoOpen(true);
+  };
+
+  const applyUniversalAnnotate = (): void => {
+    if (doc === null) {
+      return;
+    }
+    const picked = universalCandidates.filter((item) =>
+      universalPicked.has(`${item.libraryId}|${item.entry.id}|${item.start}|${item.strand}`),
+    );
+    if (picked.length === 0) {
+      return;
+    }
+    useDocStore.getState().addPrimers(
+      picked.map((item) => ({
+        name: item.entry.name,
+        sequence: item.entry.sequence,
+        bindStart: item.start,
+        bindEnd: item.end,
+        strand: item.strand,
+        tm: calculateTm(item.entry.sequence),
+        color: gpFeatureColor('primer_bind'),
+        universal: {
+          libraryId: item.libraryId,
+          libraryName: item.libraryName,
+          entryId: item.entry.id,
+        },
+      })),
+    );
+    setUniversalAutoOpen(false);
+    showToast({
+      message: gpT(
+        'gp.uniLib.annotated',
+        `已添加 ${picked.length} 个通用引物注释`,
+        `${picked.length} universal primer annotation(s) added`,
       ),
     });
   };
@@ -591,6 +719,45 @@ export function AnnotationsOverlay({
           />
         </GpSection>
 
+        {primer?.universal !== undefined && (
+          <GpSection title={gpT('gp.uniLib.detailTitle', '通用引物', 'Universal primer')}>
+            <GpRow
+              label={gpT('gp.uniLib.source', '来源库', 'Source library')}
+              value={primer.universal.libraryName}
+            />
+            <Typography sx={{ fontSize: 11, color: p.sub, mt: 0.5, lineHeight: 1.55 }}>
+              {gpT(
+                'gp.uniLib.detailHint',
+                '通用引物只用于应用内注释，不会写入 GenBank，也不会自动进入引物库。',
+                'Universal primers are annotation-only: they are not written to GenBank and are not added to the primer library automatically.',
+              )}
+            </Typography>
+            {primer.libraryId === undefined ? (
+              <GpGhostButton
+                onClick={() => {
+                  const id = saveUniversalPrimerToLibrary(primer.id);
+                  if (id !== null) {
+                    showToast({
+                      message: gpT(
+                        'gp.uniLib.savedToLibrary',
+                        '已保存到引物库',
+                        'Saved to primer library',
+                      ),
+                    });
+                    setDetail(null);
+                  }
+                }}
+              >
+                {gpT('gp.uniLib.saveToLibrary', '保存到引物库', 'Save to primer library')}
+              </GpGhostButton>
+            ) : (
+              <Typography sx={{ fontSize: 11.5, color: p.blue, mt: 0.75 }}>
+                {gpT('gp.uniLib.alreadySaved', '已保存到引物库', 'Saved to primer library')}
+              </Typography>
+            )}
+          </GpSection>
+        )}
+
         {primer !== undefined && (
           <GpSection title={gpT('gp.primer.mismatch', '错配检查', 'Mismatch check')}>
             <GpRow
@@ -769,7 +936,51 @@ export function AnnotationsOverlay({
             ? ` · ${gpT('gp.map.filteredCount', '当前筛选', 'Filtered')} ${groupThousands(rows.length)}`
             : ''}
         </Typography>
-        {!isPrimers && (
+        {isPrimers ? (
+          <>
+            <ButtonBase
+              onClick={runPrimerLibraryAnnotate}
+              disabled={doc === null || primerLibrary.length === 0}
+              sx={{
+                flex: '0 0 auto',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                minHeight: 32,
+                px: 0.9,
+                borderRadius: '8px',
+                border: `1px solid ${p.blue}`,
+                color: p.blue,
+                fontSize: 11.5,
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <AutoAwesomeIcon sx={{ fontSize: 15 }} />
+              {gpT('gp.primerLib.auto', '自动注释', 'Auto-annotate')}
+            </ButtonBase>
+            <ButtonBase
+              onClick={runUniversalAnnotate}
+              disabled={doc === null || universalLibraries.length === 0}
+              sx={{
+                flex: '0 0 auto',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                minHeight: 32,
+                px: 0.9,
+                borderRadius: '8px',
+                border: `1px solid ${p.border}`,
+                color: p.text,
+                fontSize: 11.5,
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {gpT('gp.uniLib.auto', '通用引物', 'Universal')}
+            </ButtonBase>
+          </>
+        ) : (
           <ButtonBase
             onClick={runAutoAnnotate}
             disabled={doc === null}
@@ -914,6 +1125,11 @@ export function AnnotationsOverlay({
               <Typography sx={{ flex: 1, fontSize: 13.5, color: p.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {r.name}
               </Typography>
+              {r.primer?.universal !== undefined && (
+                <GpChip tone="soft">
+                  {gpT('gp.uniLib.badge', '通用', 'Universal')}
+                </GpChip>
+              )}
               <GpChip tone="soft">
                 {r.primer === undefined
                   ? r.type
@@ -997,6 +1213,153 @@ export function AnnotationsOverlay({
         onClose={() => setAutoOpen(false)}
         onConfirm={applyAutoAnnotate}
       />
+
+      <Dialog open={primerAutoOpen} onClose={() => setPrimerAutoOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>{gpT('gp.primerLib.autoTitle', '引物库自动注释', 'Annotate from primer library')}</DialogTitle>
+        <DialogContent>
+          {primerCandidates.length === 0 ? (
+            <Typography sx={{ fontSize: 12.5, color: p.sub, py: 2 }}>
+              {gpT(
+                'gp.primerLib.autoEmpty',
+                '当前序列中没有找到引物库的完全匹配位点。',
+                'No exact matches from the primer library were found in this sequence.',
+              )}
+            </Typography>
+          ) : (
+            <Box sx={{ maxHeight: '56vh', overflowY: 'auto' }}>
+              {primerCandidates.map((item) => {
+                const key = `${item.entry.id}|${item.start}|${item.strand}`;
+                return (
+                  <Box
+                    key={key}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      py: 0.75,
+                      borderBottom: `1px solid ${p.border}`,
+                    }}
+                  >
+                    <Checkbox
+                      size="small"
+                      checked={primerPicked.has(key)}
+                      onChange={() =>
+                        setPrimerPicked((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(key)) {
+                            next.delete(key);
+                          } else {
+                            next.add(key);
+                          }
+                          return next;
+                        })
+                      }
+                    />
+                    <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }} noWrap>
+                        {item.entry.name}
+                      </Typography>
+                      <Typography sx={{ fontSize: 10.5, color: p.sub }}>
+                        {item.start + 1}–{item.end} · {item.strand === -1 ? '←' : '→'} ·{' '}
+                        {item.entry.sequence.length} bp
+                      </Typography>
+                    </Box>
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPrimerAutoOpen(false)}>
+            {gpT('gp.common.cancel', '取消', 'Cancel')}
+          </Button>
+          <Button
+            variant="contained"
+            disabled={primerPicked.size === 0}
+            onClick={applyPrimerLibraryAnnotate}
+          >
+            {gpT('gp.auto.confirm', '添加所选', 'Add selected')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={universalAutoOpen}
+        onClose={() => setUniversalAutoOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>{gpT('gp.uniLib.autoTitle', '通用引物注释', 'Universal primer annotation')}</DialogTitle>
+        <DialogContent>
+          {universalCandidates.length === 0 ? (
+            <Typography sx={{ fontSize: 12.5, color: p.sub, py: 2 }}>
+              {gpT(
+                'gp.uniLib.autoEmpty',
+                '当前序列中没有找到通用引物库的完全匹配位点。',
+                'No exact matches from universal primer libraries were found.',
+              )}
+            </Typography>
+          ) : (
+            <Box sx={{ maxHeight: '56vh', overflowY: 'auto' }}>
+              {universalCandidates.map((item) => {
+                const key = `${item.libraryId}|${item.entry.id}|${item.start}|${item.strand}`;
+                return (
+                  <Box
+                    key={key}
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      py: 0.75,
+                      borderBottom: `1px solid ${p.border}`,
+                    }}
+                  >
+                    <Checkbox
+                      size="small"
+                      checked={universalPicked.has(key)}
+                      onChange={() =>
+                        setUniversalPicked((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(key)) {
+                            next.delete(key);
+                          } else {
+                            next.add(key);
+                          }
+                          return next;
+                        })
+                      }
+                    />
+                    <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                      <Typography sx={{ fontSize: 13, fontWeight: 700 }} noWrap>
+                        {item.entry.name}
+                      </Typography>
+                      <Typography sx={{ fontSize: 10.5, color: p.sub }}>
+                        {item.libraryName} · {item.start + 1}–{item.end} ·{' '}
+                        {item.strand === -1 ? '←' : '→'}
+                      </Typography>
+                    </Box>
+                    <GpChip tone="soft">{gpT('gp.uniLib.badge', '通用', 'Universal')}</GpChip>
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setUniversalAutoOpen(false)}>
+            {gpT('gp.common.cancel', '取消', 'Cancel')}
+          </Button>
+          <Button
+            variant="contained"
+            disabled={universalPicked.size === 0}
+            onClick={applyUniversalAnnotate}
+          >
+            {gpT('gp.auto.confirm', '添加所选', 'Add selected')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
     </OverlayFrame>
   );
 }

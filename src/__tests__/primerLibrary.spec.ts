@@ -1,0 +1,195 @@
+import * as XLSX from 'xlsx';
+import { beforeEach, describe, expect, it } from 'vitest';
+
+import {
+  findPrimerBindings,
+  formatPrimerLibraryDate,
+  matchPrimerLibrary,
+  reverseComplementPrimer,
+} from '../core/primerLibrary';
+import { buildPrimerLibraryFasta, parsePrimerWorkbook } from '../core/primerExcel';
+import { usePrimerLibraryStore } from '../store/primerLibraryStore';
+import type { PrimerLibraryEntry, SequenceDoc } from '../types';
+
+function docWith(
+  id: string,
+  primaries: Array<{ name: string; sequence: string }>,
+  importedAt: number,
+): SequenceDoc {
+  return {
+    id,
+    name: `${id}.gb`,
+    sequence: 'ACGTACGTAC',
+    seqLength: 10,
+    topology: 'circular',
+    features: [],
+    primers: primaries.map((item, index) => ({
+      id: `${id}-p${index}`,
+      name: item.name,
+      sequence: item.sequence,
+      bindStart: 0,
+      bindEnd: item.sequence.length,
+      strand: 1,
+      tm: null,
+      color: '#00AA00',
+      createdAt: importedAt,
+    })),
+    notes: {},
+    source: { importedAt },
+    createdAt: importedAt,
+    updatedAt: importedAt,
+    lastOpenedAt: importedAt,
+    dirty: false,
+    schemaVersion: 1,
+  } as unknown as SequenceDoc;
+}
+
+beforeEach(() => {
+  usePrimerLibraryStore.setState({ entries: [], universal: [] });
+  if (typeof localStorage !== 'undefined') {
+    localStorage.clear();
+  }
+});
+
+describe('引物库匹配', () => {
+  it('正链 / 反向链都能找到结合位点', () => {
+    const template = 'TTTTGCATCCAAAA';
+    expect(findPrimerBindings(template, 'GCATCC', 'linear')).toEqual([
+      { start: 4, end: 10, strand: 1 },
+    ]);
+    expect(findPrimerBindings(template, 'GGATGC', 'linear')).toEqual([
+      { start: 4, end: 10, strand: -1 },
+    ]);
+    expect(reverseComplementPrimer('GCATCC')).toBe('GGATGC');
+  });
+
+  it('环状序列可跨原点匹配', () => {
+    const hits = findPrimerBindings('ACGTACGTAC', 'GTACACGT', 'circular');
+    expect(hits).toEqual([{ start: 6, end: 14, strand: 1 }]);
+  });
+
+  it('库扫描跳过已存在的同名同序列同位点', () => {
+    const entry: PrimerLibraryEntry = {
+      id: 'e1',
+      name: 'P1',
+      sequence: 'GCATCC',
+      createdAt: 1,
+      sources: [],
+    };
+    const template = 'TTTTGCATCCAAAA';
+    expect(matchPrimerLibrary(template, [entry], 'linear', [])).toHaveLength(1);
+    expect(
+      matchPrimerLibrary(template, [entry], 'linear', [
+        {
+          id: 'p1',
+          name: 'P1',
+          sequence: 'GCATCC',
+          bindStart: 4,
+          bindEnd: 10,
+          strand: 1,
+          tm: null,
+          color: '#00AA00',
+          createdAt: 1,
+        },
+      ]),
+    ).toHaveLength(0);
+  });
+});
+
+describe('引物库来源与时间', () => {
+  it('同名同序列合并来源，创建时间取最早；删除最早来源后取次早', () => {
+    const store = usePrimerLibraryStore.getState();
+    store.ingestDoc(docWith('a', [{ name: 'P1', sequence: 'CGTACGT' }], 1000));
+    store.ingestDoc(docWith('b', [{ name: 'P1', sequence: 'CGTACGT' }], 2000));
+    let entry = usePrimerLibraryStore.getState().entries[0];
+    expect(entry.sources).toHaveLength(2);
+    expect(entry.createdAt).toBe(1000);
+
+    usePrimerLibraryStore.getState().removePrimerSource('P1', 'CGTACGT', 'a');
+    entry = usePrimerLibraryStore.getState().entries[0];
+    expect(entry.sources.map((source) => source.docId)).toEqual(['b']);
+    expect(entry.createdAt).toBe(2000);
+
+    usePrimerLibraryStore.getState().removePrimerSource('P1', 'CGTACGT', 'b');
+    expect(usePrimerLibraryStore.getState().entries).toHaveLength(0);
+  });
+
+  it('手动编辑后创建时间刷新，重新扫描文件不会回退', () => {
+    const id = usePrimerLibraryStore.getState().addEntry('P1', 'CGTACGT');
+    expect(id).not.toBeNull();
+    const before = usePrimerLibraryStore.getState().entries[0].createdAt;
+    usePrimerLibraryStore.getState().updateEntry(id!, { name: 'P1-renamed' });
+    const after = usePrimerLibraryStore.getState().entries[0];
+    expect(after.name).toBe('P1-renamed');
+    expect(after.createdAt).toBeGreaterThanOrEqual(before);
+    const editedAt = after.createdAt;
+
+    usePrimerLibraryStore
+      .getState()
+      .ingestDoc(docWith('a', [{ name: 'P1-renamed', sequence: 'CGTACGT' }], 1000));
+    const rescanned = usePrimerLibraryStore.getState().entries[0];
+    expect(rescanned.createdAt).toBe(editedAt);
+    expect(rescanned.sources.map((source) => source.docId)).toEqual(['a']);
+  });
+});
+
+describe('通用引物 Excel 与 FASTA', () => {
+  it('识别带表头的两列 Excel', () => {
+    const sheet = XLSX.utils.aoa_to_sheet([
+      ['引物名称', '引物序列'],
+      ['27F', 'AGAGTTTGATCCTGGCTCAG'],
+      ['1492R', 'GGTTACCTTGTTACGACTT'],
+    ]);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, 'primers');
+    const bytes = new Uint8Array(
+      XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer,
+    );
+    expect(parsePrimerWorkbook(bytes)).toEqual([
+      { name: '27F', sequence: 'AGAGTTTGATCCTGGCTCAG' },
+      { name: '1492R', sequence: 'GGTTACCTTGTTACGACTT' },
+    ]);
+  });
+
+  it('无表头时自动跳过载体对应表，读取真正含序列的工作表', () => {
+    const mapping = XLSX.utils.aoa_to_sheet([
+      ['排序', '载体名称', '正向引物', '反向引物'],
+      ['', 'pUC19', 'M13F', 'M13R'],
+      ['', 'pET28', 'T7', 'T7 Ter'],
+    ]);
+    const sequences = XLSX.utils.aoa_to_sheet([
+      ['1492R', 'TACGGCTACCTTGTTACGACTT'],
+      ['27F', 'AGAGTTTGATCCTGGCTCAG'],
+      ['3.0REV', 'GAGTTAGCTCACTCATTAGGC'],
+    ]);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, mapping, '载体引物对应表');
+    XLSX.utils.book_append_sheet(workbook, sequences, '引物序列');
+    const bytes = new Uint8Array(
+      XLSX.write(workbook, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer,
+    );
+    expect(parsePrimerWorkbook(bytes)).toEqual([
+      { name: '1492R', sequence: 'TACGGCTACCTTGTTACGACTT' },
+      { name: '27F', sequence: 'AGAGTTTGATCCTGGCTCAG' },
+      { name: '3.0REV', sequence: 'GAGTTAGCTCACTCATTAGGC' },
+    ]);
+  });
+
+  it('FASTA 只包含名称与序列', () => {
+    const text = buildPrimerLibraryFasta([
+      {
+        id: 'e1',
+        name: 'P1',
+        sequence: 'ACGTACGT',
+        createdAt: 1,
+        sources: [{ docId: 'a', docName: 'a.gb', createdAt: 1 }],
+      },
+    ]);
+    expect(text).toBe('>P1\nACGTACGT\n');
+  });
+
+  it('日期格式为年/月/日 时:分:秒', () => {
+    const text = formatPrimerLibraryDate(new Date(2026, 11, 7, 9, 5, 3).getTime());
+    expect(text).toBe('2026/12/07 09:05:03');
+  });
+});

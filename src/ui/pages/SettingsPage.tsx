@@ -35,6 +35,7 @@ import { useAppUpdateStore, checkAppUpdate as runAppUpdateCheck } from '../../st
 import { useEnzymeManualStore } from '../../store/enzymeManualStore';
 import { activeFeatureEntries, useFeatureLibraryStore } from '../../store/featureLibraryStore';
 import { useGelMarkerStore } from '../../store/gelMarkerStore';
+import { usePrimerLibraryStore } from '../../store/primerLibraryStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 import BottomSheet from '../components/BottomSheet';
@@ -43,6 +44,8 @@ import EnzymeDataManagerSheet from '../dialogs/EnzymeDataManagerSheet';
 import FeatureLibraryManagerSheet from '../dialogs/FeatureLibraryManagerSheet';
 import GelMarkerManagerSheet from '../dialogs/GelMarkerManagerSheet';
 import ManualManagerSheet from '../dialogs/ManualManagerSheet';
+import PrimerLibraryManagerSheet from '../dialogs/PrimerLibraryManagerSheet';
+import UniversalPrimerManagerSheet from '../dialogs/UniversalPrimerManagerSheet';
 import { MarkdownDoc, MarkdownPage } from '../components/MarkdownDoc';
 import NumberSliderField from '../components/NumberSliderField';
 import SegmentedControl from '../components/SegmentedControl';
@@ -96,6 +99,11 @@ export function SettingsPage(): JSX.Element {
   const manualCount = useMemo(
     () => Object.values(manuals).reduce((total, list) => total + list.length, 0),
     [manuals],
+  );
+  const primerLibraryCount = usePrimerLibraryStore((state) => state.entries.length);
+  const universalLibraryCount = usePrimerLibraryStore((state) => state.universal.length);
+  const universalPrimerCount = usePrimerLibraryStore((state) =>
+    state.universal.reduce((total, library) => total + library.entries.length, 0),
   );
   const [trashOpen, setTrashOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
@@ -239,6 +247,8 @@ export function SettingsPage(): JSX.Element {
   const [manualsOpen, setManualsOpen] = useState(false);
   const [markerOpen, setMarkerOpen] = useState(false);
   const [featureLibOpen, setFeatureLibOpen] = useState(false);
+  const [primerLibOpen, setPrimerLibOpen] = useState(false);
+  const [universalLibOpen, setUniversalLibOpen] = useState(false);
   const [cacheOpen, setCacheOpen] = useState(false);
   const [tmOpen, setTmOpen] = useState(false);
   /** 邮箱长按复制计时器 / 长按已触发（吞掉随后的 click） */
@@ -413,6 +423,26 @@ export function SettingsPage(): JSX.Element {
             )}
             <Divider />
             {linkRow(
+              T('gp.primerLib.title', '引物库', 'Primer library'),
+              T(
+                'gp.primerLib.count',
+                `${primerLibraryCount} 条`,
+                `${primerLibraryCount} primer(s)`,
+              ),
+              () => setPrimerLibOpen(true),
+            )}
+            <Divider />
+            {linkRow(
+              T('gp.uniLib.title', '通用引物库', 'Universal primers'),
+              T(
+                'gp.uniLib.summary',
+                `${universalLibraryCount} 个库 · ${universalPrimerCount} 条`,
+                `${universalLibraryCount} library(ies) · ${universalPrimerCount} primer(s)`,
+              ),
+              () => setUniversalLibOpen(true),
+            )}
+            <Divider />
+            {linkRow(
               T('gp.manuals.title', '已下载的说明书', 'Downloaded manuals'),
               T(
                 'gp.manuals.count',
@@ -550,6 +580,11 @@ export function SettingsPage(): JSX.Element {
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
       <EnzymeDataManagerSheet open={enzymeMgrOpen} onClose={() => setEnzymeMgrOpen(false)} />
       <FeatureLibraryManagerSheet open={featureLibOpen} onClose={() => setFeatureLibOpen(false)} />
+      <PrimerLibraryManagerSheet open={primerLibOpen} onClose={() => setPrimerLibOpen(false)} />
+      <UniversalPrimerManagerSheet
+        open={universalLibOpen}
+        onClose={() => setUniversalLibOpen(false)}
+      />
       <ManualManagerSheet open={manualsOpen} onClose={() => setManualsOpen(false)} />
       <GelMarkerManagerSheet open={markerOpen} onClose={() => setMarkerOpen(false)} />
       <CacheManagerSheet open={cacheOpen} onClose={() => setCacheOpen(false)} />

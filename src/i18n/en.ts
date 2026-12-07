@@ -391,6 +391,7 @@ export const en: Dict = {
   'align.fromRecent': 'Pick from recent files',
   'align.run': 'Run alignment',
   'align.running': 'Aligning…',
+  'align.saveRecord': 'Save sequencing record',
   'align.noDoc': 'Open a plasmid file first',
   'align.coverageValue': '{{range}} / {{total}}',
   'align.view': 'Alignment view',
@@ -413,7 +414,7 @@ export const en: Dict = {
   'settings.mgConc': 'Mg²⁺ conc. (mM)',
   'settings.dntpConc': 'dNTP conc. (mM)',
   'settings.tmHint':
-    'Defaults follow a typical PCR setup: primers 0.5 µM, Mg²⁺ 2 mM, dNTP 0.2 mM; Na⁺ 50 mM (monovalent equivalent of 1× Vazyme-style 2× master mixes). Adjust to match your actual recipe.',
+    'Defaults follow Primer3 / SantaLucia 1998: primers 0.25 µM, Mg²⁺ 0 mM, dNTP 0 mM; Na⁺ 50 mM. Adjust to match your actual recipe.',
   'settings.enzymeSet': 'Enzyme library',
   'settings.lineWidth': 'Export line width',
   'settings.copyBreaks': 'Keep line breaks when copying',

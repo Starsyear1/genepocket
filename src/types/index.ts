@@ -196,6 +196,50 @@ export interface Primer {
   createdAt: number;
   /** 仅在图谱中隐藏（引物表「图谱」勾选框关闭时置位）；序列页仍显示 */
   hideOnMap?: boolean;
+  /** 关联的自定义引物库条目（从引物库选用/自动注释时写入） */
+  libraryId?: string;
+  /** 通用引物注释元数据：只存在于应用内，不写入 GenBank、不进入引物库 */
+  universal?: {
+    libraryId: string;
+    libraryName: string;
+    entryId: string;
+  };
+}
+
+/** 自定义引物库条目的来源序列 */
+export interface PrimerLibrarySource {
+  docId: string;
+  docName: string;
+  /** 该引物在来源序列中的创建/导入时间 */
+  createdAt: number;
+}
+
+/** 自定义引物库条目：名称 + 序列唯一 */
+export interface PrimerLibraryEntry {
+  id: string;
+  name: string;
+  sequence: string;
+  /** 最早来源的创建时间；手动编辑后刷新为当前时间 */
+  createdAt: number;
+  /** 手动编辑 / 新建时的时间戳：存在时优先于来源时间，重新扫描文件也不会被回退 */
+  manualCreatedAt?: number;
+  sources: PrimerLibrarySource[];
+}
+
+/** 通用引物库中的一条引物 */
+export interface UniversalPrimerEntry {
+  id: string;
+  name: string;
+  sequence: string;
+}
+
+/** 测序公司通用引物库（如擎科、生工） */
+export interface UniversalPrimerLibrary {
+  id: string;
+  /** 用户自定义的库名 */
+  name: string;
+  createdAt: number;
+  entries: UniversalPrimerEntry[];
 }
 
 // ---------------------------------------------------------------------------

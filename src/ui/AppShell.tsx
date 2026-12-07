@@ -30,6 +30,8 @@ import { maybeAutoCheckAppUpdate, useAppUpdateStore } from '../store/appUpdateSt
 import { useDocStore } from '../store/docStore';
 import { flushHistory } from '../store/historyCache';
 import { useFolderStore } from '../store/folderStore';
+import { usePrimerLibraryStore } from '../store/primerLibraryStore';
+import { loadDocument } from '../store/persist';
 import { useUiStore } from '../store/uiStore';
 import { useThemeMode } from '../theme/ThemeProvider';
 import { tokensFor } from '../theme/tokens';
@@ -62,6 +64,18 @@ const TOAST_MS = 2200;
 const TOAST_ACTION_MS = 4000;
 /** 双击退出：两次返回键的最大间隔 */
 const EXIT_PRESS_MS = 2000;
+
+/** 启动后后台扫描所有已保存序列，把引物自动收录到引物库 */
+async function scanPrimerLibraries(): Promise<void> {
+  const docs = [];
+  for (const item of useDocStore.getState().recent) {
+    const doc = await loadDocument(item.docId);
+    if (doc !== null) {
+      docs.push(doc);
+    }
+  }
+  usePrimerLibraryStore.getState().scanDocs(docs);
+}
 
 /**
  * 按物理屏幕方向写入 html[data-orientation]。
@@ -140,6 +154,10 @@ export function AppShell(): JSX.Element {
       await tryConsumeIntent();
       // 酶库数据自动检查（手动/每周/每月；无 URL 或未到期则静默跳过，失败不提示）
       void maybeAutoCheckEnzymeDataUpdate();
+      // 首屏稳定后后台扫描已有文件的引物，自动建立引物库
+      window.setTimeout(() => {
+        void scanPrimerLibraries();
+      }, 1500);
       // App 版本自动检查：首屏稳定后延迟 3 秒，每天最多一次；有新版本只亮设置 Tab 红点
       window.setTimeout(() => {
         void maybeAutoCheckAppUpdate(currentAppVersion());

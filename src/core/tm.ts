@@ -18,11 +18,11 @@ import type { TmOptions } from '../types';
 const R = 1.987;
 
 export const DEFAULT_TM_OPTIONS: TmOptions = {
-  primerConc: 0.5,
+  primerConc: 0.25,
   // 常见 PCR 体系（Vazyme 2× Taq / Phanta Master Mix 按 1× 使用）的一价盐当量约 50 mM
   naConc: 50,
-  mgConc: 2,
-  dntpConc: 0.2,
+  mgConc: 0,
+  dntpConc: 0,
 };
 
 interface Thermo {
@@ -92,7 +92,7 @@ function tmFromThermo(
   length: number,
   opts: TmOptions,
 ): number {
-  const concUM = Number.isFinite(opts.primerConc) && opts.primerConc > 0 ? opts.primerConc : 0.5;
+  const concUM = Number.isFinite(opts.primerConc) && opts.primerConc > 0 ? opts.primerConc : 0.25;
   const ct = concUM * 1e-6;
   const tm1 = (1000 * dh) / (ds + R * Math.log(ct / 4));
   const fGc = gcCount / length;
