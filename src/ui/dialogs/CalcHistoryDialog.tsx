@@ -275,6 +275,17 @@ export function CalcHistoryDialog(props: CalcHistoryDialogProps): JSX.Element {
                   ? T('gp.calc.unselectAll', '取消全选', 'Clear')
                   : T('gp.calc.selectAll', '全选', 'Select all')}
               </Button>
+              <Button
+                onClick={() =>
+                  setCheckedIds(
+                    props.records
+                      .filter((record) => !checkedIds.includes(record.id))
+                      .map((record) => record.id),
+                  )
+                }
+              >
+                {T('gp.calc.invert', '反选', 'Invert')}
+              </Button>
               <Typography sx={{ fontSize: 11.5, color: p.sub }}>
                 {T('gp.calc.selectedCount', `已选 ${checkedIds.length} 项`, `${checkedIds.length} selected`)}
               </Typography>

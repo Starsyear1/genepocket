@@ -233,6 +233,41 @@ export function PrimerEditorOverlay(props: PrimerEditorOverlayProps): JSX.Elemen
     closeOverlay();
   };
 
+  // 通用引物只读：名称与序列只能在设置 → 通用引物库中修改
+  if (editing?.universal !== undefined) {
+    return (
+      <OverlayFrame
+        kind="drawer"
+        onClose={closeOverlay}
+        title={gpT('gp.uniLib.detailTitle', '通用引物', 'Universal primer')}
+      >
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 700 }}>{editing.name}</Typography>
+          <Typography sx={{ fontSize: 12, color: p.sub, lineHeight: 1.6 }}>
+            {gpT(
+              'gp.uniLib.readonlyHint',
+              '通用引物只可以在「设置 → 通用引物库」中编辑。序列与名称修改后，会同步更新所有文件中的注释。',
+              'Universal primers can only be edited in Settings → Universal primers. Changes sync to annotations in every file.',
+            )}
+          </Typography>
+          <Typography
+            sx={{
+              fontFamily: 'var(--gp-font-mono, monospace)',
+              fontSize: 12,
+              color: p.text,
+              wordBreak: 'break-all',
+            }}
+          >
+            {editing.sequence}
+          </Typography>
+          <GpGhostButton onClick={closeOverlay}>
+            {gpT('gp.common.close', '关闭', 'Close')}
+          </GpGhostButton>
+        </Box>
+      </OverlayFrame>
+    );
+  }
+
   const metric = (label: string, value: string, tone?: string): JSX.Element => (
     <Box sx={{ flex: 1, bgcolor: p.canvas, border: `1px solid ${p.border}`, borderRadius: '10px', py: 1, textAlign: 'center' }}>
       <Typography sx={{ fontSize: 11, color: p.sub }}>{label}</Typography>

@@ -384,6 +384,14 @@ export function GibsonPage(): JSX.Element {
     );
   };
 
+  const invertChecked = (): void => {
+    setCheckedIds((prev) =>
+      savedReactions
+        .filter((record) => !prev.includes(record.id))
+        .map((record) => record.id),
+    );
+  };
+
   const deleteChecked = (): void => {
     if (checkedIds.length === 0) {
       return;
@@ -946,6 +954,9 @@ export function GibsonPage(): JSX.Element {
                 {checkedIds.length === savedReactions.length
                   ? T('gp.gibson.unselectAll', '取消全选', 'Clear')
                   : T('gp.gibson.selectAll', '全选', 'Select all')}
+              </Button>
+              <Button onClick={invertChecked}>
+                {T('gp.gibson.invert', '反选', 'Invert')}
               </Button>
               <Typography sx={{ fontSize: 11.5, color: p.sub }}>
                 {T('gp.gibson.selectedCount', `已选 ${checkedIds.length} 项`, `${checkedIds.length} selected`)}

@@ -82,8 +82,9 @@ export async function exportPrimerLibraryExcel(
 
 export async function exportPrimerLibraryFasta(
   entries: readonly PrimerLibraryEntry[],
+  lineWidth = 60,
 ): Promise<string> {
-  const text = buildPrimerLibraryFasta(entries);
+  const text = buildPrimerLibraryFasta(entries, lineWidth);
   const name = `primer-library-${stamp()}.fasta`;
   await shareBinaryFile(new Blob([text], { type: 'text/plain;charset=utf-8' }), name, {
     text: gpT('gp.primerLib.exportFasta', '引物库 FASTA', 'Primer library FASTA'),

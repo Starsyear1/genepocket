@@ -416,7 +416,7 @@ export const en: Dict = {
   'settings.tmHint':
     'Defaults follow Primer3 / SantaLucia 1998: primers 0.25 µM, Mg²⁺ 0 mM, dNTP 0 mM; Na⁺ 50 mM. Adjust to match your actual recipe.',
   'settings.enzymeSet': 'Enzyme library',
-  'settings.lineWidth': 'Export line width',
+  'settings.lineWidth': 'Line width',
   'settings.copyBreaks': 'Keep line breaks when copying',
   'settings.resetDefaults': 'Reset to defaults',
   'settings.resetDone': 'Defaults restored',

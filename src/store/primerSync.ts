@@ -7,6 +7,42 @@
 import { loadDocument, writeDocument } from './persist';
 import { useDocStore } from './docStore';
 import { usePrimerLibraryStore } from './primerLibraryStore';
+import type { Primer, UniversalPrimerSourceRef } from '../types';
+
+/** 一条通用引物注释的全部来源（主来源 + sources） */
+function universalRefs(primer: Primer): UniversalPrimerSourceRef[] {
+  if (primer.universal === undefined) {
+    return [];
+  }
+  const primary: UniversalPrimerSourceRef = {
+    libraryId: primer.universal.libraryId,
+    libraryName: primer.universal.libraryName,
+    entryId: primer.universal.entryId,
+    name: primer.name,
+  };
+  const refs = [primary, ...(primer.universal.sources ?? [])];
+  const seen = new Set<string>();
+  return refs.filter((ref) => {
+    const key = `${ref.libraryId}|${ref.entryId}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+}
+
+/** 通用引物注释是否来自指定库 / 条目 */
+function matchesUniversal(
+  primer: Primer,
+  filter: { libraryId: string; entryId?: string },
+): boolean {
+  return universalRefs(primer).some(
+    (ref) =>
+      ref.libraryId === filter.libraryId &&
+      (filter.entryId === undefined || ref.entryId === filter.entryId),
+  );
+}
 
 async function otherDocs(): Promise<Array<{ id: string; doc: import('../types').SequenceDoc }>> {
   const currentId = useDocStore.getState().current?.id ?? null;
@@ -27,34 +63,46 @@ export async function renameUniversalPrimerEverywhere(
   entryId: string,
   name: string,
 ): Promise<number> {
+  const renameRef = (primer: Primer): Primer => {
+    const sources = (primer.universal?.sources ?? []).map((ref) =>
+      ref.libraryId === libraryId && ref.entryId === entryId ? { ...ref, name } : ref,
+    );
+    return {
+      ...primer,
+      // 当前显示名来自该来源时才改名，避免覆盖用户选择的其他来源名称
+      name:
+        primer.universal?.libraryId === libraryId &&
+        primer.universal?.entryId === entryId
+          ? name
+          : primer.name,
+      ...(primer.universal === undefined
+        ? {}
+        : { universal: { ...primer.universal, sources } }),
+    };
+  };
   let changed = 0;
   const current = useDocStore.getState().current;
   if (current !== null) {
-    const targets = current.primers.filter(
-      (primer) =>
-        primer.universal?.libraryId === libraryId && primer.universal?.entryId === entryId,
+    const targets = current.primers.filter((primer) =>
+      matchesUniversal(primer, { libraryId, entryId }),
     );
     for (const primer of targets) {
-      useDocStore.getState().updatePrimer(primer.id, { name });
+      useDocStore.getState().updatePrimer(primer.id, renameRef(primer));
       changed += 1;
     }
   }
-  for (const { id, doc } of await otherDocs()) {
+  for (const { doc } of await otherDocs()) {
     let touched = false;
     const primers = doc.primers.map((primer) => {
-      if (
-        primer.universal?.libraryId === libraryId &&
-        primer.universal?.entryId === entryId
-      ) {
-        touched = true;
-        changed += 1;
-        return { ...primer, name };
+      if (!matchesUniversal(primer, { libraryId, entryId })) {
+        return primer;
       }
-      return primer;
+      touched = true;
+      changed += 1;
+      return renameRef(primer);
     });
     if (touched) {
       await writeDocument({ ...doc, primers, updatedAt: Date.now() });
-      void id;
     }
   }
   return changed;
@@ -65,31 +113,44 @@ export async function renameUniversalLibraryEverywhere(
   libraryId: string,
   name: string,
 ): Promise<number> {
+  const renameRef = (primer: Primer): Primer => {
+    if (primer.universal === undefined) {
+      return primer;
+    }
+    return {
+      ...primer,
+      universal: {
+        ...primer.universal,
+        libraryName:
+          primer.universal.libraryId === libraryId
+            ? name
+            : primer.universal.libraryName,
+        sources: (primer.universal.sources ?? []).map((ref) =>
+          ref.libraryId === libraryId ? { ...ref, libraryName: name } : ref,
+        ),
+      },
+    };
+  };
   let changed = 0;
   const current = useDocStore.getState().current;
   if (current !== null) {
-    const targets = current.primers.filter(
-      (primer) => primer.universal?.libraryId === libraryId,
+    const targets = current.primers.filter((primer) =>
+      matchesUniversal(primer, { libraryId }),
     );
     for (const primer of targets) {
-      useDocStore.getState().updatePrimer(primer.id, {
-        universal: { ...primer.universal!, libraryName: name },
-      });
+      useDocStore.getState().updatePrimer(primer.id, renameRef(primer));
       changed += 1;
     }
   }
   for (const { doc } of await otherDocs()) {
     let touched = false;
     const primers = doc.primers.map((primer) => {
-      if (primer.universal?.libraryId !== libraryId) {
+      if (!matchesUniversal(primer, { libraryId })) {
         return primer;
       }
       touched = true;
       changed += 1;
-      return {
-        ...primer,
-        universal: { ...primer.universal, libraryName: name },
-      };
+      return renameRef(primer);
     });
     if (touched) {
       await writeDocument({ ...doc, primers, updatedAt: Date.now() });
@@ -105,8 +166,7 @@ export async function removeUniversalPrimersEverywhere(filter: {
 }): Promise<number> {
   let removed = 0;
   const matches = (primer: import('../types').Primer): boolean =>
-    primer.universal?.libraryId === filter.libraryId &&
-    (filter.entryId === undefined || primer.universal?.entryId === filter.entryId);
+    matchesUniversal(primer, filter);
   const current = useDocStore.getState().current;
   if (current !== null) {
     const ids = current.primers.filter(matches).map((primer) => primer.id);

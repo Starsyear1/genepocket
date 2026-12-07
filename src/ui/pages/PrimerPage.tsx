@@ -306,6 +306,14 @@ export function PrimerPage(): JSX.Element {
     setHistorySelected(historyAllSelected ? [] : historyEntries.map((entry) => entry.id));
   };
 
+  const invertHistorySelection = (): void => {
+    setHistorySelected(
+      historyEntries
+        .filter((entry) => !historySelected.includes(entry.id))
+        .map((entry) => entry.id),
+    );
+  };
+
   const copySelectedHistory = (): void => {
     const chosen = historyEntries.filter((entry) => historySelected.includes(entry.id));
     if (chosen.length === 0) {
@@ -843,6 +851,13 @@ export function PrimerPage(): JSX.Element {
             <>
               <Button size="small" onClick={toggleHistoryAll} sx={{ minHeight: 32, fontSize: 12 }}>
                 {historyAllSelected ? t('primer.unselectAll') : t('primer.selectAll')}
+              </Button>
+              <Button
+                size="small"
+                onClick={invertHistorySelection}
+                sx={{ minHeight: 32, fontSize: 12 }}
+              >
+                {gpT('gp.map.invert', '反选', 'Invert')}
               </Button>
               <Button
                 size="small"

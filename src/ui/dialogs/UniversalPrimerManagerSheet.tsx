@@ -262,6 +262,24 @@ export function UniversalPrimerManagerSheet(
                         <Typography sx={{ flex: '1 1 auto', fontSize: 10.5, color: tokens.text.secondary }}>
                           {T('gp.uniLib.selectHint', '勾选后可批量重命名 / 删除', 'Select for batch actions')}
                         </Typography>
+                        <Button
+                          size="small"
+                          onClick={() =>
+                            setSelected((prev) => {
+                              const next = new Set(prev);
+                              for (const entry of library.entries) {
+                                if (next.has(entry.id)) {
+                                  next.delete(entry.id);
+                                } else {
+                                  next.add(entry.id);
+                                }
+                              }
+                              return next;
+                            })
+                          }
+                        >
+                          {T('gp.primerLib.invert', '反选', 'Invert')}
+                        </Button>
                         {library.entries.some((entry) => selected.has(entry.id)) && (
                           <>
                             <Button size="small" onClick={() => setBatchOpen(true)}>
@@ -367,7 +385,7 @@ export function UniversalPrimerManagerSheet(
             autoFocus
             fullWidth
             size="small"
-            label={T('gp.uniLib.libraryName', '库名称（如擎科、生工）', 'Library name (e.g. Tsingke, Sangon)')}
+            label={T('gp.uniLib.libraryName', '库名称', 'Library name')}
             value={importName}
             onChange={(event) => setImportName(event.target.value)}
             sx={{ mt: 1 }}

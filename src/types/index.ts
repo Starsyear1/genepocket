@@ -203,7 +203,21 @@ export interface Primer {
     libraryId: string;
     libraryName: string;
     entryId: string;
+    /**
+     * 同名序列在多个通用库中出现时，记录全部来源。
+     * 第一个元素与上面的 libraryId / libraryName / entryId 一致。
+     */
+    sources?: UniversalPrimerSourceRef[];
   };
+}
+
+/** 通用引物注释的一个来源（库 + 条目） */
+export interface UniversalPrimerSourceRef {
+  libraryId: string;
+  libraryName: string;
+  entryId: string;
+  /** 该来源库中的引物名称（用于详情页切换显示） */
+  name: string;
 }
 
 /** 自定义引物库条目的来源序列 */
@@ -317,6 +331,8 @@ export interface SeqViewPrefs {
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Language = 'zh' | 'en';
+/** 导出换行宽度（每行碱基数） */
+export type ExportLineWidth = 50 | 60 | 70 | 80 | 100 | 120;
 
 export interface TmOptions {
   /** µM，0.05..5，默认 0.25 */
@@ -350,7 +366,8 @@ export interface AppSettings {
   /** 「我的酶」= 用户勾选的酶名 */
   myEnzymes: string[];
   seqView: SeqViewPrefs;
-  exportLineWidth: 60 | 70;
+  /** FASTA / GenBank 导出时每行碱基数（用户可选） */
+  exportLineWidth: ExportLineWidth;
   copyWithLineBreaks: boolean;
   seenLongSeqWarning: boolean;
 }

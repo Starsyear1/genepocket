@@ -101,24 +101,43 @@ export interface PrimerLibraryMatch extends PrimerBinding {
   entry: PrimerLibraryEntry;
 }
 
-/** 扫描引物库：返回尚未存在于文档中的候选 */
+/** 文档里是否已有「相同序列 + 相同/高度重叠结合位点」的引物（不比较名称） */
+function alreadyBound(
+  existing: readonly Primer[],
+  sequence: string,
+  start: number,
+  end: number,
+  strand: 1 | -1,
+): boolean {
+  return existing.some((primer) => {
+    if (
+      normalizePrimerSequence(primer.sequence) !== sequence ||
+      primer.strand !== strand
+    ) {
+      return false;
+    }
+    if (primer.bindStart === start) {
+      return true;
+    }
+    const overlap =
+      Math.min(primer.bindEnd, end) - Math.max(primer.bindStart, start);
+    return overlap >= Math.min(primer.bindEnd - primer.bindStart, end - start) * 0.8;
+  });
+}
+
+/** 扫描引物库：返回尚未存在于文档中的候选（按序列 + 位置判重，避免改名后重复注释） */
 export function matchPrimerLibrary(
   template: string,
   entries: readonly PrimerLibraryEntry[],
   topology: Topology,
   existing: readonly Primer[],
 ): PrimerLibraryMatch[] {
-  const existingKeys = new Set(
-    existing.map((p) => `${p.name.toLowerCase()}|${p.sequence}|${p.bindStart}|${p.strand}`),
-  );
   const out: PrimerLibraryMatch[] = [];
   for (const entry of entries) {
     for (const binding of findPrimerBindings(template, entry.sequence, topology)) {
-      const key = `${entry.name.toLowerCase()}|${entry.sequence}|${binding.start}|${binding.strand}`;
-      if (existingKeys.has(key)) {
+      if (alreadyBound(existing, entry.sequence, binding.start, binding.end, binding.strand)) {
         continue;
       }
-      existingKeys.add(key);
       out.push({ ...binding, entry });
     }
   }
@@ -133,13 +152,30 @@ export function matchPrimerLibrary(
   });
 }
 
-export interface UniversalPrimerMatch extends PrimerBinding {
+export interface UniversalPrimerOption {
   libraryId: string;
   libraryName: string;
   entry: UniversalPrimerEntry;
 }
 
-/** 扫描通用引物库（多个库） */
+export interface UniversalPrimerMatch extends PrimerBinding {
+  /** 用于合并同名重复来源的规范化序列 */
+  sequence: string;
+  /** 默认展示来源（options[0]） */
+  libraryId: string;
+  libraryName: string;
+  entry: UniversalPrimerEntry;
+  /** 同序列同位置在多个通用库中出现的全部来源 */
+  options: UniversalPrimerOption[];
+}
+
+/**
+ * 扫描通用引物库（多个库）。
+ *
+ * - 相同序列 + 相同结合位点跨库合并为一条候选，来源放在 options；
+ * - 文档中已有相同序列（不论来源）的引物时视为已注释，不再返回；
+ * - `blockedSequences` 中的序列（自定义引物库已收录）也视为已注释。
+ */
 export function matchUniversalPrimers(
   template: string,
   libraries: readonly {
@@ -149,32 +185,51 @@ export function matchUniversalPrimers(
   }[],
   topology: Topology,
   existing: readonly Primer[],
+  blockedSequences: ReadonlySet<string> = new Set(),
 ): UniversalPrimerMatch[] {
-  const existingKeys = new Set(
-    existing
-      .filter((p) => p.universal !== undefined)
-      .map(
-        (p) =>
-          `${p.universal!.libraryId}|${p.universal!.entryId}|${p.bindStart}|${p.strand}`,
-      ),
-  );
-  const out: UniversalPrimerMatch[] = [];
+  const groups = new Map<string, UniversalPrimerMatch>();
   for (const library of libraries) {
     for (const entry of library.entries) {
+      const sequence = normalizePrimerSequence(entry.sequence);
+      if (sequence.length === 0) {
+        continue;
+      }
+      if (blockedSequences.has(sequence)) {
+        continue;
+      }
       for (const binding of findPrimerBindings(template, entry.sequence, topology)) {
-        const key = `${library.id}|${entry.id}|${binding.start}|${binding.strand}`;
-        if (existingKeys.has(key)) {
+        if (alreadyBound(existing, sequence, binding.start, binding.end, binding.strand)) {
           continue;
         }
-        existingKeys.add(key);
-        out.push({
-          ...binding,
+        const key = `${sequence}|${binding.start}|${binding.strand}`;
+        const option: UniversalPrimerOption = {
           libraryId: library.id,
           libraryName: library.name,
-          entry,
-        });
+          entry: {
+            ...entry,
+            sequence,
+          },
+        };
+        const current = groups.get(key);
+        if (current === undefined) {
+          groups.set(key, {
+            ...binding,
+            sequence,
+            libraryId: library.id,
+            libraryName: library.name,
+            entry: option.entry,
+            options: [option],
+          });
+        } else if (
+          !current.options.some(
+            (item) =>
+              item.libraryId === option.libraryId && item.entry.id === option.entry.id,
+          )
+        ) {
+          current.options.push(option);
+        }
       }
     }
   }
-  return out;
+  return [...groups.values()];
 }

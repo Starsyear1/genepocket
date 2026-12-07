@@ -55,7 +55,7 @@ export function docWithBaseCase(doc: SequenceDoc, baseCase: BaseCase = 'original
 export function serializeDoc(
   doc: SequenceDoc,
   format: ExportFormat,
-  lineWidth: 60 | 70,
+  lineWidth: number,
   baseCase: BaseCase = 'original',
 ): string {
   const target = docWithBaseCase(doc, baseCase);
@@ -76,7 +76,7 @@ export function makeExportName(doc: SequenceDoc, format: ExportFormat): string {
 export async function exportAndShare(
   doc: SequenceDoc,
   format: ExportFormat,
-  opts: { lineWidth: 60 | 70; baseCase?: BaseCase } = { lineWidth: 60 },
+  opts: { lineWidth: number; baseCase?: BaseCase } = { lineWidth: 60 },
 ): Promise<ExportResult> {
   const fileName = makeExportName(doc, format);
   const text = serializeDoc(doc, format, opts.lineWidth, opts.baseCase);
@@ -199,7 +199,7 @@ export async function shareBinaryFile(
 export async function writeExportToCache(
   doc: SequenceDoc,
   format: ExportFormat,
-  opts: { lineWidth: 60 | 70; baseCase?: BaseCase } = { lineWidth: 60 },
+  opts: { lineWidth: number; baseCase?: BaseCase } = { lineWidth: 60 },
 ): Promise<ExportResult> {
   const fileName = makeExportName(doc, format);
   const text = serializeDoc(doc, format, opts.lineWidth, opts.baseCase);

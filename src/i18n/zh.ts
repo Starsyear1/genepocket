@@ -416,7 +416,7 @@ export const zh = {
   'settings.tmHint':
     '默认按 Primer3 / SantaLucia 1998 口径：引物 0.25 µM、Mg²⁺ 0 mM、dNTP 0 mM；Na⁺ 取 50 mM。换试剂或换体系时按实际配方改即可。',
   'settings.enzymeSet': '酶库范围',
-  'settings.lineWidth': '导出为换行宽度',
+  'settings.lineWidth': '换行宽度',
   'settings.copyBreaks': '复制时保留换行',
   'settings.resetDefaults': '恢复默认',
   'settings.resetDone': '已恢复默认参数',

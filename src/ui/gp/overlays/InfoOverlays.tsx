@@ -23,6 +23,7 @@ import { formatDateTime, formatGc, formatLength, formatRange, groupThousands } f
 import {
   matchPrimerLibrary,
   matchUniversalPrimers,
+  normalizePrimerSequence,
   type PrimerLibraryMatch,
   type UniversalPrimerMatch,
 } from '../../../core/primerLibrary';
@@ -40,6 +41,7 @@ import { useUiStore } from '../../../store/uiStore';
 import { useThemeMode } from '../../../theme/ThemeProvider';
 import type { Feature, Primer } from '../../../types';
 import AutoAnnotateDialog from '../../dialogs/AutoAnnotateDialog';
+import { exportFeatureTableExcel, exportFeatureTableFasta } from '../../featureFileActions';
 import { gpFeatureColor } from '../gp';
 import { closeOverlay, openOverlay } from './actions';
 import {
@@ -223,7 +225,11 @@ export function AnnotationsOverlay({
   const [universalAutoOpen, setUniversalAutoOpen] = useState(false);
   const [universalCandidates, setUniversalCandidates] = useState<UniversalPrimerMatch[]>([]);
   const [universalPicked, setUniversalPicked] = useState<Set<string>>(new Set());
+  const [universalChoice, setUniversalChoice] = useState<Record<string, number>>({});
+  const exportLineWidth = useUiStore((state) => state.settings.exportLineWidth);
   const isPrimers = mode === 'primers';
+  const universalKey = (item: UniversalPrimerMatch): string =>
+    `${item.sequence}|${item.start}|${item.strand}`;
 
   /** 用当前启用的标签库扫描全序列，打开勾选确认 */
   const runAutoAnnotate = (): void => {
@@ -286,7 +292,7 @@ export function AnnotationsOverlay({
       doc.primers,
     );
     setPrimerCandidates(found);
-    setPrimerPicked(new Set(found.map((item) => `${item.entry.id}|${item.start}|${item.strand}`)));
+    setPrimerPicked(new Set());
     setPrimerAutoOpen(true);
   };
 
@@ -327,21 +333,19 @@ export function AnnotationsOverlay({
     if (doc === null) {
       return;
     }
+    const blocked = new Set(
+      primerLibrary.map((entry) => normalizePrimerSequence(entry.sequence)),
+    );
     const found = matchUniversalPrimers(
       doc.sequence,
       universalLibraries,
       doc.topology,
       doc.primers,
+      blocked,
     );
     setUniversalCandidates(found);
-    setUniversalPicked(
-      new Set(
-        found.map(
-          (item) =>
-            `${item.libraryId}|${item.entry.id}|${item.start}|${item.strand}`,
-        ),
-      ),
-    );
+    setUniversalPicked(new Set());
+    setUniversalChoice({});
     setUniversalAutoOpen(true);
   };
 
@@ -350,26 +354,35 @@ export function AnnotationsOverlay({
       return;
     }
     const picked = universalCandidates.filter((item) =>
-      universalPicked.has(`${item.libraryId}|${item.entry.id}|${item.start}|${item.strand}`),
+      universalPicked.has(universalKey(item)),
     );
     if (picked.length === 0) {
       return;
     }
     useDocStore.getState().addPrimers(
-      picked.map((item) => ({
-        name: item.entry.name,
-        sequence: item.entry.sequence,
-        bindStart: item.start,
-        bindEnd: item.end,
-        strand: item.strand,
-        tm: calculateTm(item.entry.sequence),
-        color: gpFeatureColor('primer_bind'),
-        universal: {
-          libraryId: item.libraryId,
-          libraryName: item.libraryName,
-          entryId: item.entry.id,
-        },
-      })),
+      picked.map((item) => {
+        const option = item.options[universalChoice[universalKey(item)] ?? 0] ?? item.options[0];
+        return {
+          name: option.entry.name,
+          sequence: option.entry.sequence,
+          bindStart: item.start,
+          bindEnd: item.end,
+          strand: item.strand,
+          tm: calculateTm(option.entry.sequence),
+          color: gpFeatureColor('primer_bind'),
+          universal: {
+            libraryId: option.libraryId,
+            libraryName: option.libraryName,
+            entryId: option.entry.id,
+            sources: item.options.map((entry) => ({
+              libraryId: entry.libraryId,
+              libraryName: entry.libraryName,
+              entryId: entry.entry.id,
+              name: entry.entry.name,
+            })),
+          },
+        };
+      }),
     );
     setUniversalAutoOpen(false);
     showToast({
@@ -415,6 +428,32 @@ export function AnnotationsOverlay({
   const q = query.trim().toLowerCase();
   const rows = q.length === 0 ? all : all.filter((r) => r.name.toLowerCase().includes(q));
 
+  /** 标注表导出（选中优先，否则导出全部） */
+  const runFeatureExport = async (kind: 'xlsx' | 'fasta'): Promise<void> => {
+    if (doc === null) {
+      return;
+    }
+    const chosenRows = selected.size > 0 ? all.filter((row) => selected.has(row.id)) : rows;
+    const features = chosenRows
+      .map((row) => row.feature)
+      .filter((feature): feature is Feature => feature !== undefined);
+    if (features.length === 0) {
+      showToast({ message: gpT('gp.auto.exportEmpty', '没有可导出的标注', 'No features to export') });
+      return;
+    }
+    try {
+      if (kind === 'xlsx') {
+        await exportFeatureTableExcel(doc, features);
+      } else {
+        await exportFeatureTableFasta(doc, features, exportLineWidth);
+      }
+      showToast({ message: gpT('gp.common.exported', '已导出', 'Exported') });
+    } catch (error) {
+      console.error('[gp:featureExport] failed', error);
+      showToast({ message: gpT('gp.toast.exportFailed', '导出失败', 'Export failed') });
+    }
+  };
+
   // 长按引物箭头进入：直接展示该引物详情（表格仍在，返回即可看到全表）
   const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
@@ -457,6 +496,18 @@ export function AnnotationsOverlay({
 
   const toggleAll = (): void => {
     setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)));
+  };
+
+  const invertSelection = (): void => {
+    setSelected((prev) => {
+      const next = new Set<string>();
+      for (const row of rows) {
+        if (!prev.has(row.id)) {
+          next.add(row.id);
+        }
+      }
+      return next;
+    });
   };
 
   const toggleOne = (id: string): void => {
@@ -725,11 +776,69 @@ export function AnnotationsOverlay({
               label={gpT('gp.uniLib.source', '来源库', 'Source library')}
               value={primer.universal.libraryName}
             />
+            {(() => {
+              const sources =
+                primer.universal.sources !== undefined && primer.universal.sources.length > 0
+                  ? primer.universal.sources
+                  : [
+                      {
+                        libraryId: primer.universal.libraryId,
+                        libraryName: primer.universal.libraryName,
+                        entryId: primer.universal.entryId,
+                        name: primer.name,
+                      },
+                    ];
+              if (sources.length <= 1) {
+                return null;
+              }
+              return (
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.75 }}>
+                  {sources.map((ref) => {
+                    const active =
+                      ref.libraryId === primer.universal!.libraryId &&
+                      ref.entryId === primer.universal!.entryId;
+                    return (
+                      <ButtonBase
+                        key={`${ref.libraryId}|${ref.entryId}`}
+                        onClick={() => {
+                          const universal = {
+                            ...primer.universal!,
+                            libraryId: ref.libraryId,
+                            libraryName: ref.libraryName,
+                            entryId: ref.entryId,
+                          };
+                          useDocStore.getState().updatePrimer(primer.id, {
+                            name: ref.name,
+                            universal,
+                          });
+                          setDetail({
+                            ...detail,
+                            name: ref.name,
+                            primer: { ...primer, name: ref.name, universal },
+                          });
+                        }}
+                        sx={{
+                          px: 1,
+                          minHeight: 28,
+                          borderRadius: '8px',
+                          border: `1px solid ${active ? p.blue : p.border}`,
+                          color: active ? p.blue : p.sub,
+                          fontSize: 11,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {ref.name}
+                      </ButtonBase>
+                    );
+                  })}
+                </Box>
+              );
+            })()}
             <Typography sx={{ fontSize: 11, color: p.sub, mt: 0.5, lineHeight: 1.55 }}>
               {gpT(
                 'gp.uniLib.detailHint',
-                '通用引物只用于应用内注释，不会写入 GenBank，也不会自动进入引物库。',
-                'Universal primers are annotation-only: they are not written to GenBank and are not added to the primer library automatically.',
+                '通用引物只用于应用内注释，不会写入 GenBank，也不会自动进入引物库；名称与序列请在设置 → 通用引物库中修改。',
+                'Universal primers are annotation-only: they are not written to GenBank and are not added to the primer library automatically. Edit names/sequences in Settings → Universal primers.',
               )}
             </Typography>
             {primer.libraryId === undefined ? (
@@ -836,7 +945,7 @@ export function AnnotationsOverlay({
           <GpGhostButton onClick={() => jumpTo(detail)}>
             {gpT('gp.detail.viewSeq', '在序列中查看', 'View in sequence')}
           </GpGhostButton>
-          {primer !== undefined && (
+          {primer !== undefined && primer.universal === undefined && (
             <GpGhostButton
               onClick={() => {
                 openOverlay('primerEditor', { primerId: primer.id });
@@ -870,7 +979,7 @@ export function AnnotationsOverlay({
               {gpT('gp.feature.delete', '删除标注', 'Delete feature')}
             </ButtonBase>
           )}
-          {primer !== undefined && (
+          {primer !== undefined && primer.universal === undefined && (
             <ButtonBase
               onClick={() => confirmDeletePrimer(primer)}
               sx={{
@@ -981,27 +1090,52 @@ export function AnnotationsOverlay({
             </ButtonBase>
           </>
         ) : (
-          <ButtonBase
-            onClick={runAutoAnnotate}
-            disabled={doc === null}
-            sx={{
-              flex: '0 0 auto',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 0.5,
-              minHeight: 32,
-              px: 1,
-              borderRadius: '8px',
-              border: `1px solid ${p.blue}`,
-              color: p.blue,
-              fontSize: 12,
-              fontWeight: 700,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <AutoAwesomeIcon sx={{ fontSize: 16 }} />
-            {gpT('gp.auto.button', '自动注释', 'Auto-annotate')}
-          </ButtonBase>
+          <>
+            <ButtonBase
+              onClick={runAutoAnnotate}
+              disabled={doc === null}
+              sx={{
+                flex: '0 0 auto',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                minHeight: 32,
+                px: 1,
+                borderRadius: '8px',
+                border: `1px solid ${p.blue}`,
+                color: p.blue,
+                fontSize: 12,
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              <AutoAwesomeIcon sx={{ fontSize: 16 }} />
+              {gpT('gp.auto.button', '自动注释', 'Auto-annotate')}
+            </ButtonBase>
+            {[
+              { label: 'Excel', kind: 'xlsx' as const },
+              { label: 'FASTA', kind: 'fasta' as const },
+            ].map((action) => (
+              <ButtonBase
+                key={action.label}
+                onClick={() => void runFeatureExport(action.kind)}
+                disabled={all.length === 0}
+                sx={{
+                  flex: '0 0 auto',
+                  minHeight: 32,
+                  px: 0.9,
+                  borderRadius: '8px',
+                  border: `1px solid ${p.border}`,
+                  color: p.text,
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {action.label}
+              </ButtonBase>
+            ))}
+          </>
         )}
       </Box>
 
@@ -1023,6 +1157,20 @@ export function AnnotationsOverlay({
             {allSelected
               ? gpT('gp.map.unselectAll', '取消全选', 'Clear')
               : gpT('gp.map.selectAll', '全选', 'Select all')}
+          </ButtonBase>
+          <ButtonBase
+            onClick={invertSelection}
+            sx={{
+              minHeight: 34,
+              px: 1,
+              borderRadius: '8px',
+              border: `1px solid ${p.border}`,
+              color: p.blue,
+              fontSize: 12,
+              fontWeight: 700,
+            }}
+          >
+            {gpT('gp.map.invert', '反选', 'Invert')}
           </ButtonBase>
           <Typography sx={{ fontSize: 11.5, color: p.sub }}>
             {gpT('gp.map.selectedCount', `已选 ${selected.size} 项`, `${selected.size} selected`)}
@@ -1217,6 +1365,64 @@ export function AnnotationsOverlay({
       <Dialog open={primerAutoOpen} onClose={() => setPrimerAutoOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>{gpT('gp.primerLib.autoTitle', '引物库自动注释', 'Annotate from primer library')}</DialogTitle>
         <DialogContent>
+          {primerCandidates.length > 0 && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+              {[
+                {
+                  label: gpT('gp.auto.selectAll', '全选', 'Select all'),
+                  onClick: () =>
+                    setPrimerPicked(
+                      new Set(
+                        primerCandidates.map(
+                          (item) => `${item.entry.id}|${item.start}|${item.strand}`,
+                        ),
+                      ),
+                    ),
+                },
+                {
+                  label: gpT('gp.auto.unselectAll', '全不选', 'Clear'),
+                  onClick: () => setPrimerPicked(new Set()),
+                },
+                {
+                  label: gpT('gp.auto.invert', '反选', 'Invert'),
+                  onClick: () =>
+                    setPrimerPicked((prev) => {
+                      const next = new Set<string>();
+                      for (const item of primerCandidates) {
+                        const key = `${item.entry.id}|${item.start}|${item.strand}`;
+                        if (!prev.has(key)) {
+                          next.add(key);
+                        }
+                      }
+                      return next;
+                    }),
+                },
+              ].map((action) => (
+                <ButtonBase
+                  key={action.label}
+                  onClick={action.onClick}
+                  sx={{
+                    minHeight: 30,
+                    px: 1,
+                    borderRadius: '8px',
+                    border: `1px solid ${p.border}`,
+                    color: p.blue,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  {action.label}
+                </ButtonBase>
+              ))}
+              <Typography sx={{ fontSize: 11, color: p.sub }}>
+                {gpT(
+                  'gp.auto.selected',
+                  `已选 ${primerPicked.size} 项`,
+                  `${primerPicked.size} selected`,
+                )}
+              </Typography>
+            </Box>
+          )}
           {primerCandidates.length === 0 ? (
             <Typography sx={{ fontSize: 12.5, color: p.sub, py: 2 }}>
               {gpT(
@@ -1292,6 +1498,57 @@ export function AnnotationsOverlay({
       >
         <DialogTitle>{gpT('gp.uniLib.autoTitle', '通用引物注释', 'Universal primer annotation')}</DialogTitle>
         <DialogContent>
+          {universalCandidates.length > 0 && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+              {[
+                {
+                  label: gpT('gp.auto.selectAll', '全选', 'Select all'),
+                  onClick: () =>
+                    setUniversalPicked(new Set(universalCandidates.map(universalKey))),
+                },
+                {
+                  label: gpT('gp.auto.unselectAll', '全不选', 'Clear'),
+                  onClick: () => setUniversalPicked(new Set()),
+                },
+                {
+                  label: gpT('gp.auto.invert', '反选', 'Invert'),
+                  onClick: () =>
+                    setUniversalPicked((prev) => {
+                      const next = new Set<string>();
+                      for (const item of universalCandidates) {
+                        if (!prev.has(universalKey(item))) {
+                          next.add(universalKey(item));
+                        }
+                      }
+                      return next;
+                    }),
+                },
+              ].map((action) => (
+                <ButtonBase
+                  key={action.label}
+                  onClick={action.onClick}
+                  sx={{
+                    minHeight: 30,
+                    px: 1,
+                    borderRadius: '8px',
+                    border: `1px solid ${p.border}`,
+                    color: p.blue,
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  {action.label}
+                </ButtonBase>
+              ))}
+              <Typography sx={{ fontSize: 11, color: p.sub }}>
+                {gpT(
+                  'gp.auto.selected',
+                  `已选 ${universalPicked.size} 项`,
+                  `${universalPicked.size} selected`,
+                )}
+              </Typography>
+            </Box>
+          )}
           {universalCandidates.length === 0 ? (
             <Typography sx={{ fontSize: 12.5, color: p.sub, py: 2 }}>
               {gpT(
@@ -1303,13 +1560,16 @@ export function AnnotationsOverlay({
           ) : (
             <Box sx={{ maxHeight: '56vh', overflowY: 'auto' }}>
               {universalCandidates.map((item) => {
-                const key = `${item.libraryId}|${item.entry.id}|${item.start}|${item.strand}`;
+                const key = universalKey(item);
+                const choice = universalChoice[key] ?? 0;
+                const chosen = item.options[choice] ?? item.options[0];
+                const names = new Set(item.options.map((option) => option.entry.name));
                 return (
                   <Box
                     key={key}
                     sx={{
                       display: 'flex',
-                      alignItems: 'center',
+                      alignItems: 'flex-start',
                       gap: 1,
                       py: 0.75,
                       borderBottom: `1px solid ${p.border}`,
@@ -1329,15 +1589,41 @@ export function AnnotationsOverlay({
                           return next;
                         })
                       }
+                      sx={{ p: 0.5 }}
                     />
                     <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
                       <Typography sx={{ fontSize: 13, fontWeight: 700 }} noWrap>
-                        {item.entry.name}
+                        {chosen.entry.name}
                       </Typography>
                       <Typography sx={{ fontSize: 10.5, color: p.sub }}>
-                        {item.libraryName} · {item.start + 1}–{item.end} ·{' '}
+                        {chosen.libraryName} · {item.start + 1}–{item.end} ·{' '}
                         {item.strand === -1 ? '←' : '→'}
                       </Typography>
+                      {names.size > 1 && (
+                        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+                          {item.options.map((option, index) => (
+                            <ButtonBase
+                              key={`${option.libraryId}|${option.entry.id}`}
+                              onClick={() =>
+                                setUniversalChoice((prev) => ({ ...prev, [key]: index }))
+                              }
+                              sx={{
+                                px: 0.75,
+                                minHeight: 24,
+                                borderRadius: '6px',
+                                border: `1px solid ${
+                                  index === choice ? p.blue : p.border
+                                }`,
+                                color: index === choice ? p.blue : p.sub,
+                                fontSize: 10.5,
+                                fontWeight: 700,
+                              }}
+                            >
+                              {option.entry.name}
+                            </ButtonBase>
+                          ))}
+                        </Box>
+                      )}
                     </Box>
                     <GpChip tone="soft">{gpT('gp.uniLib.badge', '通用', 'Universal')}</GpChip>
                   </Box>

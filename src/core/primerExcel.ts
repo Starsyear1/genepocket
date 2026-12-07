@@ -211,11 +211,17 @@ export function buildPrimerLibraryXlsx(entries: readonly PrimerLibraryEntry[]): 
 }
 
 /** FASTA：只导出名称和序列 */
-export function buildPrimerLibraryFasta(entries: readonly PrimerLibraryEntry[]): string {
+export function buildPrimerLibraryFasta(
+  entries: readonly PrimerLibraryEntry[],
+  lineWidth = 60,
+): string {
+  const width = Math.max(10, Math.min(200, Math.round(lineWidth)));
   const lines: string[] = [];
   for (const entry of entries) {
     lines.push(`>${entry.name}`);
-    lines.push(entry.sequence);
+    for (let i = 0; i < entry.sequence.length; i += width) {
+      lines.push(entry.sequence.slice(i, i + width));
+    }
   }
   return `${lines.join('\n')}\n`;
 }

@@ -5,6 +5,7 @@ import {
   findPrimerBindings,
   formatPrimerLibraryDate,
   matchPrimerLibrary,
+  matchUniversalPrimers,
   reverseComplementPrimer,
 } from '../core/primerLibrary';
 import { buildPrimerLibraryFasta, parsePrimerWorkbook } from '../core/primerExcel';
@@ -90,6 +91,70 @@ describe('引物库匹配', () => {
           tm: null,
           color: '#00AA00',
           createdAt: 1,
+        },
+      ]),
+    ).toHaveLength(0);
+  });
+
+  it('已注释过的序列即使改名，也不再作为自动注释候选', () => {
+    const entry: PrimerLibraryEntry = {
+      id: 'e1',
+      name: 'P1-new',
+      sequence: 'GCATCC',
+      createdAt: 1,
+      sources: [],
+    };
+    const template = 'TTTTGCATCCAAAA';
+    expect(
+      matchPrimerLibrary(template, [entry], 'linear', [
+        {
+          id: 'p1',
+          name: 'P1-old',
+          sequence: 'GCATCC',
+          bindStart: 4,
+          bindEnd: 10,
+          strand: 1,
+          tm: null,
+          color: '#00AA00',
+          createdAt: 1,
+        },
+      ]),
+    ).toHaveLength(0);
+  });
+
+  it('通用引物相同序列跨库合并来源，名称冲突时保留全部选项', () => {
+    const template = 'TTTTGCATCCAAAA';
+    const libs = [
+      { id: 'l1', name: '库A', entries: [{ id: 'e1', name: 'U1', sequence: 'GCATCC' }] },
+      { id: 'l2', name: '库B', entries: [{ id: 'e2', name: 'U2', sequence: 'GCATCC' }] },
+    ];
+    const found = matchUniversalPrimers(template, libs, 'linear', []);
+    expect(found).toHaveLength(1);
+    expect(found[0].options).toHaveLength(2);
+    expect(found[0].options.map((option) => option.entry.name)).toEqual(['U1', 'U2']);
+  });
+
+  it('通用引物序列已在引物库或已注释时跳过', () => {
+    const template = 'TTTTGCATCCAAAA';
+    const libs = [
+      { id: 'l1', name: '库A', entries: [{ id: 'e1', name: 'U1', sequence: 'GCATCC' }] },
+    ];
+    expect(
+      matchUniversalPrimers(template, libs, 'linear', [], new Set(['GCATCC'])),
+    ).toHaveLength(0);
+    expect(
+      matchUniversalPrimers(template, libs, 'linear', [
+        {
+          id: 'p1',
+          name: 'U1',
+          sequence: 'GCATCC',
+          bindStart: 4,
+          bindEnd: 10,
+          strand: 1,
+          tm: null,
+          color: '#00AA00',
+          createdAt: 1,
+          universal: { libraryId: 'l1', libraryName: '库A', entryId: 'e1' },
         },
       ]),
     ).toHaveLength(0);

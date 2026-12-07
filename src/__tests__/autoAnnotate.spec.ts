@@ -145,6 +145,52 @@ describe('自动注释扫描', () => {
     }
   });
 
+  it('基因按氨基酸匹配：同义密码子、不同起始/终止密码子也能命中', () => {
+    const middle = 'GCT'.repeat(10) + 'AAA'.repeat(10) + 'TTT'.repeat(10);
+    const gene = `ATG${middle}TAA`;
+    // 目标：GTG 起始、同义密码子、TGA 终止
+    const targetMiddle = 'GCC'.repeat(10) + 'AAG'.repeat(10) + 'TTC'.repeat(10);
+    const target = `CCCGTG${targetMiddle}TGAGGG`;
+    const found = findAutoAnnotationCandidates({
+      sequence: target,
+      topology: 'linear',
+      features: [],
+      entries: [entry({ id: 'gene', name: 'Test gene', sequence: gene, type: 'cds' })],
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ start: 3, end: 3 + 96, strand: 1 });
+  });
+
+  it('基因中间氨基酸不完全匹配时不注释', () => {
+    const middle = 'GCT'.repeat(10) + 'AAA'.repeat(10) + 'TTT'.repeat(10);
+    const gene = `ATG${middle}TAA`;
+    // 把中间一个 AAA 换成 GAA（K → E）
+    const targetMiddle = 'GCC'.repeat(10) + 'GAA' + 'AAG'.repeat(9) + 'TTC'.repeat(10);
+    const target = `CCCGTG${targetMiddle}TGAGGG`;
+    const found = findAutoAnnotationCandidates({
+      sequence: target,
+      topology: 'linear',
+      features: [],
+      entries: [entry({ id: 'gene', name: 'Test gene', sequence: gene, type: 'cds' })],
+    });
+    expect(found).toHaveLength(0);
+  });
+
+  it('基因在反向互补链上也按氨基酸命中', () => {
+    const middle = 'GCT'.repeat(10) + 'AAA'.repeat(10) + 'TTT'.repeat(10);
+    const gene = `ATG${middle}TAA`;
+    const target = `CCC${reverseComplement(gene)}GGG`;
+    const found = findAutoAnnotationCandidates({
+      sequence: target,
+      topology: 'linear',
+      features: [],
+      entries: [entry({ id: 'gene', name: 'Test gene', sequence: gene, type: 'cds' })],
+    });
+    expect(found).toHaveLength(1);
+    expect(found[0].strand).toBe(-1);
+    expect(found[0].start).toBe(3);
+  });
+
   it('补充酵母与兼容复制原点元件', () => {
     for (const name of ['p15A ori', 'CloDF13 ori', 'URA3', 'SUMO']) {
       const entry = BUILTIN_FEATURE_LIBRARY.find((item) => item.name === name);

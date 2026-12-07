@@ -2,7 +2,7 @@
  * 自动注释确认弹层。
  *
  * 列出扫描到的候选元件（按类别分组），用户勾选后一次性写入标注；
- * 默认全选，可逐项取消或按类别全选 / 全不选。
+ * 默认全不选，提供全选 / 全不选 / 反选。
  */
 import CloseIcon from '@mui/icons-material/Close';
 import Box from '@mui/material/Box';
@@ -42,9 +42,9 @@ export function AutoAnnotateDialog(props: AutoAnnotateDialogProps): JSX.Element 
   const language = useUiStore((state) => state.language);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
-  // 每次打开或候选变化时默认全选
+  // 每次打开或候选变化时默认全不选
   useEffect(() => {
-    setSelected(new Set(props.open ? props.candidates.map(candidateKey) : []));
+    setSelected(new Set());
   }, [props.open, props.candidates]);
 
   const grouped = useMemo(
@@ -69,8 +69,6 @@ export function AutoAnnotateDialog(props: AutoAnnotateDialogProps): JSX.Element 
     });
   };
 
-  const allSelected = selected.size === props.candidates.length && props.candidates.length > 0;
-
   return (
     <Dialog open={props.open} onClose={props.onClose} fullWidth maxWidth="sm">
       <Box sx={{ display: 'flex', alignItems: 'flex-start', px: 2, pt: 1.5, pb: 1 }}>
@@ -93,24 +91,43 @@ export function AutoAnnotateDialog(props: AutoAnnotateDialogProps): JSX.Element 
 
       {props.candidates.length > 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, pb: 1 }}>
-          <ButtonBase
-            onClick={() =>
-              setSelected(allSelected ? new Set() : new Set(props.candidates.map(candidateKey)))
-            }
-            sx={{
-              minHeight: 32,
-              px: 1,
-              borderRadius: '8px',
-              border: `1px solid ${tokens.border}`,
-              color: tokens.primary,
-              fontSize: 12,
-              fontWeight: 700,
-            }}
-          >
-            {allSelected
-              ? gpT('gp.auto.unselectAll', '全不选', 'Clear')
-              : gpT('gp.auto.selectAll', '全选', 'Select all')}
-          </ButtonBase>
+          {[
+            {
+              label: gpT('gp.auto.selectAll', '全选', 'Select all'),
+              onClick: () => setSelected(new Set(props.candidates.map(candidateKey))),
+            },
+            {
+              label: gpT('gp.auto.unselectAll', '全不选', 'Clear'),
+              onClick: () => setSelected(new Set()),
+            },
+            {
+              label: gpT('gp.auto.invert', '反选', 'Invert'),
+              onClick: () =>
+                setSelected(
+                  new Set(
+                    props.candidates
+                      .filter((candidate) => !selected.has(candidateKey(candidate)))
+                      .map(candidateKey),
+                  ),
+                ),
+            },
+          ].map((action) => (
+            <ButtonBase
+              key={action.label}
+              onClick={action.onClick}
+              sx={{
+                minHeight: 32,
+                px: 1,
+                borderRadius: '8px',
+                border: `1px solid ${tokens.border}`,
+                color: tokens.primary,
+                fontSize: 12,
+                fontWeight: 700,
+              }}
+            >
+              {action.label}
+            </ButtonBase>
+          ))}
           <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary }}>
             {gpT('gp.auto.selected', `已选 ${selected.size} 项`, `${selected.size} selected`)}
           </Typography>

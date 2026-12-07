@@ -1,11 +1,9 @@
 /**
  * 自定义引物库管理（设置 → 分子生物学 → 引物库）。
  *
- * 自动收录所有已保存序列里的引物；支持搜索、逐条/批量编辑、新建、
- * Excel / FASTA 导出。条目的创建日期取所有来源中最早的一个。
+ * 自动收录所有已保存序列里的引物，库内只读：不能新建、编辑、重命名或删除。
+ * 条目可查看全部来源文件与结合位置，选择后跳转到对应序列视图。
  */
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import DownloadIcon from '@mui/icons-material/Download';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -19,14 +17,19 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useState } from 'react';
 
-import { formatPrimerLibraryDate, normalizePrimerSequence } from '../../core/primerLibrary';
+import {
+  findPrimerBindings,
+  formatPrimerLibraryDate,
+  normalizePrimerSequence,
+} from '../../core/primerLibrary';
 import { gpT } from '../../i18n/gp';
 import { loadDocument } from '../../store/persist';
-import { usePrimerLibraryStore } from '../../store/primerLibraryStore';
 import { useDocStore } from '../../store/docStore';
+import { usePrimerLibraryStore } from '../../store/primerLibraryStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
+import type { PrimerLibraryEntry } from '../../types';
 import BottomSheet from '../components/BottomSheet';
 import { exportPrimerLibraryExcel, exportPrimerLibraryFasta } from '../primerFileActions';
 
@@ -35,28 +38,31 @@ export interface PrimerLibraryManagerSheetProps {
   onClose: () => void;
 }
 
+interface JumpTarget {
+  docId: string;
+  docName: string;
+  start: number;
+  end: number;
+  strand: 1 | -1;
+  name: string;
+}
+
 export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
   const entries = usePrimerLibraryStore((state) => state.entries);
   const scanDocs = usePrimerLibraryStore((state) => state.scanDocs);
-  const addEntry = usePrimerLibraryStore((state) => state.addEntry);
-  const updateEntry = usePrimerLibraryStore((state) => state.updateEntry);
-  const removeEntries = usePrimerLibraryStore((state) => state.removeEntries);
-  const renameEntries = usePrimerLibraryStore((state) => state.renameEntries);
+  const exportLineWidth = useUiStore((state) => state.settings.exportLineWidth);
   const recent = useDocStore((state) => state.recent);
   const showToast = useUiStore((state) => state.showToast);
-  const openConfirm = useUiStore((state) => state.openConfirm);
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [scanning, setScanning] = useState(false);
-  const [editing, setEditing] = useState<{ id: string | null; name: string; sequence: string } | null>(
-    null,
-  );
-  const [batchOpen, setBatchOpen] = useState(false);
-  const [prefix, setPrefix] = useState('Primer');
+  const [jumpOpen, setJumpOpen] = useState(false);
+  const [jumpTargets, setJumpTargets] = useState<JumpTarget[]>([]);
+  const [jumpTitle, setJumpTitle] = useState('');
 
   const scanAll = async (): Promise<void> => {
     setScanning(true);
@@ -98,6 +104,18 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
     setSelected(allSelected ? new Set() : new Set(filtered.map((entry) => entry.id)));
   };
 
+  const invertSelection = (): void => {
+    setSelected((prev) => {
+      const next = new Set<string>();
+      for (const entry of filtered) {
+        if (!prev.has(entry.id)) {
+          next.add(entry.id);
+        }
+      }
+      return next;
+    });
+  };
+
   const toggleOne = (id: string): void => {
     setSelected((prev) => {
       const next = new Set(prev);
@@ -110,44 +128,74 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
     });
   };
 
-  const confirmDelete = (ids: string[]): void => {
-    if (ids.length === 0) {
-      return;
+  /** 收集该引物在所有来源文件中的注释位置（没有注释时回退到序列匹配位点） */
+  const collectTargets = async (entry: PrimerLibraryEntry): Promise<void> => {
+    const targets: JumpTarget[] = [];
+    const seen = new Set<string>();
+    for (const source of entry.sources) {
+      const doc = await loadDocument(source.docId);
+      if (doc === null) {
+        continue;
+      }
+      const sequence = normalizePrimerSequence(entry.sequence);
+      const annotated = doc.primers.filter(
+        (primer) => normalizePrimerSequence(primer.sequence) === sequence,
+      );
+      const positions =
+        annotated.length > 0
+          ? annotated.map((primer) => ({
+              start: primer.bindStart,
+              end: primer.bindEnd,
+              strand: (primer.strand === -1 ? -1 : 1) as 1 | -1,
+              name: primer.name,
+            }))
+          : findPrimerBindings(doc.sequence, sequence, doc.topology).map((binding) => ({
+              start: binding.start,
+              end: binding.end,
+              strand: binding.strand,
+              name: entry.name,
+            }));
+      for (const position of positions) {
+        const key = `${doc.id}|${position.start}|${position.strand}`;
+        if (seen.has(key)) {
+          continue;
+        }
+        seen.add(key);
+        targets.push({
+          docId: doc.id,
+          docName: doc.name,
+          start: position.start,
+          end: position.end,
+          strand: position.strand,
+          name: position.name,
+        });
+      }
     }
-    openConfirm({
-      title: T('gp.primerLib.deleteTitle', '删除引物', 'Delete primers'),
-      body: T(
-        'gp.primerLib.deleteBody',
-        `从引物库删除选中的 ${ids.length} 条引物？已写入序列文件的引物不受影响。`,
-        `Remove ${ids.length} primer(s) from the library? Primers already in sequence files are unaffected.`,
-      ),
-      confirmLabel: T('gp.common.delete', '删除', 'Delete'),
-      destructive: true,
-      onConfirm: () => {
-        removeEntries(ids);
-        setSelected(new Set());
-      },
-    });
-  };
-
-  const saveEditing = (): void => {
-    if (editing === null) {
-      return;
-    }
-    const name = editing.name.trim();
-    const sequence = normalizePrimerSequence(editing.sequence);
-    if (name === '' || sequence.length === 0) {
+    targets.sort((a, b) => a.docName.localeCompare(b.docName) || a.start - b.start);
+    if (targets.length === 0) {
       showToast({
-        message: T('gp.primerLib.invalid', '请填写引物名称和有效序列', 'Enter a name and valid sequence'),
+        message: T('gp.primerLib.noSource', '来源文件中没有找到该引物的位置', 'No position found in source files'),
       });
       return;
     }
-    if (editing.id === null) {
-      addEntry(name, sequence);
-    } else {
-      updateEntry(editing.id, { name, sequence });
+    // 只有一个位置时直接跳转；多个位置 / 多个文件时才弹窗选择
+    if (targets.length === 1) {
+      await jumpTo(targets[0]);
+      return;
     }
-    setEditing(null);
+    setJumpTitle(entry.name);
+    setJumpTargets(targets);
+    setJumpOpen(true);
+  };
+
+  const jumpTo = async (target: JumpTarget): Promise<void> => {
+    setJumpOpen(false);
+    props.onClose();
+    await useDocStore.getState().open(target.docId);
+    useUiStore.getState().setSelection({ start: target.start, end: target.end });
+    useUiStore.getState().setHighlight({ start: target.start, end: target.end }, 'feature');
+    useUiStore.getState().setFocusBase(target.start);
+    useUiStore.getState().setTab('seq');
   };
 
   const runExport = async (kind: 'xlsx' | 'fasta'): Promise<void> => {
@@ -160,7 +208,7 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
       if (kind === 'xlsx') {
         await exportPrimerLibraryExcel(chosen);
       } else {
-        await exportPrimerLibraryFasta(chosen);
+        await exportPrimerLibraryFasta(chosen, exportLineWidth);
       }
       showToast({ message: T('gp.primerLib.exported', '已导出', 'Exported') });
     } catch (error) {
@@ -184,21 +232,13 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
         <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mb: 1, lineHeight: 1.55 }}>
           {T(
             'gp.primerLib.hint',
-            '自动收录所有已导入序列中的引物，同名同序列只保留一条；创建日期取最早来源。点击条目可修改名称或序列。',
-            'Primers from all imported sequences are collected automatically. Same name + sequence is merged; the earliest source date is kept. Tap an entry to edit.',
+            '自动收录所有已导入序列中的引物，同名同序列只保留一条，创建日期取最早来源。引物库只读；点击「查看位置」可跳转到来源序列中的注释位置。',
+            'Primers from all imported sequences are collected automatically. Same name + sequence is merged and the earliest source date is kept. The library is read-only; tap “View position” to jump to the annotation in its source sequence.',
           )}
         </Typography>
 
         <Box sx={{ display: 'flex', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-          <Button
-            size="small"
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setEditing({ id: null, name: '', sequence: '' })}
-          >
-            {T('gp.primerLib.new', '新建', 'New')}
-          </Button>
-          <Button size="small" variant="outlined" onClick={() => void runExport('xlsx')}>
+          <Button size="small" variant="outlined" startIcon={<DownloadIcon />} onClick={() => void runExport('xlsx')}>
             Excel
           </Button>
           <Button size="small" variant="outlined" onClick={() => void runExport('fasta')}>
@@ -234,21 +274,9 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
               `${filtered.length} entries · ${selected.size} selected`,
             )}
           </Typography>
-          {selected.size > 0 && (
-            <>
-              <Button size="small" onClick={() => setBatchOpen(true)}>
-                {T('gp.primerLib.batchRename', '批量重命名', 'Batch rename')}
-              </Button>
-              <Button
-                size="small"
-                color="error"
-                startIcon={<DeleteOutlineIcon />}
-                onClick={() => confirmDelete([...selected])}
-              >
-                {T('gp.common.delete', '删除', 'Delete')}
-              </Button>
-            </>
-          )}
+          <Button size="small" onClick={invertSelection}>
+            {T('gp.primerLib.invert', '反选', 'Invert')}
+          </Button>
         </Box>
 
         <Box
@@ -283,12 +311,7 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
                 onChange={() => toggleOne(entry.id)}
                 sx={{ p: 0.5, mt: 0.2 }}
               />
-              <ButtonBase
-                onClick={() =>
-                  setEditing({ id: entry.id, name: entry.name, sequence: entry.sequence })
-                }
-                sx={{ flex: '1 1 auto', minWidth: 0, display: 'block', textAlign: 'left' }}
-              >
+              <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
                   <Typography sx={{ fontSize: 12, color: tokens.text.secondary, minWidth: 22 }}>
                     {index + 1}
@@ -312,102 +335,92 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
                     ? `${entry.sequence.slice(0, 48)}…`
                     : entry.sequence}
                 </Typography>
-                <Typography sx={{ fontSize: 10, color: tokens.text.secondary, mt: 0.25 }} noWrap>
-                  {formatPrimerLibraryDate(entry.createdAt)} ·{' '}
-                  {entry.sources.length > 0
-                    ? entry.sources.map((source) => source.docName).join('、')
-                    : T('gp.primerLib.manual', '手动创建', 'Manual')}
-                </Typography>
-              </ButtonBase>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mt: 0.25, flexWrap: 'wrap' }}>
+                  <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>
+                    {formatPrimerLibraryDate(entry.createdAt)}
+                  </Typography>
+                  <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>·</Typography>
+                  {entry.sources.length > 0 ? (
+                    entry.sources.map((source) => (
+                      <ButtonBase
+                        key={source.docId}
+                        onClick={() => void collectTargets(entry)}
+                        sx={{
+                          px: 0.5,
+                          minHeight: 20,
+                          borderRadius: '5px',
+                          color: tokens.primary,
+                          fontSize: 10,
+                          fontWeight: 700,
+                          textDecoration: 'underline',
+                        }}
+                      >
+                        {source.docName}
+                      </ButtonBase>
+                    ))
+                  ) : (
+                    <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>
+                      {T('gp.primerLib.manual', '手动创建', 'Manual')}
+                    </Typography>
+                  )}
+                </Box>
+              </Box>
               <Button
                 size="small"
-                color="error"
-                onClick={() => confirmDelete([entry.id])}
-                sx={{ minWidth: 0, px: 0.5 }}
+                onClick={() => void collectTargets(entry)}
+                disabled={entry.sources.length === 0}
+                sx={{ minWidth: 0, px: 0.75, fontSize: 11 }}
               >
-                <DeleteOutlineIcon fontSize="small" />
+                {T('gp.primerLib.viewPosition', '查看位置', 'Position')}
               </Button>
             </Box>
           ))}
         </Box>
       </BottomSheet>
 
-      <Dialog open={editing !== null} onClose={() => setEditing(null)} fullWidth maxWidth="sm">
+      <Dialog open={jumpOpen} onClose={() => setJumpOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>
-          {editing?.id === null
-            ? T('gp.primerLib.new', '新建引物', 'New primer')
-            : T('gp.primerLib.edit', '编辑引物', 'Edit primer')}
+          {T('gp.primerLib.jumpTitle', `查看位置 · ${jumpTitle}`, `View position · ${jumpTitle}`)}
         </DialogTitle>
         <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            size="small"
-            label={T('gp.primerLib.name', '引物名称', 'Primer name')}
-            value={editing?.name ?? ''}
-            onChange={(event) =>
-              setEditing((prev) => (prev === null ? prev : { ...prev, name: event.target.value }))
-            }
-            sx={{ mt: 1 }}
-          />
-          <TextField
-            fullWidth
-            size="small"
-            multiline
-            minRows={3}
-            label={T('gp.primerLib.sequence', "引物序列 (5'-3')", "Primer sequence (5'-3')")}
-            value={editing?.sequence ?? ''}
-            onChange={(event) =>
-              setEditing((prev) =>
-                prev === null ? prev : { ...prev, sequence: event.target.value },
-              )
-            }
-            sx={{ mt: 1.5, '& textarea': { fontFamily: 'var(--gp-font-mono, monospace)' } }}
-          />
-          <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mt: 0.75 }}>
+          <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mb: 1 }}>
             {T(
-              'gp.primerLib.editHint',
-              '保存后创建日期会更新为当前时间。',
-              'The creation date is updated to now after saving.',
+              'gp.primerLib.jumpHint',
+              '该引物在多个位置或文件中存在，请选择要跳转的序列位置。',
+              'This primer exists at multiple positions/files. Choose where to jump.',
             )}
           </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+            {jumpTargets.map((target) => (
+              <ButtonBase
+                key={`${target.docId}|${target.start}|${target.strand}`}
+                onClick={() => void jumpTo(target)}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  px: 1.25,
+                  py: 1,
+                  borderRadius: '9px',
+                  border: `1px solid ${tokens.border}`,
+                  textAlign: 'left',
+                }}
+              >
+                <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                  <Typography sx={{ fontSize: 12.5, fontWeight: 700 }} noWrap>
+                    {target.docName}
+                  </Typography>
+                  <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }}>
+                    {target.start + 1}–{target.end} · {target.strand === -1 ? '←' : '→'} ·{' '}
+                    {target.name}
+                  </Typography>
+                </Box>
+              </ButtonBase>
+            ))}
+          </Box>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setEditing(null)}>{T('gp.common.cancel', '取消', 'Cancel')}</Button>
-          <Button variant="contained" onClick={saveEditing}>
-            {T('gp.common.save', '保存', 'Save')}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Dialog open={batchOpen} onClose={() => setBatchOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>{T('gp.primerLib.batchRename', '批量重命名', 'Batch rename')}</DialogTitle>
-        <DialogContent>
-          <TextField
-            autoFocus
-            fullWidth
-            size="small"
-            label={T('gp.primerLib.prefix', '名称前缀', 'Name prefix')}
-            value={prefix}
-            onChange={(event) => setPrefix(event.target.value)}
-            sx={{ mt: 1 }}
-          />
-          <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mt: 0.75 }}>
-            {T('gp.primerLib.batchHint', '将选中的引物重命名为「前缀 + 序号」。', 'Selected primers will be renamed prefix + number.')}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setBatchOpen(false)}>{T('gp.common.cancel', '取消', 'Cancel')}</Button>
-          <Button
-            variant="contained"
-            onClick={() => {
-              renameEntries([...selected], prefix.trim() === '' ? 'Primer' : prefix.trim());
-              setBatchOpen(false);
-              setSelected(new Set());
-            }}
-          >
-            {T('gp.common.save', '保存', 'Save')}
-          </Button>
+          <Button onClick={() => setJumpOpen(false)}>{T('gp.common.cancel', '取消', 'Cancel')}</Button>
         </DialogActions>
       </Dialog>
     </>

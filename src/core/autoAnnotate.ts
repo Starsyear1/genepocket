@@ -9,6 +9,7 @@
 import type { FeatureLibCategory, FeatureLibraryEntry } from '../data/featureLibrary';
 import type { Feature, FeatureType, Topology } from '../types';
 
+import { translate } from './geneticCode';
 import { reverseComplement } from './seq';
 
 export interface AnnotationCandidate {
@@ -136,6 +137,92 @@ function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number): b
   return aStart < bEnd && bStart < aEnd;
 }
 
+/** 基因最短氨基酸数（低于此长度不按基因处理） */
+const GENE_MIN_AA = 30;
+
+/**
+ * 判断标签条目是否为完整基因（ORF）：
+ * 长度为 3 的倍数、有起始密码子、有终止密码子、内部无终止子、长度不过短。
+ */
+export function isGeneEntry(entry: FeatureLibraryEntry): boolean {
+  const seq = entry.sequence.toUpperCase();
+  if (!/^[ACGT]+$/.test(seq) || seq.length % 3 !== 0) {
+    return false;
+  }
+  if (seq.length < GENE_MIN_AA * 3 + 3) {
+    return false;
+  }
+  if (!START_CODONS.has(seq.slice(0, 3)) || !STOP_CODONS.has(seq.slice(-3))) {
+    return false;
+  }
+  const protein = translate(seq, 0);
+  return !protein.slice(0, -1).includes('*');
+}
+
+/**
+ * 按氨基酸序列寻找基因命中。
+ *
+ * 参考基因先翻译成蛋白；目标序列六框翻译后检索「去掉首尾氨基酸」的中间片段。
+ * 首氨基酸（起始密码子）不参与匹配，终止密码子只要求是任意终止子，
+ * 中间氨基酸必须完全一致；DNA 序列仍作为参考来源。
+ */
+function findGeneHits(
+  target: string,
+  entrySequence: string,
+  topology: Topology,
+): Array<{ start: number; end: number; strand: 1 | -1 }> {
+  const seq = target.toUpperCase();
+  const gene = entrySequence.toUpperCase();
+  const protein = translate(gene, 0);
+  const middle = protein.slice(1, -1);
+  if (middle.length < Math.max(10, GENE_MIN_AA - 2)) {
+    return [];
+  }
+  const out: Array<{ start: number; end: number; strand: 1 | -1 }> = [];
+  const scan = (oriented: string, strand: 1 | -1): void => {
+    for (const frame of [0, 1, 2] as const) {
+      const aa = translate(oriented, frame);
+      let from = 0;
+      for (;;) {
+        const index = aa.indexOf(middle, from);
+        if (index < 0) {
+          break;
+        }
+        from = index + 1;
+        if (index < 1) {
+          continue;
+        }
+        const codonStart = frame + index * 3;
+        const startCodon = oriented.slice(codonStart - 3, codonStart);
+        const stopCodon = oriented.slice(
+          frame + (index + middle.length) * 3,
+          frame + (index + middle.length) * 3 + 3,
+        );
+        if (!START_CODONS.has(startCodon) || !STOP_CODONS.has(stopCodon)) {
+          continue;
+        }
+        const orientedStart = codonStart - 3;
+        const orientedEnd = frame + (index + middle.length) * 3 + 3;
+        if (strand === 1) {
+          if (topology !== 'circular' && orientedEnd > seq.length) {
+            continue;
+          }
+          out.push({ start: orientedStart, end: orientedEnd, strand: 1 });
+        } else {
+          out.push({
+            start: seq.length - orientedEnd,
+            end: seq.length - orientedStart,
+            strand: -1,
+          });
+        }
+      }
+    }
+  };
+  scan(seq, 1);
+  scan(reverseComplement(seq), -1);
+  return out;
+}
+
 /** 类型归组：同组且高度重叠视为「该区域已有注释」 */
 const TYPE_GROUP: Record<FeatureType, string> = {
   cds: 'coding',
@@ -199,51 +286,59 @@ export function findAutoAnnotationCandidates(input: AutoAnnotateInput): Annotati
     if (motif.length === 0) {
       continue;
     }
-    const search =
-      input.topology === 'circular' && motif.length > 1
-        ? seq + seq.slice(0, Math.min(motif.length - 1, seqLength))
-        : seq;
+    const hits: Array<{ start: number; end: number; strand: 1 | -1 }> = [];
 
-    const strands: Array<{ query: string; strand: 1 | -1 }> = [
-      { query: motif, strand: 1 },
-      { query: reverseComplement(motif), strand: -1 },
-    ];
+    if (isGeneEntry(entry)) {
+      // 基因：按氨基酸匹配（同义密码子 / 不同起始与终止密码子均可命中）
+      hits.push(...findGeneHits(seq, motif, input.topology));
+    } else {
+      const search =
+        input.topology === 'circular' && motif.length > 1
+          ? seq + seq.slice(0, Math.min(motif.length - 1, seqLength))
+          : seq;
+      const strands: Array<{ query: string; strand: 1 | -1 }> = [
+        { query: motif, strand: 1 },
+        { query: reverseComplement(motif), strand: -1 },
+      ];
+      for (const { query, strand } of strands) {
+        for (const start of findMotifStarts(search, query)) {
+          if (start >= seqLength) {
+            continue;
+          }
+          const rawEnd = start + motif.length;
+          let span = { start, end: Math.min(rawEnd, search.length) };
+          if (entry.extendToOrf === true && rawEnd <= seqLength) {
+            span = extendHitToOrf(seq, start, rawEnd, strand);
+          }
+          if (span.end > span.start) {
+            hits.push({ ...span, strand });
+          }
+        }
+      }
+    }
 
-    for (const { query, strand } of strands) {
-      for (const start of findMotifStarts(search, query)) {
-        if (start >= seqLength) {
-          continue;
-        }
-        const rawEnd = start + motif.length;
-        let span = { start, end: Math.min(rawEnd, search.length) };
-        if (entry.extendToOrf === true && rawEnd <= seqLength) {
-          span = extendHitToOrf(seq, start, rawEnd, strand);
-        }
-        if (span.end <= span.start) {
-          continue;
-        }
-        const candidate: AnnotationCandidate = {
-          entryId: entry.id,
-          name: entry.name,
-          type: entry.type,
-          category: entry.category,
-          start: span.start,
-          end: span.end,
-          strand,
-          note: entry.note,
-        };
-        const key = `${entry.id}|${strand}|${span.start}|${span.end}`;
-        if (seen.has(key)) {
-          continue;
-        }
-        seen.add(key);
-        if (alreadyAnnotated(input.features, candidate, seqLength)) {
-          continue;
-        }
-        out.push(candidate);
-        if (out.length >= 500) {
-          return out;
-        }
+    for (const hit of hits) {
+      const candidate: AnnotationCandidate = {
+        entryId: entry.id,
+        name: entry.name,
+        type: entry.type,
+        category: entry.category,
+        start: hit.start,
+        end: hit.end,
+        strand: hit.strand,
+        note: entry.note,
+      };
+      const key = `${entry.id}|${hit.strand}|${hit.start}|${hit.end}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      if (alreadyAnnotated(input.features, candidate, seqLength)) {
+        continue;
+      }
+      out.push(candidate);
+      if (out.length >= 500) {
+        return out;
       }
     }
   }

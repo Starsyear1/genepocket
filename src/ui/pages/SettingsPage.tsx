@@ -374,14 +374,22 @@ export function SettingsPage(): JSX.Element {
             <Divider />
             {row(
               t('settings.lineWidth'),
-              <SegmentedControl<'60' | '70'>
+              <SegmentedControl<'50' | '60' | '70' | '80' | '100' | '120'>
                 compact
                 options={[
-                  { value: '60', label: t('settings.lineWidthValue', { n: 60 }) },
-                  { value: '70', label: t('settings.lineWidthValue', { n: 70 }) },
+                  { value: '50', label: '50' },
+                  { value: '60', label: '60' },
+                  { value: '70', label: '70' },
+                  { value: '80', label: '80' },
+                  { value: '100', label: '100' },
+                  { value: '120', label: '120' },
                 ]}
-                value={settings.exportLineWidth === 70 ? '70' : '60'}
-                onChange={(next) => updateSettings({ exportLineWidth: next === '70' ? 70 : 60 })}
+                value={String(settings.exportLineWidth) as '50' | '60' | '70' | '80' | '100' | '120'}
+                onChange={(next) =>
+                  updateSettings({
+                    exportLineWidth: Number(next) as 50 | 60 | 70 | 80 | 100 | 120,
+                  })
+                }
                 ariaLabel={t('settings.lineWidth')}
               />,
             )}

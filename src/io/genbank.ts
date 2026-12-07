@@ -405,9 +405,9 @@ function formatQualifier(key: string, value: string): string {
 /**
  * 序列化为 GenBank 文本。
  * 写出前夹取非法坐标并只 warn，绝不因脏数据抛错。
- * lineWidth 默认 60（GenBank 惯例），设置里选 70 时按 70 列输出。
+ * lineWidth 默认 60（GenBank 惯例），可在设置里按用户选择输出。
  */
-export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: 60 | 70 } = {}): string {
+export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: number } = {}): string {
   const len = doc.seqLength;
   const lines: string[] = [];
   const shortName = doc.name.replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_').slice(0, 20) || 'sequence';
@@ -504,7 +504,7 @@ export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: 60 | 70 }
 
   lines.push('ORIGIN');
   const seq = doc.sequence;
-  const width = opts.lineWidth === 70 ? 70 : 60;
+  const width = Math.max(10, Math.min(200, Math.round(opts.lineWidth ?? 60)));
   for (let i = 0; i < seq.length; i += width) {
     const chunk = seq.slice(i, i + width);
     const groups: string[] = [];

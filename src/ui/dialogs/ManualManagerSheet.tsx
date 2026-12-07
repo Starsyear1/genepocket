@@ -103,6 +103,20 @@ export function ManualManagerSheet(props: ManualManagerSheetProps): JSX.Element 
     });
   };
 
+  const invertSelection = (): void => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const row of filtered) {
+        if (next.has(row.key)) {
+          next.delete(row.key);
+        } else {
+          next.add(row.key);
+        }
+      }
+      return next;
+    });
+  };
+
   const viewManual = async (entry: EnzymeManual): Promise<void> => {
     const ok = await viewLocalFile(entry.path, 'application/pdf');
     if (!ok) {
@@ -213,6 +227,9 @@ export function ManualManagerSheet(props: ManualManagerSheetProps): JSX.Element 
               {T('gp.manuals.selectAll', '全选', 'Select all')}
             </Typography>
           </ButtonBase>
+          <Button size="small" onClick={invertSelection}>
+            {T('gp.common.invert', '反选', 'Invert')}
+          </Button>
           <Typography sx={{ fontSize: 11, color: tokens.text.secondary }}>
             {`${selectedRows.length} / ${filtered.length}`}
           </Typography>
