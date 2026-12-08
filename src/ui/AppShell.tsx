@@ -28,6 +28,7 @@ import { consumePendingImport } from '../native/intentFile';
 import { useAnalysisStore } from '../store/analysisStore';
 import { maybeAutoCheckAppUpdate, useAppUpdateStore } from '../store/appUpdateStore';
 import { useDocStore } from '../store/docStore';
+import { useCalcLibraryStore } from '../store/calcLibraryStore';
 import { flushHistory } from '../store/historyCache';
 import { useFolderStore } from '../store/folderStore';
 import { usePrimerLibraryStore } from '../store/primerLibraryStore';
@@ -154,6 +155,8 @@ export function AppShell(): JSX.Element {
         console.warn('[gp:AppShell] document boot failed', err);
       }
       await tryConsumeIntent();
+      // 计算器历史与打开哪条序列无关：启动即从磁盘读入，避免首存时覆盖旧记录
+      void useCalcLibraryStore.getState().ensureLoaded();
       // 酶库数据自动检查（手动/每周/每月；无 URL 或未到期则静默跳过，失败不提示）
       void maybeAutoCheckEnzymeDataUpdate();
       // 首屏稳定后后台扫描已有文件的引物，自动建立引物库

@@ -332,18 +332,17 @@ export function DigestReactionPage(): JSX.Element {
       });
       return;
     }
-    const current = records.find((record) => record.id === editingId);
-    setNameInput(current?.name ?? `${T('gp.digest.defaultName', '酶切反应', 'Digest')} ${records.length + 1}`);
+    setNameInput(`${T('gp.digest.defaultName', '酶切反应', 'Digest')} ${records.length + 1}`);
     setApplyOpen(true);
   };
 
+  /** 保存一律新建记录，绝不覆盖已有历史 */
   const confirmApply = (): void => {
     const name = nameInput.trim();
     if (name === '') {
       return;
     }
     const saved = useCalcLibraryStore.getState().saveCalculation({
-      id: editingId ?? undefined,
       kind: 'digest',
       name,
       payload: { ...form },
@@ -352,9 +351,7 @@ export function DigestReactionPage(): JSX.Element {
     setBaseline({ ...form, enzymes: form.enzymes.map((row) => ({ ...row })) });
     setApplyOpen(false);
     showToast({
-      message: editingId === null
-        ? T('gp.calc.saved', '已保存到历史记录', 'Saved to history')
-        : T('gp.calc.updated', '已更新历史记录', 'History updated'),
+      message: T('gp.calc.savedAsNew', `已另存为新记录「${saved.name}」`, `Saved as a new record “${saved.name}”`),
     });
   };
 
@@ -708,9 +705,7 @@ export function DigestReactionPage(): JSX.Element {
             disabled={!result.valid}
             sx={{ flex: '1 1 0', height: 42, borderRadius: '10px', fontWeight: 700 }}
           >
-            {editingId === null
-              ? T('gp.calc.apply', '应用', 'Apply')
-              : T('gp.calc.update', '更新', 'Update')}
+            {T('gp.calc.apply', '应用', 'Apply')}
           </Button>
           <Button
             variant="outlined"
@@ -758,6 +753,9 @@ export function DigestReactionPage(): JSX.Element {
             onChange={(event) => setNameInput(event.target.value)}
             sx={{ '& .MuiOutlinedInput-root': { fontSize: 14 } }}
           />
+          <Typography sx={{ fontSize: 11, color: p.sub, mt: 0.75, lineHeight: 1.5 }}>
+            {T('gp.calc.saveNewHint', '将新建一条历史记录，不会覆盖已有记录。', 'Creates a new history entry without overwriting existing ones.')}
+          </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 2, pb: 2 }}>
           <Button color="inherit" onClick={() => setApplyOpen(false)}>

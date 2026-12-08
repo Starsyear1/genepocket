@@ -322,6 +322,17 @@ export const useUiStore = create<UiState & UiActions>()((set, get) => ({
   },
 
   goSubPage: (page) => {
+    const state = get();
+    // 计算器等二级页之间的跳转同样要经过未保存守卫，避免绕过 setTab / back 的确认
+    if (state.subPage !== null && state.subPage !== page && state.leaveGuard !== null) {
+      const proceed = (): void => {
+        set({ leaveGuard: null });
+        get().goSubPage(page);
+      };
+      if (state.leaveGuard(proceed)) {
+        return;
+      }
+    }
     set({ subPage: page, dialog: null });
   },
 

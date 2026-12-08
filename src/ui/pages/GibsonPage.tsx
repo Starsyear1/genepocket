@@ -301,16 +301,16 @@ export function GibsonPage(): JSX.Element {
 
   // ---- 保存 / 历史记录 ----
 
-  /** 打开「应用」：新建时默认「新建反应 N」，覆盖时默认沿用原名 */
+  /** 打开「应用」：始终按新记录命名 */
   const openApply = (): void => {
-    setNameInput(editingName ?? defaultReactionName);
+    setNameInput(defaultReactionName);
     setDialog('apply');
   };
 
+  /** 保存一律新建记录，绝不覆盖已有历史 */
   const confirmApply = (): void => {
     const name = nameInput.trim() === '' ? defaultReactionName : nameInput.trim();
     const saved = useCalcLibraryStore.getState().saveReaction({
-      id: editingId ?? undefined,
       name,
       vector,
       fragments,
@@ -326,11 +326,11 @@ export function GibsonPage(): JSX.Element {
     });
     setDialog('none');
     showToast({
-      message: T('gp.gibson.applied', `已应用「${saved.name}」`, `Applied “${saved.name}”`),
+      message: T('gp.calc.savedAsNew', `已另存为新记录「${saved.name}」`, `Saved as a new record “${saved.name}”`),
     });
   };
 
-  /** 载入一条历史记录到表单（再次应用即覆盖原记录） */
+  /** 载入一条历史记录到表单（保存时仍会新建，不覆盖） */
   const loadReaction = (record: SavedReaction): void => {
     setVector({ ...record.vector });
     setFragments(record.fragments.map((row) => ({ ...row })));
@@ -668,8 +668,8 @@ export function GibsonPage(): JSX.Element {
             <Typography sx={{ fontSize: 10.5, color: p.sub, mt: 0.75, lineHeight: 1.5 }}>
               {T(
                 'gp.gibson.editingHint',
-                `正在修改「${editingName}」，再次应用会覆盖这条记录。`,
-                `Editing “${editingName}”; applying again overwrites this record.`,
+                `已载入「${editingName}」；保存会新建一条记录，不会覆盖原记录。`,
+                `Loaded “${editingName}”; saving creates a new record and never overwrites it.`,
               )}
             </Typography>
           )}
@@ -775,17 +775,11 @@ export function GibsonPage(): JSX.Element {
             sx={dialogInputSx}
           />
           <Typography sx={{ fontSize: 11, color: p.sub, mt: 1, lineHeight: 1.5 }}>
-            {editingId === null
-              ? T(
-                  'gp.gibson.applyNewHint',
-                  `将新建一条历史记录；不填名称则用「${defaultReactionName}」。`,
-                  `Creates a new history entry; blank name uses “${defaultReactionName}”.`,
-                )
-              : T(
-                  'gp.gibson.applyOverwriteHint',
-                  '这是一条已保存的反应：保存会覆盖原记录。',
-                  'This is a saved reaction: saving overwrites the original record.',
-                )}
+            {T(
+              'gp.gibson.applyNewHint',
+              `将新建一条历史记录，不会覆盖已有记录；不填名称则用「${defaultReactionName}」。`,
+              `Creates a new history entry without overwriting existing ones; blank name uses “${defaultReactionName}”.`,
+            )}
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 2, pb: 2 }}>
