@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "2.3.6",
+      "tag": "v2.3.6",
+      "body": "### 氨基酸编码表\n- 新增搜索框，可匹配单字母、三字母、中英文名、DNA / RNA 密码子、类别、分子式、CAS 号、分子量与等电点。\n- 搜索结果点击整行即可打开详情与化学结构；无匹配时显示空状态提示。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.6",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.6/GenePocket-2.3.6.apk"
+    },
+    {
       "version": "2.3.3",
       "tag": "v2.3.3",
       "body": "### 引物库\n- 自动收录导入文件的引物，支持 Excel / FASTA 导出。\n\n### 通用引物库\n- 按测序公司导入通用引物 Excel，注释不写入 GenBank。\n\n### 其他\n- 测序比对页改为「保存测序记录」。\n- Tm 默认参数调整为 0.25 µM / 0 Mg²⁺ / 0 dNTP / 50 mM Na⁺。\n- 修复引物重叠时点击命中错误。",

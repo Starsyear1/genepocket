@@ -7,10 +7,14 @@
  */
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CloseIcon from '@mui/icons-material/Close';
+import SearchIcon from '@mui/icons-material/Search';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import { type CSSProperties, useState } from 'react';
+import { type CSSProperties, useMemo, useState } from 'react';
 
 import {
   AMINO_ACIDS,
@@ -62,6 +66,36 @@ export function AminoAcidTablePage(): JSX.Element {
   /** 当前打开的氨基酸化学结构（null = 关闭） */
   const [structureAa, setStructureAa] = useState<string | null>(null);
   const structureInfo = AMINO_ACIDS.find((item) => item.aa === structureAa) ?? null;
+  /** 搜索词：可匹配单字母 / 三字母 / 中英文名 / 密码子 / 类别 / 分子式 / CAS / 数值 */
+  const [query, setQuery] = useState('');
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    if (keyword === '') {
+      return AMINO_ACIDS;
+    }
+    return AMINO_ACIDS.filter((info) => {
+      const cas = AA_CAS[info.aa] ?? '';
+      const codons = info.codons.join(' ');
+      const haystack = [
+        info.aa,
+        info.aa3,
+        info.cn,
+        info.en,
+        codons,
+        codons.replace(/T/g, 'U'),
+        AA_CATEGORY_CN[info.category],
+        info.category,
+        info.formula,
+        cas,
+        info.mw.toFixed(2),
+        info.residueMw.toFixed(2),
+        info.pi.toFixed(2),
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(keyword);
+    });
+  }, [query]);
 
   const numStyle: CSSProperties = {
     fontFamily: 'var(--gp-font-mono)',
@@ -76,12 +110,71 @@ export function AminoAcidTablePage(): JSX.Element {
         onBack={() => void back()}
       />
 
-      <Box sx={{ flex: 1, overflowY: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 1 }}>
-        {AMINO_ACIDS.map((info) => {
+      {/* 搜索：名称、缩写、密码子、类别、CAS、分子式、分子量、pI 均可匹配 */}
+      <Box sx={{ px: 2, pt: 1.2 }}>
+        <TextField
+          size="small"
+          fullWidth
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={T(
+            'gp.aacode.search',
+            '搜索名称、缩写、密码子、CAS…',
+            'Search name, code, codon, CAS…',
+          )}
+          inputProps={{ 'aria-label': T('gp.aacode.search', '搜索氨基酸', 'Search amino acids') }}
+          InputProps={{
+            startAdornment: (
+              <InputAdornment position="start">
+                <SearchIcon sx={{ fontSize: 18, color: p.sub }} />
+              </InputAdornment>
+            ),
+            endAdornment:
+              query === '' ? null : (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    aria-label={T('gp.aacode.searchClear', '清空搜索', 'Clear search')}
+                    onClick={() => setQuery('')}
+                    edge="end"
+                  >
+                    <CloseIcon sx={{ fontSize: 16 }} />
+                  </IconButton>
+                </InputAdornment>
+              ),
+          }}
+          sx={{
+            bgcolor: p.surface,
+            borderRadius: '12px',
+            '& .MuiOutlinedInput-root': { borderRadius: '12px', fontSize: 13 },
+            '& .MuiOutlinedInput-notchedOutline': { borderColor: p.border },
+          }}
+        />
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 0.5 }}>
+          <Typography sx={{ fontSize: 10.5, color: p.sub }}>
+            {query.trim() === ''
+              ? T('gp.aacode.searchAll', '20 种天然氨基酸', '20 standard amino acids')
+              : `${filtered.length} / ${AMINO_ACIDS.length}`}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Box sx={{ flex: 1, overflowY: 'auto', p: 2, pt: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        {filtered.map((info) => {
           const bg = AA_CATEGORY_BG[info.category];
           return (
             <Box
               key={info.aa}
+              role="button"
+              tabIndex={0}
+              aria-label={`${info.cn} ${info.en} ${info.aa3}`}
+              onClick={() => setStructureAa(info.aa)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setStructureAa(info.aa);
+                }
+              }}
               sx={{
                 display: 'flex',
                 alignItems: 'center',
@@ -90,6 +183,8 @@ export function AminoAcidTablePage(): JSX.Element {
                 bgcolor: p.surface,
                 border: `1px solid ${p.border}`,
                 borderRadius: '12px',
+                cursor: 'pointer',
+                '&:active': { bgcolor: p.blueSoft },
               }}
             >
               {/* 单字母 chip：类别浅色底 + 深色粗体字 */}
@@ -209,6 +304,26 @@ export function AminoAcidTablePage(): JSX.Element {
             </Box>
           );
         })}
+
+        {filtered.length === 0 && (
+          <Box
+            sx={{
+              p: 3,
+              textAlign: 'center',
+              color: p.sub,
+              fontSize: 13,
+              bgcolor: p.surface,
+              border: `1px solid ${p.border}`,
+              borderRadius: '12px',
+            }}
+          >
+            {T(
+              'gp.aacode.searchEmpty',
+              '未找到匹配的氨基酸，试试名称、三字母缩写、密码子或 CAS 号。',
+              'No amino acid matched. Try a name, three-letter code, codon or CAS number.',
+            )}
+          </Box>
+        )}
 
         {/* 终止密码子说明卡 */}
         <Box
