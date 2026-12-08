@@ -153,11 +153,11 @@ function InfoDialog(props: { open: boolean; onClose: () => void }): JSX.Element 
           />
           <StepRow
             index={3}
-            title={gpT('gp.plann.infoStep3', '下载结果 CSV', 'Download the result CSV')}
+            title={gpT('gp.plann.infoStep3', '复制下载链接或下载 CSV', 'Copy the download link or download the CSV')}
             body={gpT(
               'gp.plann.infoStep3Body',
-              '运行完成后下载 CSV，文件名通常以 _pLann.csv 结尾。若浏览器提示「只能从 http/https 下载」，可长按下载按钮复制链接（data: 开头），粘贴到本页「导入链接」。网页对序列大小有限制（约 50 kb / 1 MB）。',
-              'Download the CSV (usually ends with _pLann.csv). If the browser refuses the download, long-press the download button, copy the data: link, and paste it into “Import link”. The website limits sequence size (about 50 kb / 1 MB).',
+              '运行完成后，长按下载按钮复制链接（data: 开头），回到本页粘贴即可，不需要真的把文件下载下来；也可以下载 CSV（通常以 _pLann.csv 结尾）后选择文件导入。网页对序列大小有限制（约 50 kb / 1 MB）。',
+              'After the run, long-press the download button to copy the data: link and paste it here — no actual file download needed. You can also download the CSV (usually ends with _pLann.csv) and pick the file. The website limits sequence size (about 50 kb / 1 MB).',
             )}
           />
           <StepRow
@@ -165,8 +165,8 @@ function InfoDialog(props: { open: boolean; onClose: () => void }): JSX.Element 
             title={gpT('gp.plann.infoStep4', '回到本页导入', 'Import back into this app')}
             body={gpT(
               'gp.plann.infoStep4Body',
-              '点「从 pLannotate 导入 CSV」。应用会核对坐标与序列，并让你勾选要写入的条目；导入后可整体撤销。',
-              'Tap “Import pLannotate CSV”. Coordinates and sequences are verified, you choose which rows to add, and the whole import can be undone.',
+              '粘贴链接后点「导入链接」。应用会核对坐标与序列，并让你勾选要写入的条目；导入后可整体撤销。',
+              'Paste the link and tap “Import link”. Coordinates and sequences are verified, you choose which rows to add, and the whole import can be undone.',
             )}
           />
         </Box>
@@ -249,8 +249,8 @@ function ImportPreviewDialog(props: {
         <Typography sx={{ mt: 1, mb: 0.5, fontSize: 10, color: tokens.text.secondary }}>
           {gpT(
             'gp.plann.columnHint',
-            'Feature · Type · 位置 / 链 · percent identity · percent match length · 数据库',
-            'Feature · Type · location / strand · percent identity · percent match length · database',
+            'Feature · Type · 位置 / 链 · percent match length · 数据库',
+            'Feature · Type · location / strand · percent match length · database',
           )}
         </Typography>
         <Box
@@ -266,15 +266,15 @@ function ImportPreviewDialog(props: {
             const type = plannotateTypeToFeatureType(item.row);
             const typeLabel = language === 'zh' ? TYPE_LABELS[type].zh : TYPE_LABELS[type].en;
             const perfect = isPlannotateRowPerfect(item.row, item.check);
-            const identity =
-              item.row.identity === null ? '—' : `${Number(item.row.identity.toFixed(1))}%`;
             const matchLength =
               item.row.coverage === null ? '—' : `${Number(item.row.coverage.toFixed(1))}%`;
+            // 非 100% 条目显示实际匹配度：取 identity 与 match length 的较低值
+            const quality = Math.min(item.row.identity ?? 100, item.row.coverage ?? 100);
+            const qualityLabel = `${Number(quality.toFixed(1))}%`;
             const detail = [
               typeLabel,
               `${item.row.start + 1}–${item.row.end}`,
               item.row.strand === 1 ? '+' : '−',
-              `Identity ${identity}`,
               `Match length ${matchLength}`,
               item.row.database === '' ? '' : item.row.database,
               item.check.kind === 'protein' ? 'AA' : '',
@@ -317,7 +317,7 @@ function ImportPreviewDialog(props: {
                   <Chip
                     size="small"
                     variant="outlined"
-                    label={gpT('gp.plann.notPerfect', '非 100%', 'Not 100%')}
+                    label={qualityLabel}
                     sx={{ height: 20, fontSize: 10 }}
                   />
                 )}
@@ -581,12 +581,6 @@ export function PlannotatePage(): JSX.Element {
                 )}
               </Typography>
             </Box>
-            <IconButton
-              aria-label={gpT('gp.plann.info', '使用说明', 'How to use')}
-              onClick={() => setInfoOpen(true)}
-            >
-              <InfoOutlinedIcon fontSize="small" />
-            </IconButton>
           </Box>
 
           <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1.75 }}>
@@ -630,23 +624,14 @@ export function PlannotatePage(): JSX.Element {
             />
             <StepRow
               index={3}
-              title={gpT('gp.plann.step3', '导入结果 CSV', 'Import the result CSV')}
+              title={gpT('gp.plann.step3', '导入结果', 'Import the result')}
               body={gpT(
                 'gp.plann.step3Body',
-                '选择 pLannotate 下载的 CSV（通常以 _pLann.csv 结尾），核对后写入当前文件的标注。',
-                'Choose the downloaded CSV (usually ends with _pLann.csv), review the rows, then add them to the current file.',
+                '推荐粘贴 pLannotate 的下载链接（data: 开头），无需先保存文件；也可以选择已下载的 CSV（通常以 _pLann.csv 结尾）。',
+                'Paste the pLannotate download link (data: …) — no file needed; you can also choose a downloaded CSV (usually ends with _pLann.csv).',
               )}
               action={
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    disabled={doc === null || busy}
-                    startIcon={busy ? <CircularProgress size={14} /> : undefined}
-                    onClick={() => inputRef.current?.click()}
-                  >
-                    {gpT('gp.plann.importCsv', '从 pLannotate 导入 CSV', 'Import pLannotate CSV')}
-                  </Button>
                   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
                     <TextField
                       size="small"
@@ -656,23 +641,33 @@ export function PlannotatePage(): JSX.Element {
                       onChange={(event) => setLinkInput(event.target.value)}
                       placeholder={gpT(
                         'gp.plann.linkPlaceholder',
-                        '或粘贴下载链接（data: 开头）',
-                        'Or paste a download link (data: …)',
+                        '粘贴下载链接（data: 开头）',
+                        'Paste the download link (data: …)',
                       )}
                       inputProps={{
                         'aria-label': gpT('gp.plann.linkInput', '下载链接', 'Download link'),
                       }}
                     />
                     <Button
-                      variant="outlined"
+                      variant="contained"
                       size="small"
                       sx={{ flex: '0 0 auto', minWidth: 88 }}
                       disabled={doc === null || busy || linkInput.trim() === ''}
+                      startIcon={busy ? <CircularProgress size={14} /> : undefined}
                       onClick={() => void importLink()}
                     >
                       {gpT('gp.plann.importLink', '导入链接', 'Import link')}
                     </Button>
                   </Box>
+                  <Button
+                    variant="text"
+                    size="small"
+                    sx={{ alignSelf: 'flex-start', fontSize: 12 }}
+                    disabled={doc === null || busy}
+                    onClick={() => inputRef.current?.click()}
+                  >
+                    {gpT('gp.plann.importCsv', '或选择已下载的 CSV 文件', 'Or choose a downloaded CSV file')}
+                  </Button>
                 </Box>
               }
             />
@@ -687,26 +682,6 @@ export function PlannotatePage(): JSX.Element {
               )}
             </Typography>
           )}
-        </Box>
-
-        <Box
-          sx={{
-            p: 1.75,
-            borderRadius: 2,
-            bgcolor: tokens.bg.surface,
-            border: `1px solid ${tokens.border}`,
-          }}
-        >
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700, mb: 0.75 }}>
-            {gpT('gp.plann.notesTitle', '说明', 'Notes')}
-          </Typography>
-          <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, lineHeight: 1.65 }}>
-            {gpT(
-              'gp.plann.notesBody',
-              '• 本应用不内置 pLannotate，也不调用其 API。\n• 导入时会用 CSV 的 sequence 列核对当前序列；DNA 允许 ≤5% 差异，氨基酸序列优先按翻译比对。\n• 序列差异超过 5%、坐标越界（线性序列）或已存在同名注释的条目会被直接跳过，不进入预览。\n• 预览中只有序列、percent identity、percent match length 全部 100% 的条目才默认勾选。\n• 浏览器无法下载时，可复制下载链接（data: 开头）粘贴到「导入链接」；http(s) 直链也会先下载到缓存再解析。\n• 导入是一次可整体撤销的操作。',
-              '• pLannotate is not embedded and its API is not called.\n• The CSV sequence column is checked against the current file; DNA allows ≤5% difference and protein rows are compared after translation.\n• Rows over 5% sequence difference, out of range (linear), or with duplicate names are skipped before the preview.\n• In the preview, only rows with 100% sequence, percent identity and percent match length are selected by default.\n• If the browser cannot download, copy the data: link and paste it into “Import link”; http(s) links are downloaded first.\n• The whole import is a single undoable action.',
-            )}
-          </Typography>
         </Box>
       </Box>
 

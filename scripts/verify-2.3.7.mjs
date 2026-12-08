@@ -92,8 +92,8 @@ try {
   check('汇总显示 100% 一致数量', previewText.includes('3 条 100% 一致'), previewText.split('\n')[1]);
   check('提示已跳过 3 条', previewText.includes('已跳过 3 条'));
   check('序列差异超过 5% 的条目未进入预览', !previewText.includes('mismatch') && !previewText.includes('序列不一致'));
-  check('显示 percent identity / percent match length', previewText.includes('Identity 100%') && previewText.includes('Match length 100%'));
-  check('非 100% 条目有标记且不勾选', previewText.includes('非 100%'));
+  check('不再显示 Identity，保留 percent match length', !previewText.includes('Identity ') && previewText.includes('Match length 100%'));
+  check('非 100% 条目显示实际百分比', previewText.includes('99%') && !previewText.includes('非 100%'));
 
   await page.getByRole('button', { name: /导入（3）/ }).click();
   await page.waitForTimeout(600);
