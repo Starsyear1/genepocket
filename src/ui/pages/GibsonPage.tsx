@@ -471,9 +471,9 @@ export function GibsonPage(): JSX.Element {
             {label}
           </Typography>
           <Typography sx={{ fontSize: 10.5, color: p.sub, flex: '1 1 auto' }}>
-            {rowResult.actualRatio === null
+            {rowResult.molarConc === null
               ? ''
-              : `${T('gp.gibson.actualRatio', '实际摩尔比', 'Actual ratio')} 1 : ${rowResult.actualRatio.toFixed(2)}`}
+              : `${T('gp.gibson.molarConc', '摩尔浓度', 'Molar conc.')} ≈ ${rowResult.molarConc.toFixed(4)} pmol/μL`}
           </Typography>
           <Typography
             sx={{
@@ -507,6 +507,11 @@ export function GibsonPage(): JSX.Element {
             </Box>
           )}
         </Box>
+        {rowResult.actualRatio !== null && (
+          <Typography sx={{ fontSize: 10, color: p.faint, mb: 0.75 }}>
+            {`${T('gp.gibson.actualRatio', '实际摩尔比', 'Actual ratio')} 1 : ${rowResult.actualRatio.toFixed(2)}`}
+          </Typography>
+        )}
         <Box sx={{ display: 'flex', gap: 1 }}>
           <NumField
             label={T('gp.gibson.conc', '质量浓度 ng/μL', 'Concentration ng/μL')}
@@ -713,7 +718,7 @@ export function GibsonPage(): JSX.Element {
             >
               <Typography sx={{ flex: '1 1 auto', fontSize: 12.5, color: p.text }}>{row.name}</Typography>
               <Typography sx={{ fontSize: 11, color: p.sub, fontFamily: 'var(--gp-font-mono)' }}>
-                {row.molarConc === null ? '' : `${row.molarConc.toFixed(4)} pmol/μL`}
+                {row.pmol === null ? '' : `≈ ${row.pmol.toFixed(4)} pmol`}
               </Typography>
               <Typography
                 sx={{
@@ -753,7 +758,14 @@ export function GibsonPage(): JSX.Element {
           {result.valid && (
             <Typography sx={{ fontSize: 10.5, color: p.sub, mt: 0.5 }}>
               {T('gp.gibson.totalPmol', 'DNA 合计', 'Total DNA')}
-              {` ${result.totalPmol.toFixed(4)} pmol`}
+              {` ≈ ${result.totalPmol.toFixed(4)} pmol`}
+              <Box component="span" sx={{ display: 'block', fontSize: 10, color: p.faint, mt: 0.25 }}>
+                {T(
+                  'gp.gibson.pmolApprox',
+                  '摩尔数按双链 DNA 平均 1 bp ≈ 660 g/mol 估算',
+                  'Moles estimated with 1 bp ≈ 660 g/mol for dsDNA',
+                )}
+              </Box>
             </Typography>
           )}
         </Box>
