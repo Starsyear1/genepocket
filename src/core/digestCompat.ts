@@ -425,31 +425,40 @@ export function analyzeDigest(enzymeNames: readonly string[]): DigestCompatResul
   }
 
   if (bufferConflict && !hasFullMatch) {
-    const saltText = ([...saltGroups.entries()] as Array<[BufferSalt, string[]]>)
+    const saltTextZh = ([...saltGroups.entries()] as Array<[BufferSalt, string[]]>)
       .sort((a, b) => saltRankOf(a[0]) - saltRankOf(b[0]))
       .map(([salt, list]) => `${saltZh(salt)}：${list.join('、')}`)
       .join('；');
+    const saltTextEn = ([...saltGroups.entries()] as Array<[BufferSalt, string[]]>)
+      .sort((a, b) => saltRankOf(a[0]) - saltRankOf(b[0]))
+      .map(([salt, list]) => `${saltEn(salt)}: ${list.join(', ')}`)
+      .join('; ');
     messages.push({
       tone: 'warn',
-      zh: `无共同 100% Buffer${saltText.length > 0 ? `（${saltText}）` : ''}。`,
-      en: `No common buffer gives 100% activity for every enzyme${saltText.length > 0 ? ` (${saltText})` : ''}.`,
+      zh: `无共同 100% Buffer${saltTextZh.length > 0 ? `（${saltTextZh}）` : ''}。`,
+      en: `No common buffer gives 100% activity for every enzyme${saltTextEn.length > 0 ? ` (${saltTextEn})` : ''}.`,
     });
   }
 
   if (temperatureConflict && !hasFullMatch) {
-    const tempText = [...tempGroups.entries()]
+    const tempTextZh = [...tempGroups.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([temp, list]) => `${temp}°C：${list.join('、')}`)
       .join('；');
+    const tempTextEn = [...tempGroups.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([temp, list]) => `${temp}°C: ${list.join(', ')}`)
+      .join('; ');
     messages.push({
       tone: 'warn',
-      zh: `反应温度不一致${tempText.length > 0 ? `（${tempText}）` : ''}。`,
-      en: `Reaction temperatures differ${tempText.length > 0 ? ` (${tempText})` : ''}.`,
+      zh: `反应温度不一致${tempTextZh.length > 0 ? `（${tempTextZh}）` : ''}。`,
+      en: `Reaction temperatures differ${tempTextEn.length > 0 ? ` (${tempTextEn})` : ''}.`,
     });
   }
 
   // 甲基化：逐酶列出真正受阻的 dam / dcm；CpG、EcoKI 等不提示，没有就不写
-  const methylationNotes: string[] = [];
+  const methylationNotesZh: string[] = [];
+  const methylationNotesEn: string[] = [];
   for (const state of states) {
     if (state.name.trim().toUpperCase() === 'DPNI') {
       continue; // DpnI 依赖 dam 甲基化才能切割，不属于阻断
@@ -463,14 +472,15 @@ export function analyzeDigest(enzymeNames: readonly string[]): DigestCompatResul
       }
     }
     if (kinds.size > 0) {
-      methylationNotes.push(`${state.name}：${[...kinds].join(' / ')}`);
+      methylationNotesZh.push(`${state.name}：${[...kinds].join(' / ')}`);
+      methylationNotesEn.push(`${state.name}: ${[...kinds].join(' / ')}`);
     }
   }
-  if (methylationNotes.length > 0) {
+  if (methylationNotesZh.length > 0) {
     messages.push({
       tone: 'warn',
-      zh: `甲基化阻断：${methylationNotes.join('；')}。`,
-      en: `Methylation blocked: ${methylationNotes.join('; ')}.`,
+      zh: `甲基化阻断：${methylationNotesZh.join('；')}。`,
+      en: `Methylation blocked: ${methylationNotesEn.join('; ')}.`,
     });
   }
 
@@ -522,6 +532,21 @@ function saltZh(salt: BufferSalt): string {
       return '通用';
     default:
       return '未知';
+  }
+}
+
+function saltEn(salt: BufferSalt): string {
+  switch (salt) {
+    case 'low':
+      return 'low salt';
+    case 'medium':
+      return 'medium salt';
+    case 'high':
+      return 'high salt';
+    case 'universal':
+      return 'universal';
+    default:
+      return 'unknown';
   }
 }
 

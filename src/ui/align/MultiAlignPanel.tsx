@@ -64,7 +64,7 @@ function newId(index: number): string {
 function recordFromRaw(raw: FastaRecordRaw, index: number): MultiRecord {
   return {
     id: newId(index),
-    name: raw.name || `序列 ${index + 1}`,
+    name: raw.name || gpT('gp.multi.defaultName', `序列 ${index + 1}`, `Sequence ${index + 1}`),
     sequence: raw.sequence.toUpperCase(),
     result: null,
   };

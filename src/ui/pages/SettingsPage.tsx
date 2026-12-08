@@ -23,7 +23,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ENZYME_COUNT } from '../../data/enzymes';
-import { CHANGELOG_MD, USAGE_MD } from '../../content/docs';
+import { CHANGELOG_EN_MD, CHANGELOG_MD, USAGE_EN_MD, USAGE_MD, changelogSections } from '../../content/docs';
 import { RELEASES_PAGE } from '../../core/update';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
@@ -339,7 +339,8 @@ export function SettingsPage(): JSX.Element {
     </ButtonBase>
   );
 
-  const languageLabel = (lang: Language): string => (lang === 'zh' ? '中文' : 'English');
+  const languageLabel = (lang: Language): string =>
+    lang === 'zh' ? T('settings.language.zh', '中文', 'Chinese') : 'English';
 
   /** 检查更新：已有检查结果时直接打开弹窗，否则发起一次手动检查 */
   const handleCheckUpdate = async (): Promise<void> => {
@@ -655,8 +656,16 @@ export function SettingsPage(): JSX.Element {
             ? T('settings.changelog', '更新日志', 'Changelog')
             : T('settings.help', '使用说明', 'User guide')
         }
-        subtitle={docView === 'changelog' ? `v${appVersion()} 起` : `GenePocket v${appVersion()}`}
-        markdown={docView === 'changelog' ? CHANGELOG_MD : USAGE_MD}
+        subtitle={docView === 'changelog' ? T('settings.changelog.subtitle', `v${appVersion()} 起`, `from v${appVersion()}`) : `GenePocket v${appVersion()}`}
+        markdown={
+          docView === 'changelog'
+            ? settings.language === 'en'
+              ? CHANGELOG_EN_MD
+              : CHANGELOG_MD
+            : settings.language === 'en'
+              ? USAGE_EN_MD
+              : USAGE_MD
+        }
         searchable={docView === 'changelog'}
         onClose={() => setDocView(null)}
       />
@@ -689,7 +698,14 @@ export function SettingsPage(): JSX.Element {
             </Box>
             <Box sx={{ px: 2.5, pb: 1.25, overflowY: 'auto', minHeight: 0 }}>
               {updateInfo.markdown.trim().length > 0 ? (
-                <MarkdownDoc markdown={updateInfo.markdown} />
+                <MarkdownDoc
+                  markdown={
+                    changelogSections(
+                      settings.language === 'en' ? CHANGELOG_EN_MD : CHANGELOG_MD,
+                      updateInfo.versions.map((item) => item.version),
+                    ) || updateInfo.markdown
+                  }
+                />
               ) : (
                 <Typography sx={{ fontSize: 13, color: tokens.text.secondary, py: 2 }}>
                   {T('settings.update.empty', '该版本暂无更新说明', 'No release notes for this version')}
@@ -965,7 +981,11 @@ export function SettingsPage(): JSX.Element {
           {t('about.dataSource')}
         </Typography>
         <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 1 }}>
-          部分酶数据由 AI 辅助整理，基于 DeepSeek-V4.1-Flash 生成。
+          {T(
+            'about.aiData',
+            '部分酶数据由 AI 辅助整理，基于 DeepSeek-V4.1-Flash 生成。',
+            'Some enzyme data was compiled with AI assistance (DeepSeek-V4.1-Flash).',
+          )}
         </Typography>
         <Divider sx={{ my: 1.5 }} />
         <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>

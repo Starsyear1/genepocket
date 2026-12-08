@@ -18,6 +18,8 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { findSitesForEnzyme } from '../../../core/enzymes';
 import {
+  bufferCompositionText,
+  bufferNoteText,
   bufferProfile,
   saltLabelEn,
   saltLabelZh,
@@ -81,7 +83,7 @@ interface VendorGroup {
 }
 
 /** 产品形态标签：NEB 的 HF / 常规、Thermo 的 FastDigest / 常规、愚公的 LightNing / 常规等 */
-function vendorGroupLabel(item: VendorProduct): string {
+function vendorGroupLabel(item: VendorProduct, lang: 'zh' | 'en'): string {
   const type = item.productType;
   if (/HF/i.test(item.formName) || /\bHF\b/i.test(type)) {
     return 'HF';
@@ -93,7 +95,7 @@ function vendorGroupLabel(item: VendorProduct): string {
     return 'FastDigest';
   }
   if (/Conventional|常规/i.test(type)) {
-    return '常规';
+    return lang === 'zh' ? '常规' : 'Conventional';
   }
   if (/ADCF/i.test(type)) {
     return 'ADCF';
@@ -101,16 +103,22 @@ function vendorGroupLabel(item: VendorProduct): string {
   if (/GMP/i.test(type)) {
     return 'GMP';
   }
-  return type.length > 0 ? type : '产品';
+  if (/切刻/.test(type)) {
+    return lang === 'zh' ? '切刻' : 'Nickase';
+  }
+  if (/归位/.test(type)) {
+    return lang === 'zh' ? '归位' : 'Homing';
+  }
+  return type.length > 0 ? type : lang === 'zh' ? '产品' : 'Product';
 }
 
-const GROUP_ORDER = ['常规', 'HF', 'FastDigest', 'LightNing', 'ADCF', 'GMP'];
+const GROUP_ORDER = ['常规', 'Conventional', 'HF', 'FastDigest', 'LightNing', 'ADCF', 'GMP', '切刻', 'Nickase', '归位', 'Homing'];
 
 /** 同一产品形态下的不同货号/规格合并为一组，规格与价格表里逐行列出 */
-function groupVendorProducts(products: readonly VendorProduct[]): VendorGroup[] {
+function groupVendorProducts(products: readonly VendorProduct[], lang: 'zh' | 'en'): VendorGroup[] {
   const map = new Map<string, VendorGroup>();
   for (const product of products) {
-    const label = vendorGroupLabel(product);
+    const label = vendorGroupLabel(product, lang);
     const existing = map.get(label);
     if (existing === undefined) {
       map.set(label, { label, products: [product] });
@@ -328,7 +336,7 @@ export function EnzymeDetailOverlay(props: EnzymeDetailOverlayProps): JSX.Elemen
 
   const products = useMemo(() => vendorProducts(name), [name]);
   const supplierProducts = products[supplier] ?? [];
-  const groups = useMemo(() => groupVendorProducts(supplierProducts), [supplierProducts]);
+  const groups = useMemo(() => groupVendorProducts(supplierProducts, language), [supplierProducts, language]);
   const group = groups[variant] ?? null;
   const product: VendorProduct | null = group?.products[0] ?? null;
 
@@ -681,7 +689,10 @@ export function EnzymeDetailOverlay(props: EnzymeDetailOverlayProps): JSX.Elemen
             {buffers.map((b) => {
               const profile = bufferProfile(supplier, b.name);
               const detail =
-                profile !== null && !/未公开|not (?:public|available|disclosed)/i.test(profile.composition)
+                profile !== null &&
+                !/未公开|not (?:public|available|disclosed)/i.test(
+                  bufferCompositionText(profile, language),
+                )
                   ? { name: b.name, activity: b.activity, profile }
                   : null;
               return (
@@ -738,7 +749,7 @@ export function EnzymeDetailOverlay(props: EnzymeDetailOverlayProps): JSX.Elemen
                   ? saltLabelZh(bufferDetail.profile.salt)
                   : saltLabelEn(bufferDetail.profile.salt)}
                 {' · '}
-                {bufferDetail.profile.note}
+                {bufferNoteText(bufferDetail.profile, language)}
               </Typography>
               <Box
                 sx={{
@@ -749,7 +760,7 @@ export function EnzymeDetailOverlay(props: EnzymeDetailOverlayProps): JSX.Elemen
                   color: p.text,
                 }}
               >
-                {bufferDetail.profile.composition
+                {bufferCompositionText(bufferDetail.profile, language)
                   .split(/[,，]\s*/)
                   .filter((line) => line.trim().length > 0)
                   .map((line, index) => (

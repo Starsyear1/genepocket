@@ -255,6 +255,48 @@ export function saltLabelEn(salt: BufferSalt): string {
   }
 }
 
+/** Buffer 说明与配方的英文版（内置中文文案的对应翻译） */
+const NOTE_EN: Readonly<Record<string, string>> = {
+  '低盐 Buffer；NEB 旧称 NEBuffer 1.1': 'Low-salt buffer; formerly NEBuffer 1.1',
+  '中盐 Buffer；NEB 旧称 NEBuffer 2.1': 'Medium-salt buffer; formerly NEBuffer 2.1',
+  '高盐 Buffer；NEB 旧称 NEBuffer 3.1': 'High-salt buffer; formerly NEBuffer 3.1',
+  'NEB 通用 Buffer，大多数酶为 100% 活性': 'NEB universal buffer; 100% activity for most enzymes',
+  'EcoRI 专用 Buffer；NEBuffer SspI 配方相同，NEBuffer Set（B7006）同时提供这两种':
+    'Dedicated EcoRI buffer; same formulation as NEBuffer SspI. The NEBuffer Set (B7006) includes both.',
+  'SspI 专用 Buffer，与 NEBuffer EcoRI 配方相同':
+    'Dedicated SspI buffer; same formulation as NEBuffer EcoRI',
+  'DpnII 专用 Buffer，低 pH；NEBuffer Set（B7006）包含':
+    'Dedicated DpnII buffer, low pH; included in the NEBuffer Set (B7006)',
+  '低盐 Buffer': 'Low-salt buffer',
+  '中盐 Buffer': 'Medium-salt buffer',
+  '高盐 Buffer': 'High-salt buffer',
+  '高盐 Buffer（KCl 体系）': 'High-salt buffer (KCl system)',
+  'Thermo 通用 Buffer，多数酶有 100% 或较高活性':
+    'Thermo universal buffer; most enzymes show 100% or high activity',
+  'FastDigest / FD 系列只用这一种 Buffer，所以只有单一 Buffer 活性数据':
+    'The FastDigest / FD series uses only this buffer, so only one buffer activity is available',
+  '愚公生物通用缓冲液，LightNing 全系列标注 100% 活性':
+    'Yugong universal buffer; the entire LightNing series is listed at 100% activity',
+  'Takara 官网不提供 Buffer 活性表，请下载说明书 PDF 确认':
+    'Takara does not publish buffer activity tables; check the manual PDF',
+};
+
+const COMPOSITION_EN: Readonly<Record<string, string>> = {
+  '专利配方，未公开': 'Proprietary formulation, not disclosed',
+  '配方未公开': 'Formulation not disclosed',
+  '配方与各 Buffer 活性未公开': 'Formulation and buffer activities not disclosed',
+};
+
+/** 按界面语言取 Buffer 说明 */
+export function bufferNoteText(profile: BufferProfile, lang: 'zh' | 'en'): string {
+  return lang === 'en' ? (NOTE_EN[profile.note] ?? profile.note) : profile.note;
+}
+
+/** 按界面语言取 Buffer 配方 */
+export function bufferCompositionText(profile: BufferProfile, lang: 'zh' | 'en'): string {
+  return lang === 'en' ? (COMPOSITION_EN[profile.composition] ?? profile.composition) : profile.composition;
+}
+
 /** Buffer 是否属于「通用缓冲液」（配方公开或厂家标注通用） */
 export function isUniversalBuffer(vendor: VendorName, name: string): boolean {
   return bufferProfile(vendor, name)?.salt === 'universal';

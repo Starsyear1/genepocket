@@ -168,7 +168,7 @@ export function FilesPage(): JSX.Element {
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderDraft, setNewFolderDraft] = useState('');
   const [newSeqOpen, setNewSeqOpen] = useState(false);
-  const [newSeqName, setNewSeqName] = useState('未命名序列');
+  const [newSeqName, setNewSeqName] = useState(() => T('files.newSeq.defaultName', '未命名序列', 'Untitled sequence'));
   const [newSeqText, setNewSeqText] = useState('');
   const [newSeqCircular, setNewSeqCircular] = useState(false);
   /** 文件长按多选：选中模式 + 选中 docId 列表 */
@@ -1094,7 +1094,7 @@ export function FilesPage(): JSX.Element {
           }
         }
         setNewSeqOpen(false);
-        setNewSeqName('未命名序列');
+        setNewSeqName(T('files.newSeq.defaultName', '未命名序列', 'Untitled sequence'));
         setNewSeqText('');
         setNewSeqCircular(false);
         showToast({ message: T('files.newSeq.created', '序列已创建', 'Sequence created') });

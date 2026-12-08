@@ -10,6 +10,8 @@ import Typography from '@mui/material/Typography';
 import { useMemo } from 'react';
 
 import type { Ab1Trace } from '../../core/ab1';
+import { gpT } from '../../i18n/gp';
+import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 
@@ -53,6 +55,7 @@ export interface Ab1ChromatogramProps {
 export function Ab1Chromatogram(props: Ab1ChromatogramProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
+  useUiStore((state) => state.language);
   const { trace } = props;
 
   const geometry = useMemo(() => {
@@ -104,7 +107,7 @@ export function Ab1Chromatogram(props: Ab1ChromatogramProps): JSX.Element {
           {trace.name}
         </Typography>
         <Typography sx={{ fontSize: 11, color: tokens.text.secondary }}>
-          {trace.bases.length} bp · {sampled.length} bp 可见
+          {trace.bases.length} bp · {gpT('gp.ab1.visible', `${sampled.length} bp 可见`, `${sampled.length} bp visible`)}
         </Typography>
         <Box sx={{ display: 'flex', gap: 0.75, ml: 'auto' }}>
           {(['A', 'C', 'G', 'T'] as const).map((base) => (
@@ -120,7 +123,7 @@ export function Ab1Chromatogram(props: Ab1ChromatogramProps): JSX.Element {
         <Box
           component="svg"
           role="img"
-          aria-label="Sanger 色谱峰图"
+          aria-label={gpT('gp.ab1.title', 'Sanger 色谱峰图', 'Sanger chromatogram')}
           width={geometry.width}
           height={SVG_HEIGHT}
           viewBox={`0 0 ${geometry.width} ${SVG_HEIGHT}`}
@@ -200,7 +203,11 @@ export function Ab1Chromatogram(props: Ab1ChromatogramProps): JSX.Element {
         </Box>
       </Box>
       <Typography sx={{ px: 1.25, py: 0.5, fontSize: 10, color: tokens.text.secondary }}>
-        横向滚动查看整条峰图；底部细条为相对质量高度（AB1 原始质量值）。
+        {gpT(
+          'gp.ab1.hint',
+          '横向滚动查看整条峰图；底部细条为相对质量高度（AB1 原始质量值）。',
+          'Scroll horizontally to view the whole trace; the bottom bar shows relative quality height (raw AB1 quality values).',
+        )}
       </Typography>
     </Box>
   );

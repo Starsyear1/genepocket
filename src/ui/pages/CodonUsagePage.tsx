@@ -18,6 +18,7 @@ import { Share } from '@capacitor/share';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 
 import {
+  AA_EN,
   codingFeaturesOf,
   codonUsageToCsv,
   computeCodonUsage,
@@ -97,7 +98,7 @@ export function CodonUsagePage(): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const p = gpPalette(resolvedMode);
   // 订阅语言，切换语言时重渲染（gpT 不新增字典 key）
-  useUiStore((s) => s.language);
+  const language = useUiStore((s) => s.language);
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const doc = useDocStore((s) => s.current);
@@ -152,7 +153,7 @@ export function CodonUsagePage(): JSX.Element {
     if (doc === null || result === null || result.rows.length === 0) return;
     const base = doc.name.replace(/\.[^.]+$/, '');
     const fileName = `${base}_codon_usage.csv`;
-    const csv = codonUsageToCsv(result, doc.name);
+    const csv = codonUsageToCsv(result, doc.name, language);
     void shareFile(csv, fileName, 'text/csv;charset=utf-8').then(
       () => showToast({ message: T('gp.codon.exported', '已导出 CSV', 'CSV exported') }),
       () => showToast({ message: T('gp.codon.exportFail', '导出失败', 'Export failed') }),
@@ -164,18 +165,20 @@ export function CodonUsagePage(): JSX.Element {
     const base = doc.name.replace(/\.[^.]+$/, '');
     const fileName = `${base}_codon_usage.xlsx`;
     const rows: Array<Array<string | number>> = [
-      ['序号', '密码子', '氨基酸', '频数', '频率%', 'RSCU'],
+      language === 'en'
+        ? ['No.', 'Codon', 'Amino acid', 'Count', 'Frequency %', 'RSCU']
+        : ['序号', '密码子', '氨基酸', '频数', '频率%', 'RSCU'],
       ...result.rows.map((row, index) => [
         index + 1,
         row.codon,
-        row.aaCn,
+        language === 'en' ? (AA_EN[row.aa] ?? row.aa) : row.aaCn,
         row.count,
         Number(row.freqPct.toFixed(2)),
         row.rscu === null ? 'N/A' : Number(row.rscu.toPrecision(3)),
       ]),
     ];
     const bytes = buildXlsx({
-      name: '密码子使用',
+      name: language === 'en' ? 'Codon usage' : '密码子使用',
       rows,
       colWidths: [6, 10, 12, 8, 10, 8],
     });
@@ -380,7 +383,7 @@ export function CodonUsagePage(): JSX.Element {
                           {feature.name}
                         </Typography>
                         <Typography sx={{ fontSize: 10.5, color: p.faint }}>
-                          {`${feature.type.toUpperCase()} · ${feature.end - feature.start} bp · ${feature.strand === -1 ? '反向' : '正向'}`}
+                          {`${feature.type.toUpperCase()} · ${feature.end - feature.start} bp · ${feature.strand === -1 ? T('gp.codon.reverse', '反向', 'Reverse') : T('gp.codon.forward', '正向', 'Forward')}`}
                         </Typography>
                       </Box>
                       {aa && (
@@ -542,7 +545,7 @@ export function CodonUsagePage(): JSX.Element {
                     <tr key={row.codon}>
                       <td style={cell}>{index + 1}</td>
                       <td style={{ ...cell, fontFamily: 'var(--gp-font-mono)', color: p.blue, fontWeight: 700 }}>{row.codon}</td>
-                      <td style={cell}>{row.aaCn}</td>
+                      <td style={cell}>{language === 'en' ? (AA_EN[row.aa] ?? row.aa) : row.aaCn}</td>
                       <td style={{ ...cell, padding: '7px 10px', minWidth: 110 }}>
                         <Box sx={{ position: 'relative', minWidth: 90 }}>
                           <Box

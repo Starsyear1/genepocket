@@ -8,6 +8,7 @@
  * - 优先精确匹配酶名（大小写不敏感）
  * - 找不到时匹配「基础名 + 后缀」的变体，例如 BsaI → BsaI-HFv2、BsmBI → BsmBI-v2
  */
+import { getLanguage } from '../i18n';
 import raw from './enzymeVendors.json';
 import yugongRaw from './yugongEnzymes.json';
 
@@ -158,7 +159,7 @@ function mapYugong(item: YugongRaw): VendorProduct[] {
     const priceValue = parsePriceNumber(rawPrice);
     const perReaction =
       reactions > 0 && priceValue > 0
-        ? `¥${(priceValue / reactions).toFixed(2)}/反应`
+        ? `¥${(priceValue / reactions).toFixed(2)}/${getLanguage() === 'en' ? 'rxn' : '反应'}`
         : '';
     out.push({
       formName,

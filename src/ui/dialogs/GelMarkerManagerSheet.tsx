@@ -82,7 +82,7 @@ export function GelMarkerManagerSheet(props: GelMarkerManagerSheetProps): JSX.El
       setBandsText('');
       return;
     }
-    const base = `${template.name} 副本`;
+    const base = T('gp.gelMarker.copyName', `${template.name} 副本`, `${template.name} copy`);
     let candidate = base;
     let index = 2;
     while (markers.some((marker) => marker.name === candidate)) {

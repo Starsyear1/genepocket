@@ -50,7 +50,9 @@ export function LanguageSheet(props: LanguageSheetProps): JSX.Element {
               borderBottom: `1px solid ${tokens.border}`,
             }}
           >
-            <Typography sx={{ fontSize: 15 }}>{option.label}</Typography>
+            <Typography sx={{ fontSize: 15 }}>
+              {option.value === 'zh' ? (language === 'en' ? 'Chinese' : '中文') : option.label}
+            </Typography>
             {language === option.value && (
               <Typography sx={{ fontSize: 13, color: tokens.primary }}>✓</Typography>
             )}

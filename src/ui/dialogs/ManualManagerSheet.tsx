@@ -33,8 +33,15 @@ const SUPPLIER_LABEL: Readonly<Record<string, string>> = {
   NEB: 'NEB',
   Thermo: 'Thermo',
   Takara: 'Takara',
-  Yugong: '愚公生物',
 };
+
+/** 供应商显示名（愚公在英文界面显示 Yugong） */
+function supplierLabel(supplier: string): string {
+  if (supplier === 'Yugong') {
+    return gpT('gp.enzymes.yugong', '愚公生物', 'Yugong');
+  }
+  return SUPPLIER_LABEL[supplier] ?? supplier;
+}
 
 /** 已下载的说明书汇总 */
 export function ManualManagerSheet(props: ManualManagerSheetProps): JSX.Element {
@@ -65,7 +72,7 @@ export function ManualManagerSheet(props: ManualManagerSheetProps): JSX.Element 
       return rows;
     }
     return rows.filter((row) => {
-      const supplier = row.supplier === undefined ? '' : (SUPPLIER_LABEL[row.supplier] ?? row.supplier);
+      const supplier = row.supplier === undefined ? '' : supplierLabel(row.supplier);
       return `${row.enzyme} ${row.fileName} ${supplier} ${row.variant ?? ''}`
         .toLowerCase()
         .includes(q);
@@ -261,7 +268,7 @@ export function ManualManagerSheet(props: ManualManagerSheetProps): JSX.Element 
         ) : (
           filtered.map((row) => {
             const supplier =
-              row.supplier === undefined ? '' : (SUPPLIER_LABEL[row.supplier] ?? row.supplier);
+              row.supplier === undefined ? '' : supplierLabel(row.supplier);
             const meta = [supplier, row.variant, row.spec]
               .filter((item): item is string => item !== undefined && item.length > 0)
               .join(' · ');

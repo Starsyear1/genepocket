@@ -12,6 +12,12 @@
  * 四色通道与碱基的对应关系不写死：按“峰位置处哪个通道最高”投票，
  * 兼容不同染料组合；投票失败时退回常见的 G/A/T/C = DATA9..12。
  */
+import { getLanguage } from '../i18n';
+
+/** 解析错误按当前界面语言输出 */
+function ab1Error(zh: string, en: string): Error {
+  return new Error(getLanguage() === 'en' ? en : zh);
+}
 
 export interface Ab1Trace {
   name: string;
@@ -60,18 +66,18 @@ function decodeAbifString(bytes: Uint8Array): string {
 export function parseAb1(input: ArrayBuffer | Uint8Array): Ab1Trace {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.length < 128) {
-    throw new Error('AB1 文件过短');
+    throw ab1Error('AB1 文件过短', 'AB1 file is too short');
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const magic = decodeAscii(bytes.subarray(0, 4));
   if (magic !== 'ABIF') {
-    throw new Error('不是 AB1/ABIF 文件');
+    throw ab1Error('不是 AB1/ABIF 文件', 'Not an AB1/ABIF file');
   }
 
   const entryCount = view.getInt32(18, false);
   const dirOffset = view.getInt32(26, false);
   if (entryCount <= 0 || entryCount > 10000 || dirOffset <= 0 || dirOffset + entryCount * 28 > bytes.length) {
-    throw new Error('AB1 目录损坏');
+    throw ab1Error('AB1 目录损坏', 'AB1 directory is corrupted');
   }
 
   const entries: AbifEntry[] = [];
@@ -125,11 +131,11 @@ export function parseAb1(input: ArrayBuffer | Uint8Array): Ab1Trace {
 
   const basesEntry = find('PBAS') ?? find('BASE');
   if (basesEntry === undefined) {
-    throw new Error('AB1 缺少碱基序列');
+    throw ab1Error('AB1 缺少碱基序列', 'AB1 file has no base sequence');
   }
   const bases = decodeAscii(entryBytes(basesEntry)).replace(/[^ACGTNacgtn]/g, '').toUpperCase();
   if (bases.length === 0) {
-    throw new Error('AB1 碱基序列为空');
+    throw ab1Error('AB1 碱基序列为空', 'AB1 base sequence is empty');
   }
 
   const qualitiesEntry = find('PCON');

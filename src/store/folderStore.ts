@@ -6,6 +6,7 @@
  */
 import { create } from 'zustand';
 
+import { getLanguage } from '../i18n';
 import { GENEPOCKET_ROOT } from '../native/fileTools';
 
 export interface Folder {
@@ -121,8 +122,9 @@ function save(state: Persisted): void {
 
 /** 文件夹路径（根目录 / A / B） */
 export function folderPath(folders: readonly Folder[], id: string | null): string {
+  const root = getLanguage() === 'en' ? 'Root' : '根目录';
   if (id === null) {
-    return '根目录';
+    return root;
   }
   const byId = new Map(folders.map((f) => [f.id, f]));
   const parts: string[] = [];
@@ -133,7 +135,7 @@ export function folderPath(folders: readonly Folder[], id: string | null): strin
     cursor = cursor.parentId === null ? undefined : byId.get(cursor.parentId);
     guard += 1;
   }
-  return ['根目录', ...parts].join(' / ');
+  return [root, ...parts].join(' / ');
 }
 
 /** 文件夹相对 GenePocket 的路径（根目录 = ''） */
@@ -199,7 +201,7 @@ export const useFolderStore = create<FolderState>((set, get) => ({
     const trimmed = name.trim();
     const folder: Folder = {
       id: newId(),
-      name: trimmed.length > 0 ? trimmed : '新建文件夹',
+      name: trimmed.length > 0 ? trimmed : getLanguage() === 'en' ? 'New folder' : '新建文件夹',
       parentId,
       createdAt: Date.now(),
     };

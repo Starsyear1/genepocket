@@ -30,6 +30,7 @@ import {
 import { toDisplayBase } from '../../core/coords';
 import { orfLabel, type Orf } from '../../core/orfs';
 import { complement } from '../../core/seq';
+import { gpT } from '../../i18n/gp';
 import type { BaseCase, EnzymeSite, Feature, PaintSpan, Primer, Range } from '../../types';
 import {
   GP_SEQ,
@@ -855,7 +856,7 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
         <Box
           role="button"
           tabIndex={0}
-          title={`${primer.name} · ${forward ? "5′→3′" : "5′→3′（反向）"}`}
+          title={`${primer.name} · ${forward ? "5′→3′" : gpT('gp.seq.primerReverse', "5′→3′（反向）", "5′→3′ (reverse)")}`}
           onPointerDown={hitPointerDown}
           onPointerUp={hitPointerUp}
           onPointerLeave={hitPointerLeave}
@@ -1086,10 +1087,10 @@ export function SeqLine(props: SeqLineProps): JSX.Element {
             const bottomX = xInRow(site.cutBottom);
             const cutLabel =
               active.overhang === 0
-                ? '平末端'
+                ? gpT('gp.seq.blunt', '平末端', 'Blunt end')
                 : active.overhang < 0
-                  ? `5′突出 ${Math.abs(active.overhang)} nt`
-                  : `3′突出 ${active.overhang} nt`;
+                  ? gpT('gp.seq.overhang5', `5′突出 ${Math.abs(active.overhang)} nt`, `5′ overhang ${Math.abs(active.overhang)} nt`)
+                  : gpT('gp.seq.overhang3', `3′突出 ${active.overhang} nt`, `3′ overhang ${active.overhang} nt`);
             const pathH =
               props.lane.rulerH +
               props.lane.primerFwdH +

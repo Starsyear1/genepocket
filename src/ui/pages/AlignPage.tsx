@@ -556,7 +556,7 @@ export function AlignPage(): JSX.Element {
                     )}
                     <IconButton
                       size="small"
-                      aria-label="移除"
+                      aria-label={gpT('gp.align.remove', '移除', 'Remove')}
                       onClick={(event) => {
                         event.stopPropagation();
                         removeRead(item.id);

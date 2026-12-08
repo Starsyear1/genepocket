@@ -18,6 +18,7 @@ import {
   selectionSummary,
   type MethylSystem,
 } from '../../core/methylation';
+import { gpT } from '../../i18n/gp';
 import { useDocStore } from '../../store/docStore';
 import { useMethylStore } from '../../store/methylationStore';
 import { useUiStore } from '../../store/uiStore';
@@ -29,14 +30,15 @@ interface SystemRow {
   system: MethylSystem;
   name: string;
   motif: string;
-  note: string;
+  noteZh: string;
+  noteEn: string;
 }
 
 const SYSTEM_ROWS: SystemRow[] = [
-  { system: 'dam', name: 'dam', motif: 'GATC', note: '腺嘌呤 N6 甲基化' },
-  { system: 'dcm', name: 'dcm', motif: 'CCWGG', note: '内部胞嘧啶 C5 甲基化' },
-  { system: 'typeI', name: 'EcoBI / EcoKI', motif: 'I 型识别序列', note: '每链 1 个腺嘌呤' },
-  { system: 'cpg', name: 'CpG', motif: 'CG', note: '胞嘧啶 C5 甲基化（真核）' },
+  { system: 'dam', name: 'dam', motif: 'GATC', noteZh: '腺嘌呤 N6 甲基化', noteEn: 'Adenine N6 methylation' },
+  { system: 'dcm', name: 'dcm', motif: 'CCWGG', noteZh: '内部胞嘧啶 C5 甲基化', noteEn: 'Internal cytosine C5 methylation' },
+  { system: 'typeI', name: 'EcoBI / EcoKI', motif: 'I 型识别序列', noteZh: '每链 1 个腺嘌呤', noteEn: 'One adenine per strand' },
+  { system: 'cpg', name: 'CpG', motif: 'CG', noteZh: '胞嘧啶 C5 甲基化（真核）', noteEn: 'Cytosine C5 methylation (eukaryotic)' },
 ];
 
 /** 识别序列里把被甲基化的碱基加粗 */
@@ -59,6 +61,8 @@ function MotifText(props: { motif: string; offsets: number[] }): JSX.Element {
 export function MethylationPage(): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
+  const language = useUiStore((state) => state.language);
+  const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
   const doc = useDocStore((state) => state.current);
   const selections = useMethylStore((state) => state.selections);
   const showInSequence = useMethylStore((state) => state.showInSequence);
@@ -101,7 +105,7 @@ export function MethylationPage(): JSX.Element {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', bgcolor: tokens.bg.canvas }}>
       <TopBar
-        title="甲基化位点预测"
+        title={T('gp.methyl.title', '甲基化位点预测', 'Methylation site prediction')}
         subtitle={doc === null ? undefined : doc.name}
         onBack={() => void back()}
       />
@@ -109,7 +113,7 @@ export function MethylationPage(): JSX.Element {
       {doc === null ? (
         <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', px: 3 }}>
           <Typography sx={{ color: tokens.text.secondary, fontSize: 14, textAlign: 'center' }}>
-            请先打开一个序列
+            {T('gp.methyl.noSeq', '请先打开一个序列', 'Open a sequence first')}
           </Typography>
         </Box>
       ) : (
@@ -161,19 +165,23 @@ export function MethylationPage(): JSX.Element {
                       </Typography>
                     </Box>
                     <Typography sx={{ fontSize: 11, color: tokens.text.secondary }}>
-                      {row.note}
+                      {language === 'zh' ? row.noteZh : row.noteEn}
                     </Typography>
                   </Box>
                   {counts[row.system] !== undefined && (
                     <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-                      {counts[row.system]} 个
+                      {T('gp.methyl.count', `${counts[row.system]} 个`, `${counts[row.system]} site(s)`)}
                     </Typography>
                   )}
                 </Box>
               );
             })}
             <Typography sx={{ fontSize: 11, color: tokens.text.secondary, py: 0.75 }}>
-              CpG 与大肠杆菌甲基化系统互斥，只能二选一。
+              {T(
+                'gp.methyl.exclusive',
+                'CpG 与大肠杆菌甲基化系统互斥，只能二选一。',
+                'CpG and E. coli methylation systems are mutually exclusive.',
+              )}
             </Typography>
           </Box>
 
@@ -190,26 +198,40 @@ export function MethylationPage(): JSX.Element {
             }}
           >
             <Checkbox checked={showInSequence} tabIndex={-1} sx={{ p: 0.5, ml: -0.5 }} />
-            <Typography sx={{ fontSize: 13 }}>在序列中显示（被甲基化的碱基浅蓝高亮）</Typography>
+            <Typography sx={{ fontSize: 13 }}>
+              {T(
+                'gp.methyl.showInSeq',
+                '在序列中显示（被甲基化的碱基浅蓝高亮）',
+                'Show in sequence (methylated bases highlighted in light blue)',
+              )}
+            </Typography>
           </Box>
 
           <Box sx={{ mt: 1.5, display: 'flex', alignItems: 'baseline', gap: 1 }}>
-            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>本系列位点</Typography>
+            <Typography sx={{ fontSize: 14, fontWeight: 600 }}>
+              {T('gp.methyl.sites', '本系列位点', 'Sites in this series')}
+            </Typography>
             <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
               {selectionSummary(selections)}
               {result === null || result.sites.length === 0
                 ? ''
-                : ` · 共 ${result.sites.length} 个`}
+                : T('gp.methyl.total', ` · 共 ${result.sites.length} 个`, ` · ${result.sites.length} total`)}
             </Typography>
           </Box>
           <Typography sx={{ fontSize: 11, color: tokens.text.secondary, mt: 0.25 }}>
-            图谱页线性视图标出；环形视图不显示。
+            {T(
+              'gp.methyl.mapHint',
+              '图谱页线性视图标出；环形视图不显示。',
+              'Shown on the linear map only; not drawn in circular view.',
+            )}
           </Typography>
 
           <Box sx={{ mt: 1, pb: 3 }}>
             {result === null || result.sites.length === 0 ? (
               <Typography sx={{ fontSize: 12, color: tokens.text.secondary, py: 2, textAlign: 'center' }}>
-                {ecoliSelected || cpgLocked ? '当前选择下没有找到甲基化位点' : '请先勾选上面的甲基化系统'}
+                {ecoliSelected || cpgLocked
+                  ? T('gp.methyl.emptyNone', '当前选择下没有找到甲基化位点', 'No methylation sites found for the current selection')
+                  : T('gp.methyl.emptyPick', '请先勾选上面的甲基化系统', 'Select a methylation system above first')}
               </Typography>
             ) : (
               result.sites.map((site, index) => (
@@ -255,7 +277,7 @@ export function MethylationPage(): JSX.Element {
             )}
             {result?.truncated === true && (
               <Typography sx={{ fontSize: 11, color: tokens.text.secondary, py: 1 }}>
-                位点过多，仅显示前 2000 个。
+                {T('gp.methyl.truncated', '位点过多，仅显示前 2000 个。', 'Too many sites; only the first 2000 are shown.')}
               </Typography>
             )}
           </Box>

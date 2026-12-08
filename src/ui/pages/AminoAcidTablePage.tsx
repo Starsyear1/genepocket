@@ -21,6 +21,7 @@ import {
   AA_CAS,
   AA_CATEGORY_BG,
   AA_CATEGORY_CN,
+  AA_CATEGORY_EN,
 } from '../../data/aminoAcids';
 import { gpT } from '../../i18n/gp';
 import { useDocStore } from '../../store/docStore';
@@ -58,7 +59,7 @@ export function AminoAcidTablePage(): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const p = gpPalette(resolvedMode);
   // 订阅语言，切换语言时重渲染（gpT 不新增字典 key）
-  useUiStore((s) => s.language);
+  const language = useUiStore((s) => s.language);
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const doc = useDocStore((s) => s.current);
@@ -167,7 +168,7 @@ export function AminoAcidTablePage(): JSX.Element {
               key={info.aa}
               role="button"
               tabIndex={0}
-              aria-label={`${info.cn} ${info.en} ${info.aa3}`}
+              aria-label={language === 'zh' ? `${info.cn} ${info.en} ${info.aa3}` : `${info.en} ${info.aa3}`}
               onClick={() => setStructureAa(info.aa)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -211,10 +212,10 @@ export function AminoAcidTablePage(): JSX.Element {
               <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, flexWrap: 'wrap' }}>
                   <Typography component="span" sx={{ fontSize: 13.5, fontWeight: 700, color: p.text }}>
-                    {info.cn}
+                    {language === 'zh' ? info.cn : info.en}
                   </Typography>
                   <Typography component="span" sx={{ fontSize: 12, color: p.sub }}>
-                    {info.en} · {info.aa3}
+                    {language === 'zh' ? `${info.en} · ${info.aa3}` : info.aa3}
                   </Typography>
                   <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.8 }}>
                     {/* 类别中文小标签（浅色底） */}
@@ -231,7 +232,7 @@ export function AminoAcidTablePage(): JSX.Element {
                         lineHeight: 1.6,
                       }}
                     >
-                      {AA_CATEGORY_CN[info.category]}
+                      {language === 'zh' ? AA_CATEGORY_CN[info.category] : AA_CATEGORY_EN[info.category]}
                     </Box>
                     {/* 眼睛按钮：查看该氨基酸的化学结构 */}
                     <Box
@@ -386,10 +387,10 @@ export function AminoAcidTablePage(): JSX.Element {
               </Box>
               <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
                 <Typography sx={{ fontSize: 15, fontWeight: 700, color: p.text, lineHeight: 1.3 }}>
-                  {structureInfo.cn}
+                  {language === 'zh' ? structureInfo.cn : structureInfo.en}
                 </Typography>
                 <Typography sx={{ fontSize: 11.5, color: p.sub }}>
-                  {structureInfo.en} · {structureInfo.aa3}
+                  {language === 'zh' ? `${structureInfo.en} · ${structureInfo.aa3}` : structureInfo.aa3}
                 </Typography>
               </Box>
               <Box
@@ -431,7 +432,9 @@ export function AminoAcidTablePage(): JSX.Element {
                 color={p.text}
                 halo={p.canvas}
                 height={210}
-                label={`${structureInfo.cn} ${structureInfo.en} chemical structure`}
+                label={language === 'zh'
+                  ? `${structureInfo.cn} ${structureInfo.en} 化学结构`
+                  : `${structureInfo.en} chemical structure`}
               />
             </Box>
 

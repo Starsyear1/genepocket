@@ -6,6 +6,7 @@
  *   - `source` 特征跳过（会铺满整条的噪音），其它 key 全部保留；
  *   - `<` `>` 不精确边界按精确处理；`join(...)` 的间隙被合并（假设 A2）。
  */
+import { getLanguage } from '../i18n';
 import type {
   DocNotes,
   Feature,
@@ -369,7 +370,7 @@ export function parseGenBank(text: string, fileName: string): ParsedFile {
       color: fileColor ?? featureColorFor(type, 'light'),
       colorSource: fileColor !== null ? 'file' : 'default',
       // 解析降级时把原始 location 留在 note 里，用户至少能看到原文（不静默丢数据）
-      note: noteValue ?? (degraded ? `原始 location: ${raw.location}` : undefined),
+      note: noteValue ?? (degraded ? getLanguage() === 'en' ? `Original location: ${raw.location}` : `原始 location: ${raw.location}` : undefined),
       qualifiers: flat,
       fromFile: true,
       segments: parsed.segments,

@@ -65,6 +65,31 @@ export const AA_CN: Readonly<Record<string, string>> = Object.freeze({
   Gly: '甘氨酸(Gly)',
 });
 
+/** 氨基酸英文名称映射（英文界面使用） */
+export const AA_EN: Readonly<Record<string, string>> = Object.freeze({
+  Phe: 'Phenylalanine (Phe)',
+  Leu: 'Leucine (Leu)',
+  Ile: 'Isoleucine (Ile)',
+  Met: 'Methionine (Met)',
+  Val: 'Valine (Val)',
+  Ser: 'Serine (Ser)',
+  Pro: 'Proline (Pro)',
+  Thr: 'Threonine (Thr)',
+  Ala: 'Alanine (Ala)',
+  Tyr: 'Tyrosine (Tyr)',
+  Stop: 'Stop codon (Stop)',
+  His: 'Histidine (His)',
+  Gln: 'Glutamine (Gln)',
+  Asn: 'Asparagine (Asn)',
+  Lys: 'Lysine (Lys)',
+  Asp: 'Aspartic acid (Asp)',
+  Glu: 'Glutamic acid (Glu)',
+  Cys: 'Cysteine (Cys)',
+  Trp: 'Tryptophan (Trp)',
+  Arg: 'Arginine (Arg)',
+  Gly: 'Glycine (Gly)',
+});
+
 export interface CodonUsageRow {
   codon: string;
   /** 三字母缩写，如 'Leu' */
@@ -305,15 +330,27 @@ function csvCell(value: string | number): string {
  * 末尾附一行汇总（参考进阶版菌株 CSV 的汇总行），携带文档名与 GC/CDS/总数摘要。
  * @param name 文档名（写入汇总行，便于追溯导出来源）
  */
-export function codonUsageToCsv(result: CodonUsageResult, name: string): string {
+export function codonUsageToCsv(
+  result: CodonUsageResult,
+  name: string,
+  lang: 'zh' | 'en' = 'zh',
+): string {
+  const en = lang === 'en';
   const lines: string[] = [];
-  lines.push(['序号', '密码子', '氨基酸', '频数', '频率%', 'RSCU'].map(csvCell).join(','));
+  lines.push(
+    (en
+      ? ['No.', 'Codon', 'Amino acid', 'Count', 'Frequency %', 'RSCU']
+      : ['序号', '密码子', '氨基酸', '频数', '频率%', 'RSCU']
+    )
+      .map(csvCell)
+      .join(','),
+  );
   result.rows.forEach((row, index) => {
     lines.push(
       [
         index + 1,
         row.codon,
-        row.aaCn,
+        en ? (AA_EN[row.aa] ?? row.aa) : row.aaCn,
         row.count,
         row.freqPct.toFixed(2),
         row.rscu === null ? 'N/A' : String(Number(row.rscu.toPrecision(3))),
@@ -323,14 +360,24 @@ export function codonUsageToCsv(result: CodonUsageResult, name: string): string 
     );
   });
   lines.push(
-    [
-      `汇总(${name})`,
-      `GC%: ${result.gcPct.toFixed(2)}%`,
-      `CDS数: ${result.cdsCount}`,
-      `频数汇总: ${result.totalCodons}`,
-      '频率汇总: 100.00%',
-      `跳过: ${result.skipped}`,
-    ]
+    (en
+      ? [
+          `Summary (${name})`,
+          `GC%: ${result.gcPct.toFixed(2)}%`,
+          `CDS count: ${result.cdsCount}`,
+          `Total codons: ${result.totalCodons}`,
+          'Frequency total: 100.00%',
+          `Skipped: ${result.skipped}`,
+        ]
+      : [
+          `汇总(${name})`,
+          `GC%: ${result.gcPct.toFixed(2)}%`,
+          `CDS数: ${result.cdsCount}`,
+          `频数汇总: ${result.totalCodons}`,
+          '频率汇总: 100.00%',
+          `跳过: ${result.skipped}`,
+        ]
+    )
       .map(csvCell)
       .join(','),
   );

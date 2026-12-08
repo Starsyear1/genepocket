@@ -10,6 +10,7 @@
 import { create } from 'zustand';
 
 import { applyPatch, invertPatch } from '../core/edits';
+import { getLanguage } from '../i18n';
 import { parseFile } from '../io/detect';
 import {
   createDocSkeleton,
@@ -740,7 +741,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     if (clean.length === 0) {
       return null;
     }
-    const desired = name.trim().length > 0 ? name.trim() : '未命名序列.fa';
+    const desired = name.trim().length > 0 ? name.trim() : getLanguage() === 'en' ? 'Untitled sequence.fa' : '未命名序列.fa';
     const fileName = desired.includes('.') ? desired : `${desired}.fa`;
     const unique = dedupeName(fileName, get().recent.map((r) => r.name));
     const text = `>${unique.replace(/\.[^.]+$/, '')}\n${clean}\n`;
@@ -794,7 +795,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     }
     const base = sourceDoc.name.replace(/\.[^.]+$/, '');
     const ext = sourceDoc.name.slice(base.length);
-    const desired = name?.trim() || `${base}-副本${ext || '.gb'}`;
+    const desired = name?.trim() || `${base}-${getLanguage() === 'en' ? 'copy' : '副本'}${ext || '.gb'}`;
     const unique = dedupeName(desired, get().recent.map((r) => r.name));
     const now = Date.now();
     let bytes = await readSourceBytes(docId, sourceDoc.source.format);

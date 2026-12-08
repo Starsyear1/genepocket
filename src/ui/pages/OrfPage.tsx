@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { findOrfs, orfLabel } from '../../core/orfs';
 import { formatBase, formatLength } from '../../core/format';
 import { t } from '../../i18n';
+import { gpT } from '../../i18n/gp';
 import { useDocStore } from '../../store/docStore';
 import { useOrfStore } from '../../store/orfStore';
 import { useUiStore } from '../../store/uiStore';
@@ -383,7 +384,7 @@ export function OrfPage(): JSX.Element {
                     {name}
                   </Typography>
                   <Typography sx={{ fontSize: 12, fontFamily: 'var(--gp-font-mono)', color: tokens.text.secondary }}>
-                    {orf.strand === 1 ? '+' : '−'}{orf.frame + 1} 框
+                    {orf.strand === 1 ? '+' : '−'}{orf.frame + 1} {gpT('gp.orf.frame', '框', 'frame')}
                   </Typography>
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 }}>

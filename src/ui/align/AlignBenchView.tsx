@@ -15,6 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from 
 
 import type { Ab1Trace } from '../../core/ab1';
 import { formatLength } from '../../core/format';
+import { gpT } from '../../i18n/gp';
+import { useUiStore } from '../../store/uiStore';
 import type { AlignResult } from '../../types';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor, type ThemeTokens } from '../../theme/tokens';
@@ -76,6 +78,7 @@ export interface AlignBenchViewProps {
 export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
+  useUiStore((state) => state.language);
   const [bw, setBw] = useState(DEFAULT_BW);
 
   const trace = useMemo(
@@ -379,12 +382,16 @@ export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
     ctx.font = `10px ${MONO}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('模板', 6, templateMid);
+    ctx.fillText(gpT('gp.align.template', '模板', 'Template'), 6, templateMid);
     if (trace !== null) {
-      ctx.fillText('峰图', 6, geometry.peakY + geometry.peakH / 2);
+      ctx.fillText(gpT('gp.align.peaks', '峰图', 'Peaks'), 6, geometry.peakY + geometry.peakH / 2);
     }
-    ctx.fillText('读段', 6, readMid);
-    ctx.fillText(trace !== null ? '质量' : '差异', 6, geometry.barY + BAR_H / 2);
+    ctx.fillText(gpT('gp.align.read', '读段', 'Read'), 6, readMid);
+    ctx.fillText(
+      trace !== null ? gpT('gp.align.quality', '质量', 'Quality') : gpT('gp.align.diff', '差异', 'Diff'),
+      6,
+      geometry.barY + BAR_H / 2,
+    );
   }, [geometry, viewportW, bw, trace, channelMax, qualityMax, tokens, props.columns]);
 
   const drawRef = useRef(draw);
@@ -416,9 +423,9 @@ export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
   );
 
   const legend = [
-    ['错配', tokens.diff.mismatch],
-    ['插入', tokens.diff.insertion],
-    ['缺失', tokens.diff.deletion],
+    [gpT('gp.align.mismatch', '错配', 'Mismatch'), tokens.diff.mismatch],
+    [gpT('gp.align.insertion', '插入', 'Insertion'), tokens.diff.insertion],
+    [gpT('gp.align.deletion', '缺失', 'Deletion'), tokens.diff.deletion],
   ] as const;
 
   return (
@@ -452,7 +459,7 @@ export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, ml: 'auto' }}>
           <IconButton
             size="small"
-            aria-label="缩小"
+            aria-label={gpT('gp.align.zoomOut', '缩小', 'Zoom out')}
             onClick={() => setBw((value) => Math.max(MIN_BW, value - 2))}
             disabled={bw <= MIN_BW}
           >
@@ -465,7 +472,7 @@ export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
           </Typography>
           <IconButton
             size="small"
-            aria-label="放大"
+            aria-label={gpT('gp.align.zoomIn', '放大', 'Zoom in')}
             onClick={() => setBw((value) => Math.min(MAX_BW, value + 2))}
             disabled={bw >= MAX_BW}
           >
@@ -486,7 +493,7 @@ export function AlignBenchView(props: AlignBenchViewProps): JSX.Element {
         }}
       >
         <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
-          模板 {props.templateName} · {formatLength(props.templateLength)}
+          {gpT('gp.align.template', '模板', 'Template')} {props.templateName} · {formatLength(props.templateLength)}
         </Typography>
         {legend.map(([label, color]) => (
           <Box key={label} sx={{ display: 'flex', alignItems: 'center', gap: 0.35 }}>

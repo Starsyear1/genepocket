@@ -10,6 +10,7 @@
  *
  * 只做序列层面的「可能位点」预测，不区分菌株、不做甲基化保护判断。
  */
+import { getLanguage } from '../i18n';
 import type { Topology } from '../types';
 
 /** dam / dcm / 两个 I 型系统合并为一组 / CpG */
@@ -203,5 +204,5 @@ export function selectionSummary(selections: MethylSelections): string {
   const parts = (Object.keys(METHYL_SYSTEM_LABEL) as MethylSystem[])
     .filter((system) => selections[system])
     .map((system) => METHYL_SYSTEM_LABEL[system]);
-  return parts.length === 0 ? '未选择' : parts.join(' + ');
+  return parts.length === 0 ? (getLanguage() === 'en' ? 'None selected' : '未选择') : parts.join(' + ');
 }

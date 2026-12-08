@@ -8,6 +8,7 @@
  */
 import * as XLSX from 'xlsx';
 
+import { getLanguage } from '../i18n';
 import { formatPrimerLibraryDate, normalizePrimerSequence } from './primerLibrary';
 import type { PrimerLibraryEntry } from '../types';
 
@@ -192,17 +193,19 @@ export function parsePrimerWorkbook(data: ArrayBuffer | Uint8Array): ParsedPrime
 
 /** 自定义引物库导出：序号 / 名称 / 序列 / 长度 / 创建日期 / 来源序列 */
 export function buildPrimerLibraryXlsx(entries: readonly PrimerLibraryEntry[]): Uint8Array {
-  const rows = entries.map((entry, index) => ({
-    序号: index + 1,
-    引物名称: entry.name,
-    "引物序列(5'-3')": entry.sequence,
-    引物长度: entry.sequence.length,
-    创建日期: formatPrimerLibraryDate(entry.createdAt),
-    来源序列: entry.sources.map((source) => source.docName).join('; '),
-  }));
-  const sheet = XLSX.utils.json_to_sheet(rows, {
-    header: ['序号', '引物名称', "引物序列(5'-3')", '引物长度', '创建日期', '来源序列'],
-  });
+  const en = getLanguage() === 'en';
+  const header = en
+    ? ['No.', 'Primer name', "Primer sequence (5'-3')", 'Length', 'Created', 'Source sequence']
+    : ['序号', '引物名称', "引物序列(5'-3')", '引物长度', '创建日期', '来源序列'];
+  const body = entries.map((entry, index) => [
+    index + 1,
+    entry.name,
+    entry.sequence,
+    entry.sequence.length,
+    formatPrimerLibraryDate(entry.createdAt),
+    entry.sources.map((source) => source.docName).join('; '),
+  ]);
+  const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
   sheet['!cols'] = [{ wch: 6 }, { wch: 24 }, { wch: 46 }, { wch: 10 }, { wch: 20 }, { wch: 40 }];
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, sheet, 'Primer library');

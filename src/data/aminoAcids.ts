@@ -50,6 +50,17 @@ export const AA_CATEGORY_CN: Readonly<Record<AminoAcidCategory, string>> = {
   amide: '酰胺',
 };
 
+/** 类别英文名 */
+export const AA_CATEGORY_EN: Readonly<Record<AminoAcidCategory, string>> = {
+  aliphatic: 'Aliphatic',
+  aromatic: 'Aromatic',
+  acidic: 'Acidic',
+  basic: 'Basic',
+  hydroxylic: 'Hydroxylic',
+  sulfur: 'Sulfur',
+  amide: 'Amide',
+};
+
 /**
  * 类别浅色底色（与序列页共用同一套）。
  * 取自用户参考图的 7 组分类色（红/黄绿/橙/蓝/粉/琥珀/藏青），按 30% 混白得到浅色底，

@@ -7,6 +7,7 @@
 import * as XLSX from 'xlsx';
 
 import { featureLibCategoryMeta, type FeatureLibCategory } from '../data/featureLibrary';
+import { getLanguage } from '../i18n';
 import type { FeatureType } from '../types';
 
 export interface FeatureLibraryExportEntry {
@@ -24,21 +25,26 @@ export interface FeatureLibraryExportEntry {
 export function buildFeatureLibraryXlsx(
   entries: readonly FeatureLibraryExportEntry[],
 ): Uint8Array {
-  const rows = entries.map((entry, index) => ({
-    序号: index + 1,
-    标签名称: entry.name,
-    类型: entry.type,
-    分类: featureLibCategoryMeta(entry.category).zh,
-    检索序列: entry.sequence,
-    序列长度: entry.sequence.length,
-    '扩展ORF': entry.extendToOrf === true ? '是' : '否',
-    来源: entry.builtin ? '内置' : '自定义',
-    启用: entry.enabled === false ? '否' : '是',
-    备注: entry.note ?? '',
-  }));
-  const sheet = XLSX.utils.json_to_sheet(rows, {
-    header: ['序号', '标签名称', '类型', '分类', '检索序列', '序列长度', '扩展ORF', '来源', '启用', '备注'],
+  const en = getLanguage() === 'en';
+  const header = en
+    ? ['No.', 'Name', 'Type', 'Category', 'Search sequence', 'Length', 'Extend ORF', 'Source', 'Enabled', 'Note']
+    : ['序号', '标签名称', '类型', '分类', '检索序列', '序列长度', '扩展ORF', '来源', '启用', '备注'];
+  const body = entries.map((entry, index) => {
+    const meta = featureLibCategoryMeta(entry.category);
+    return [
+      index + 1,
+      entry.name,
+      entry.type,
+      en ? meta.en : meta.zh,
+      entry.sequence,
+      entry.sequence.length,
+      en ? (entry.extendToOrf === true ? 'Yes' : 'No') : (entry.extendToOrf === true ? '是' : '否'),
+      en ? (entry.builtin ? 'Built-in' : 'Custom') : (entry.builtin ? '内置' : '自定义'),
+      en ? (entry.enabled === false ? 'No' : 'Yes') : (entry.enabled === false ? '否' : '是'),
+      entry.note ?? '',
+    ];
   });
+  const sheet = XLSX.utils.aoa_to_sheet([header, ...body]);
   sheet['!cols'] = [
     { wch: 6 },
     { wch: 30 },

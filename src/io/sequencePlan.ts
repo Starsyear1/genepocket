@@ -10,6 +10,7 @@
  */
 import { splitFeatureSpans } from '../core/geometry';
 import { orfLabel, type Orf } from '../core/orfs';
+import { getLanguage } from '../i18n';
 import type { Feature, PaintSpan, Primer } from '../types';
 import { GP, gpAaColor, gpFeatureColor } from '../ui/gp/gp';
 import type { SequenceExportModel } from './sequenceExportModel';
@@ -675,7 +676,9 @@ export function buildSequencePlan(
         font: 'sans',
       });
     };
-    const topologyLabel = doc.topology === 'circular' ? '环形' : '线性';
+    const topologyLabel = doc.topology === 'circular'
+      ? (getLanguage() === 'en' ? 'Circular' : '环形')
+      : (getLanguage() === 'en' ? 'Linear' : '线性');
     const meta = `${topologyLabel} · ${groupThousands(doc.sequence.length)} bp · ${groupThousands(from)}–${groupThousands(to)} bp`;
 
     if (options.mode === 'page') {

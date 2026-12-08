@@ -716,7 +716,7 @@ export function DigestReactionPage(): JSX.Element {
             return '—';
           }
           const mass = computed.dnaMass as number;
-          return `${trim(mass)} μg · ${text(record.payload.totalVolume)} μL · ${stored.enzymes.length} 酶`;
+          return `${trim(mass)} μg · ${text(record.payload.totalVolume)} μL · ${T('gp.digestRx.enzymeCount', `${stored.enzymes.length} 酶`, `${stored.enzymes.length} enzyme(s)`)}`;
         }}
         onClose={() => setHistoryOpen(false)}
         onLoad={loadRecord}

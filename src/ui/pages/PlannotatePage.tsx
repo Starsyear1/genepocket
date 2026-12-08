@@ -461,7 +461,7 @@ export function PlannotatePage(): JSX.Element {
     setBusy(true);
     try {
       let text: string | null;
-      let fileName = 'pLannotate 下载链接';
+      let fileName = gpT('gp.plannotate.linkFile', 'pLannotate 下载链接', 'pLannotate download link');
       if (lower.startsWith('data:')) {
         text = decodePlannotateDownloadLink(link);
       } else {

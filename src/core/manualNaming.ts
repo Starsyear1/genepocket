@@ -6,16 +6,20 @@
  *   <酶>-<供应商>-<形态>-说明书.pdf
  * 例如 EcoRI-愚公生物-LightNing-说明书.pdf、EcoRI-愚公生物-ADCF-说明书.pdf。
  */
+import { getLanguage } from '../i18n';
 
 const SUPPLIER_FILE_LABEL: Readonly<Record<string, string>> = {
   NEB: 'NEB',
   Thermo: 'Thermo',
   Takara: 'Takara',
-  Yugong: '愚公生物',
+  Yugong: 'Yugong',
 };
 
 /** 供应商在文件名里的写法 */
 export function supplierFileLabel(supplier: string): string {
+  if (supplier === 'Yugong') {
+    return getLanguage() === 'en' ? 'Yugong' : '愚公生物';
+  }
   return SUPPLIER_FILE_LABEL[supplier] ?? supplier;
 }
 
@@ -32,7 +36,8 @@ export function sanitizeNamePart(value: string): string {
 
 /** 标准文件名（不含扩展名） */
 export function manualFileBase(enzyme: string, supplier: string, variant: string): string {
-  return [enzyme, supplierFileLabel(supplier), variant.length > 0 ? variant : '通用']
+  const fallback = getLanguage() === 'en' ? 'General' : '通用';
+  return [enzyme, supplierFileLabel(supplier), variant.length > 0 ? variant : fallback]
     .map((part) => sanitizeNamePart(part))
     .filter((part) => part.length > 0)
     .join('-');
@@ -40,7 +45,8 @@ export function manualFileBase(enzyme: string, supplier: string, variant: string
 
 /** 标准说明书文件名 */
 export function manualFileName(enzyme: string, supplier: string, variant: string): string {
-  return `${manualFileBase(enzyme, supplier, variant)}-说明书.pdf`;
+  const suffix = getLanguage() === 'en' ? 'manual' : '说明书';
+  return `${manualFileBase(enzyme, supplier, variant)}-${suffix}.pdf`;
 }
 
 /**
@@ -53,6 +59,7 @@ export function manualNameKey(name: string): string {
     .replace(/\s*[（(]\s*\d+\s*[)）]\s*$/g, '')
     .replace(/\s*-\s*副本(?:\s*[（(]\d+[)）])?$/g, '')
     .replace(/\s*[-_ ]?说明书$/g, '')
+    .replace(/\s*[-_ ]?manual$/gi, '')
     .replace(/[-_]+$/g, '')
     .replace(/[®™]/g, '')
     .replace(/\s+/g, '')
@@ -71,8 +78,8 @@ export function isManualFileName(
     return false;
   }
   if (supplier !== undefined && supplier.length > 0) {
-    const supplierKey = sanitizeNamePart(supplierFileLabel(supplier)).toLowerCase();
-    if (!key.includes(supplierKey)) {
+    const labels = [supplierFileLabel(supplier), supplier, supplier === 'Yugong' ? '愚公生物' : ''];
+    if (!labels.some((label) => label.length > 0 && key.includes(sanitizeNamePart(label).toLowerCase()))) {
       return false;
     }
   }

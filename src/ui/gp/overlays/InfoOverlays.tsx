@@ -1619,7 +1619,7 @@ export function SettingsOverlay(): JSX.Element {
         <GpSegmented<'zh' | 'en'>
           fullWidth
           options={[
-            { value: 'zh', label: '中文' },
+            { value: 'zh', label: language === 'en' ? 'Chinese' : '中文' },
             { value: 'en', label: 'English' },
           ]}
           value={language}

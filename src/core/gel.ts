@@ -7,6 +7,7 @@
  *   - Marker 使用 1 kb ladder，条带旁标大小；
  *   - 每个泳道可独立给标签，组合酶切 / 单酶切都能画。
  */
+import { getLanguage } from '../i18n';
 
 export interface GelBand {
   /** 片段长度 bp */
@@ -179,7 +180,7 @@ export function buildGelSvg(options: GelSvgOptions): string {
   <rect x="${gelLeft}" y="${gelTop}" width="${gelWidth}" height="${gelHeight}" rx="6" fill="url(#gelBg)" stroke="#1e3a49"/>
   ${grid}
   ${laneSvg}
-  <text x="${LEFT}" y="${height - 16}" font-size="10" fill="#7c9dad" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">模拟图 · 纵轴 log(bp) · 条带亮度按片段质量相对值</text>
+  <text x="${LEFT}" y="${height - 16}" font-size="10" fill="#7c9dad" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif">${getLanguage() === 'en' ? 'Simulation · y-axis log(bp) · band brightness relative to fragment mass' : '模拟图 · 纵轴 log(bp) · 条带亮度按片段质量相对值'}</text>
 </svg>`;
 }
 
