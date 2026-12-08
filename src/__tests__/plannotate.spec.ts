@@ -4,6 +4,7 @@ import {
   checkPlannotateRow,
   decodePlannotateDownloadLink,
   evaluatePlannotateRow,
+  includeStopCodon,
   isDuplicateOfExisting,
   isPlannotateRowPerfect,
   parsePlannotateCsv,
@@ -217,6 +218,27 @@ describe('pLannotate 导入辅助', () => {
     expect(note).toContain('featuredb');
     expect(note).toContain('99.66% identity');
     expect(note).toContain('100% match length');
+  });
+});
+
+describe('终止密码子纳入注释区间', () => {
+  it('正链把紧随其后的终止密码子纳入', () => {
+    // GGGGGG ATG GCT TGA ...
+    const seq = `GGGGGGATGGCTTGA${'A'.repeat(6)}`;
+    expect(includeStopCodon(6, 12, 1, seq)).toEqual({ start: 6, end: 15 });
+    expect(includeStopCodon(6, 9, 1, seq)).toEqual({ start: 6, end: 9 });
+  });
+
+  it('负链把左侧的终止密码子纳入', () => {
+    // 左侧 TCA 的反向互补是 TGA（终止）
+    const seq = `GGGGGGTCAAAACCCGGG`;
+    expect(includeStopCodon(9, 15, -1, seq)).toEqual({ start: 6, end: 15 });
+  });
+
+  it('外侧不是终止密码子时保持不变', () => {
+    const seq = `GGGGGGATGGCT${'A'.repeat(10)}`;
+    expect(includeStopCodon(6, 12, 1, seq)).toEqual({ start: 6, end: 12 });
+    expect(includeStopCodon(3, 9, -1, seq)).toEqual({ start: 3, end: 9 });
   });
 });
 

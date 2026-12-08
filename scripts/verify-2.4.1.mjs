@@ -103,6 +103,53 @@ try {
     return useUiStore.getState().toast.message;
   });
   check('截断链接提示不完整', toast.includes('链接不完整'), toast);
+
+  // CDS 导入：把外侧终止密码子纳入区间，并默认显示氨基酸（抗性基因类型也能翻译）
+  const stopDoc = `GGGGGGGGGGGGGGGGGGGGATGGCTTGA${'A'.repeat(40)}`;
+  const stopCsv = `${header}\nstop,20,26,1,100,6,6,100,False,featuredb,ApmR,CDS,ampicillin resistance,ATGGCT\n`;
+  const stopLink = `data:text/plain;base64,${Buffer.from(stopCsv, 'utf8').toString('base64')}`;
+  await page.evaluate(async (sequence) => {
+    const { useDocStore } = await import('/src/store/docStore.ts');
+    await useDocStore.getState().createSequenceDoc('stop-codon-e2e', sequence, 'linear');
+    const { useUiStore } = await import('/src/store/uiStore.ts');
+    useUiStore.getState().setTab('analyze');
+    useUiStore.getState().goSubPage('plannotate');
+  }, stopDoc);
+  await page.waitForTimeout(500);
+  await field.fill(stopLink);
+  await page.getByRole('button', { name: '导入链接' }).click();
+  await dialog.waitFor({ timeout: 5000 });
+  await page.getByRole('button', { name: /导入（1）/ }).click();
+  await page.waitForTimeout(400);
+  const stopFeature = await page.evaluate(async () => {
+    const { useDocStore } = await import('/src/store/docStore.ts');
+    const feature = useDocStore.getState().current?.features[0];
+    return feature === undefined
+      ? null
+      : {
+          start: feature.start,
+          end: feature.end,
+          type: feature.type,
+          showTranslation: feature.showTranslation,
+        };
+  });
+  check(
+    '终止密码子纳入注释区间',
+    stopFeature?.start === 20 && stopFeature.end === 29,
+    JSON.stringify(stopFeature),
+  );
+  check('抗性 CDS 默认显示翻译', stopFeature?.showTranslation === true, JSON.stringify(stopFeature));
+  const codonAa = await page.evaluate(async () => {
+    const { useDocStore } = await import('/src/store/docStore.ts');
+    const { buildFeatureCodonMap } = await import('/src/core/codonUsage.ts');
+    const doc = useDocStore.getState().current;
+    return doc === null ? null : Array.from(buildFeatureCodonMap(doc).entries());
+  });
+  check(
+    '翻译包含终止符 *',
+    codonAa !== null && codonAa.some(([pos, aa]) => pos === 26 && aa === '*'),
+    JSON.stringify(codonAa),
+  );
 } finally {
   await browser.close();
 }

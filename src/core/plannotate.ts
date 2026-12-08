@@ -187,6 +187,43 @@ export function decodePlannotateDownloadLink(link: string): string | null {
   }
 }
 
+const STOP_CODONS = new Set(['TAA', 'TAG', 'TGA']);
+
+/**
+ * 把紧邻注释区间外侧的终止密码子纳入区间（按基因链方向）。
+ *
+ * pLannotate 的区间通常不含终止密码子；若外侧三个碱基正好是终止密码子，
+ * 则把区间扩展 3 bp，使 CDS 翻译能包含终止符。
+ */
+export function includeStopCodon(
+  start: number,
+  end: number,
+  strand: 1 | -1,
+  sequence: string,
+): { start: number; end: number } {
+  const seq = sequence.toUpperCase();
+  const seqLen = seq.length;
+  if (seqLen === 0 || end <= start) {
+    return { start, end };
+  }
+  const base = (index: number): string => seq[((index % seqLen) + seqLen) % seqLen];
+  const triplet = (from: number): string => `${base(from)}${base(from + 1)}${base(from + 2)}`;
+  if (strand === 1) {
+    if (STOP_CODONS.has(triplet(end))) {
+      return { start, end: end + 3 };
+    }
+    return { start, end };
+  }
+  // 负链按编码方向读：区间左侧三个碱基的反向互补才是终止密码子
+  if (start >= 3) {
+    const left = `${base(start - 3)}${base(start - 2)}${base(start - 1)}`;
+    if (STOP_CODONS.has(reverseComplement(left))) {
+      return { start: start - 3, end };
+    }
+  }
+  return { start, end };
+}
+
 /** 解析 pLannotate CSV 文本 */
 export function parsePlannotateCsv(text: string): PlannotateParseResult {
   const table = parseCsv(text);

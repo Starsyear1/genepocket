@@ -28,6 +28,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   decodePlannotateDownloadLink,
   evaluatePlannotateRow,
+  includeStopCodon,
   isDuplicateOfExisting,
   isPlannotateRowPerfect,
   parsePlannotateCsv,
@@ -400,7 +401,11 @@ export function PlannotatePage(): JSX.Element {
         skipped += 1;
         continue;
       }
-      items.push({ row, check });
+      const isCds = row.genbankType.trim().toUpperCase() === 'CDS';
+      const range = isCds
+        ? includeStopCodon(row.start, row.end, row.strand, current.sequence)
+        : { start: row.start, end: row.end };
+      items.push({ row: { ...row, ...range }, check });
     }
     if (items.length === 0) {
       notify(
@@ -492,12 +497,13 @@ export function PlannotatePage(): JSX.Element {
   };
 
   const applyImport = (picked: PreviewItem[]): void => {
-    if (picked.length === 0) {
+    if (picked.length === 0 || useDocStore.getState().current === null) {
       return;
     }
     useDocStore.getState().addFeatures(
       picked.map(({ row }) => {
         const type = plannotateTypeToFeatureType(row);
+        const isCds = row.genbankType.trim().toUpperCase() === 'CDS';
         return {
           name: row.name.slice(0, 60),
           type,
@@ -509,6 +515,8 @@ export function PlannotatePage(): JSX.Element {
           note: plannotateRowNote(row),
           qualifiers: {},
           fromFile: false,
+          // 导入的 CDS 即使映射成抗性基因等展示类型，也默认显示氨基酸
+          ...(isCds ? { showTranslation: true } : {}),
         };
       }),
     );
