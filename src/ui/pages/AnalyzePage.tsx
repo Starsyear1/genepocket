@@ -3,6 +3,7 @@
  * 无文档时仍可进入各页查看引导（AlignPage / EnzymePage 自己处理空态）。
  */
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
 import CodeIcon from '@mui/icons-material/Code';
 import ContentCutIcon from '@mui/icons-material/ContentCut';
@@ -118,6 +119,16 @@ export function AnalyzePage(): JSX.Element {
       icon: <ViewModuleIcon />,
       title: gpT('gp.aacode.card.title', '氨基酸编码表', 'Amino Acid Code Table'),
       body: gpT('gp.aacode.card.body', '单字母/三字母/密码子/分子量/等电点速查', 'Letter / 3-letter / codons / MW / pI reference'),
+    },
+    {
+      page: 'plannotate',
+      icon: <CloudUploadIcon />,
+      title: gpT('gp.plann.card.title', '在线深度注释（pLannotate）', 'Online deep annotation (pLannotate)'),
+      body: gpT(
+        'gp.plann.card.body',
+        '上传序列到 pLannotate 网页，再把结果 CSV 导回本应用',
+        'Upload to the pLannotate website, then import its CSV back',
+      ),
     },
     {
       page: 'gibson',

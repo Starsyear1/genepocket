@@ -141,11 +141,11 @@ function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number): b
 const GENE_MIN_AA = 30;
 
 /**
- * 判断标签条目是否为完整基因（ORF）：
+ * 判断标签序列是否为完整基因（ORF）：
  * 长度为 3 的倍数、有起始密码子、有终止密码子、内部无终止子、长度不过短。
  */
-export function isGeneEntry(entry: FeatureLibraryEntry): boolean {
-  const seq = entry.sequence.toUpperCase();
+export function isGeneSequence(input: string): boolean {
+  const seq = input.toUpperCase();
   if (!/^[ACGT]+$/.test(seq) || seq.length % 3 !== 0) {
     return false;
   }
@@ -159,67 +159,100 @@ export function isGeneEntry(entry: FeatureLibraryEntry): boolean {
   return !protein.slice(0, -1).includes('*');
 }
 
+/** 判断标签条目是否为完整基因（ORF） */
+export function isGeneEntry(entry: FeatureLibraryEntry): boolean {
+  return isGeneSequence(entry.sequence);
+}
+
 /**
  * 按氨基酸序列寻找基因命中。
  *
  * 参考基因先翻译成蛋白；目标序列六框翻译后检索「去掉首尾氨基酸」的中间片段。
  * 首氨基酸（起始密码子）不参与匹配，终止密码子只要求是任意终止子，
  * 中间氨基酸必须完全一致；DNA 序列仍作为参考来源。
+ *
+ * 目标序列的六框翻译在单次扫描中只做一次（buildTargetFrames），
+ * 参考基因的蛋白中间片段按序列缓存，避免上千条库条目重复翻译。
  */
-function findGeneHits(
-  target: string,
-  entrySequence: string,
+interface TargetFrame {
+  /** 该读框对应的方向链 DNA（用于检查起始 / 终止密码子） */
+  oriented: string;
+  aa: string;
+  frame: 0 | 1 | 2;
+  strand: 1 | -1;
+}
+
+const geneMiddleCache = new Map<string, string | null>();
+
+/** 参考基因 → 去掉首尾氨基酸的中间片段（非完整基因为 null） */
+function geneMiddleOf(entrySequence: string): string | null {
+  const cached = geneMiddleCache.get(entrySequence);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const gene = entrySequence.toUpperCase();
+  if (!isGeneSequence(gene)) {
+    geneMiddleCache.set(entrySequence, null);
+    return null;
+  }
+  const middle = translate(gene, 0).slice(1, -1);
+  const result = middle.length < Math.max(10, GENE_MIN_AA - 2) ? null : middle;
+  geneMiddleCache.set(entrySequence, result);
+  return result;
+}
+
+/** 目标序列六框翻译（一次扫描复用） */
+function buildTargetFrames(seq: string): TargetFrame[] {
+  const rc = reverseComplement(seq);
+  const frames: TargetFrame[] = [];
+  for (const frame of [0, 1, 2] as const) {
+    frames.push({ oriented: seq, aa: translate(seq, frame), frame, strand: 1 });
+    frames.push({ oriented: rc, aa: translate(rc, frame), frame, strand: -1 });
+  }
+  return frames;
+}
+
+function findGeneHitsInFrames(
+  seqLength: number,
+  frames: readonly TargetFrame[],
+  middle: string,
   topology: Topology,
 ): Array<{ start: number; end: number; strand: 1 | -1 }> {
-  const seq = target.toUpperCase();
-  const gene = entrySequence.toUpperCase();
-  const protein = translate(gene, 0);
-  const middle = protein.slice(1, -1);
-  if (middle.length < Math.max(10, GENE_MIN_AA - 2)) {
-    return [];
-  }
   const out: Array<{ start: number; end: number; strand: 1 | -1 }> = [];
-  const scan = (oriented: string, strand: 1 | -1): void => {
-    for (const frame of [0, 1, 2] as const) {
-      const aa = translate(oriented, frame);
-      let from = 0;
-      for (;;) {
-        const index = aa.indexOf(middle, from);
-        if (index < 0) {
-          break;
-        }
-        from = index + 1;
-        if (index < 1) {
+  for (const { oriented, aa, frame, strand } of frames) {
+    let from = 0;
+    for (;;) {
+      const index = aa.indexOf(middle, from);
+      if (index < 0) {
+        break;
+      }
+      from = index + 1;
+      if (index < 1) {
+        continue;
+      }
+      const codonStart = frame + index * 3;
+      const stopStart = frame + (index + middle.length) * 3;
+      const startCodon = oriented.slice(codonStart - 3, codonStart);
+      const stopCodon = oriented.slice(stopStart, stopStart + 3);
+      if (!START_CODONS.has(startCodon) || !STOP_CODONS.has(stopCodon)) {
+        continue;
+      }
+      const orientedStart = codonStart - 3;
+      const orientedEnd = stopStart + 3;
+      if (strand === 1) {
+        if (topology !== 'circular' && orientedEnd > seqLength) {
           continue;
         }
-        const codonStart = frame + index * 3;
-        const startCodon = oriented.slice(codonStart - 3, codonStart);
-        const stopCodon = oriented.slice(
-          frame + (index + middle.length) * 3,
-          frame + (index + middle.length) * 3 + 3,
-        );
-        if (!START_CODONS.has(startCodon) || !STOP_CODONS.has(stopCodon)) {
-          continue;
-        }
-        const orientedStart = codonStart - 3;
-        const orientedEnd = frame + (index + middle.length) * 3 + 3;
-        if (strand === 1) {
-          if (topology !== 'circular' && orientedEnd > seq.length) {
-            continue;
-          }
-          out.push({ start: orientedStart, end: orientedEnd, strand: 1 });
-        } else {
-          out.push({
-            start: seq.length - orientedEnd,
-            end: seq.length - orientedStart,
-            strand: -1,
-          });
-        }
+        out.push({ start: orientedStart, end: orientedEnd, strand: 1 });
+      } else {
+        out.push({
+          start: seqLength - orientedEnd,
+          end: seqLength - orientedStart,
+          strand: -1,
+        });
       }
     }
-  };
-  scan(seq, 1);
-  scan(reverseComplement(seq), -1);
+  }
   return out;
 }
 
@@ -280,6 +313,8 @@ export function findAutoAnnotationCandidates(input: AutoAnnotateInput): Annotati
   }
   const out: AnnotationCandidate[] = [];
   const seen = new Set<string>();
+  // 六框翻译只在首次遇到基因条目时计算一次，供全部基因条目复用
+  let targetFrames: TargetFrame[] | null = null;
 
   for (const entry of input.entries) {
     const motif = entry.sequence.toUpperCase();
@@ -290,7 +325,11 @@ export function findAutoAnnotationCandidates(input: AutoAnnotateInput): Annotati
 
     if (isGeneEntry(entry)) {
       // 基因：按氨基酸匹配（同义密码子 / 不同起始与终止密码子均可命中）
-      hits.push(...findGeneHits(seq, motif, input.topology));
+      const middle = geneMiddleOf(motif);
+      if (middle !== null) {
+        targetFrames ??= buildTargetFrames(seq);
+        hits.push(...findGeneHitsInFrames(seqLength, targetFrames, middle, input.topology));
+      }
     } else {
       const search =
         input.topology === 'circular' && motif.length > 1

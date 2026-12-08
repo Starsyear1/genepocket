@@ -56,6 +56,7 @@ import GibsonPage from './pages/GibsonPage';
 import DpniPage from './pages/DpniPage';
 import DigestReactionPage from './pages/DigestReactionPage';
 import MethylationPage from './pages/MethylationPage';
+import PlannotatePage from './pages/PlannotatePage';
 import SettingsPage from './pages/SettingsPage';
 import { maybeAutoCheckEnzymeDataUpdate } from '../store/enzymeDataUpdateStore';
 
@@ -369,6 +370,9 @@ export function AppShell(): JSX.Element {
     }
     if (subPage === 'methyl') {
       return <MethylationPage />;
+    }
+    if (subPage === 'plannotate') {
+      return <PlannotatePage />;
     }
     if (subPage === 'settings') {
       return <SettingsPage />;

@@ -7,10 +7,12 @@
  *
  * 用户自定义标签在设置 → 分子生物学 → 自动注释标签管理 中维护。
  */
+import { FEATURE_TYPES } from '../io/colorMap';
 import type { FeatureType } from '../types';
 
 import { COMMON_FEATURE_LIBRARY } from './featureLibraryCommon';
 import { EXTRA_FEATURE_LIBRARY } from './featureLibraryExtra';
+import { PUBLIC_FEATURE_LIBRARY_ROWS, type PublicFeatureRow } from './featureLibraryPublic';
 
 export type FeatureLibCategory =
   | 'resistance'
@@ -67,7 +69,7 @@ export function featureLibCategoryMeta(id: FeatureLibCategory): FeatureLibCatego
 
 /**
  * 核心标签（经过校验的完整 CDS / 常用元件）。
- * 其余来自 SnapGene 常用特征库的条目追加在 featureLibraryExtra / Common 中。
+ * 其余常用特征库条目追加在 featureLibraryExtra / Common 中。
  */
 const CORE_FEATURE_LIBRARY: readonly FeatureLibraryEntry[] = Object.freeze([
   // -------------------------------------------------------------------------
@@ -320,7 +322,7 @@ const CORE_FEATURE_LIBRARY: readonly FeatureLibraryEntry[] = Object.freeze([
     builtin: true,
   },
 
-  // 复制原点（pBR322 / ColE1、f1、M13、2μ、CEN-ARS 等）由 SnapGene 常用库补充
+  // 复制原点（pBR322 / ColE1、f1、M13、2μ、CEN-ARS 等）由常用库补充
   {
     id: 'p15a-ori',
     name: 'p15A ori',
@@ -476,7 +478,69 @@ function dedupeEntries(entries: readonly FeatureLibraryEntry[]): FeatureLibraryE
   return [...byKey.values()];
 }
 
-/** 全部内置标签（核心 + SnapGene 常用特征库） */
+/** 序列比对键：统一大写，RNA 的 U 视作 T */
+function sequenceKey(sequence: string): string {
+  return sequence.toUpperCase().replace(/U/g, 'T');
+}
+
+/** 公共库行 → 内置标签；类型 / 分类非法或序列过短时丢弃 */
+function publicEntryFromRow(row: PublicFeatureRow): FeatureLibraryEntry | null {
+  const [id, name, type, category, note, sequence] = row;
+  if (!FEATURE_TYPES.includes(type as FeatureType)) {
+    return null;
+  }
+  if (!FEATURE_LIB_CATEGORIES.some((item) => item.id === category)) {
+    return null;
+  }
+  const trimmedName = name.trim();
+  if (trimmedName === '' || sequence.length < 6) {
+    return null;
+  }
+  const trimmedNote = note.trim();
+  return {
+    id,
+    name: trimmedName.slice(0, 80),
+    type: type as FeatureType,
+    category: category as FeatureLibCategory,
+    sequence,
+    ...(trimmedNote === '' ? {} : { note: trimmedNote }),
+    builtin: true,
+  };
+}
+
+/**
+ * 合并公共特征库：
+ * - 旧内置条目全部保留，名称 / 序列均不覆盖；
+ * - 公共库按序列去重，并跳过与旧库序列或「名称 + 类型」重复的条目。
+ */
+function mergePublicLibrary(base: readonly FeatureLibraryEntry[]): FeatureLibraryEntry[] {
+  const baseSequences = new Set(base.map((entry) => sequenceKey(entry.sequence)));
+  const baseKeys = new Set(
+    base.map((entry) => `${entry.name.trim().toLowerCase()}|${entry.type}`),
+  );
+  const seen = new Set<string>();
+  const additions: FeatureLibraryEntry[] = [];
+  for (const row of PUBLIC_FEATURE_LIBRARY_ROWS) {
+    const entry = publicEntryFromRow(row);
+    if (entry === null) {
+      continue;
+    }
+    const key = sequenceKey(entry.sequence);
+    if (baseSequences.has(key) || seen.has(key)) {
+      continue;
+    }
+    if (baseKeys.has(`${entry.name.trim().toLowerCase()}|${entry.type}`)) {
+      continue;
+    }
+    seen.add(key);
+    additions.push(entry);
+  }
+  return [...base, ...additions];
+}
+
+/** 全部内置标签（核心 + 常用特征库 + 公共特征库） */
 export const BUILTIN_FEATURE_LIBRARY: readonly FeatureLibraryEntry[] = Object.freeze(
-  dedupeEntries([...CORE_FEATURE_LIBRARY, ...EXTRA_FEATURE_LIBRARY, ...COMMON_FEATURE_LIBRARY]),
+  mergePublicLibrary(
+    dedupeEntries([...CORE_FEATURE_LIBRARY, ...EXTRA_FEATURE_LIBRARY, ...COMMON_FEATURE_LIBRARY]),
+  ),
 );

@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "2.3.7",
+      "tag": "v2.3.7",
+      "body": "### 在线深度注释（pLannotate）\n- 工具页新增入口：i 图标分步说明、导出当前文件 FASTA、打开官网、导入 CSV。\n- 导入 CSV 自动核对坐标与序列；DNA 同长度允许 ≤5% 差异，氨基酸序列优先按六框翻译比对。\n- 预览显示 Feature、percent identity、percent match length；只有全部 100% 的条目才默认勾选。\n- 同名跳过、支持环状跨原点、整次可撤销。\n\n### 自动注释\n- 内置标签库从 106 条扩充到 1,383 条（新增 1,277 条，按序列去重，旧条目不覆盖）。\n- 新增条目的 DNA 序列逐条校验一致；名称 / 类型 / 分类 / 描述重新整理。\n- 六框翻译复用 + 基因片段缓存，扩容后扫描更快；标签管理新增搜索与分页。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.7",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.7/GenePocket-2.3.7.apk"
+    },
+    {
       "version": "2.3.6",
       "tag": "v2.3.6",
       "body": "### 氨基酸编码表\n- 新增搜索框，可匹配单字母、三字母、中英文名、DNA / RNA 密码子、类别、分子式、CAS 号、分子量与等电点。\n- 搜索结果点击整行即可打开详情与化学结构；无匹配时显示空状态提示。",

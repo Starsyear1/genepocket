@@ -63,7 +63,8 @@ export type SubPageId =
   | 'gibson'
   | 'dpni'
   | 'digest'
-  | 'methyl';
+  | 'methyl'
+  | 'plannotate';
 export type DialogId =
   | null
   | 'goto'
