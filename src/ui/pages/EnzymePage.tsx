@@ -8,7 +8,6 @@
  * - 底物坐标 → 序列页定位；反应表每行 → 框选片段并强制显示 / 加粗切酶。
  * - 反应表可保存到当前序列文档，顶栏「酶切记录」随时查看 / 删除。
  */
-import HistoryIcon from '@mui/icons-material/History';
 import SearchIcon from '@mui/icons-material/Search';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -337,17 +336,8 @@ export function EnzymePage(): JSX.Element {
         title={t('enzyme.title')}
         subtitle={formatLength(doc.seqLength)}
         onBack={() => void back()}
-        center={
-          <Button
-            size="small"
-            variant="outlined"
-            startIcon={<HistoryIcon sx={{ fontSize: 16 }} />}
-            onClick={() => setRecordsOpen(true)}
-            sx={{ minHeight: 32, px: 1, fontSize: 12, whiteSpace: 'nowrap' }}
-          >
-            {digests.length > 0 ? `${t('enzyme.records')} ${digests.length}` : t('enzyme.records')}
-          </Button>
-        }
+        onHistory={() => setRecordsOpen(true)}
+        historyActive={digests.length > 0}
       />
 
       {/* 筛选行 */}

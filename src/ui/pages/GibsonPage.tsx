@@ -578,6 +578,8 @@ export function GibsonPage(): JSX.Element {
       <TopBar
         title={T('gp.gibson.title', '连接反应计算器', 'Ligation Calculator')}
         onBack={() => void back()}
+        onHistory={openHistory}
+        historyActive={savedReactions.length > 0}
       />
 
       <Box sx={{ flex: '1 1 auto', overflowY: 'auto', p: 2, overscrollBehavior: 'contain' }}>
@@ -664,9 +666,6 @@ export function GibsonPage(): JSX.Element {
           <Box sx={{ display: 'flex', gap: 1, mt: 1.25 }}>
             <Button variant="contained" disableElevation onClick={openApply} sx={{ flex: '1 1 auto' }}>
               {T('gp.gibson.apply', '应用', 'Apply')}
-            </Button>
-            <Button variant="outlined" onClick={openHistory} sx={{ flex: '1 1 auto' }}>
-              {T('gp.gibson.history', '历史记录', 'History')}
             </Button>
           </Box>
           {editingName !== null && (

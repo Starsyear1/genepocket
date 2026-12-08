@@ -384,14 +384,8 @@ export function DigestReactionPage(): JSX.Element {
       <TopBar
         title={T('gp.digest.title', '酶切反应计算器', 'Digestion Reaction Calculator')}
         onBack={() => void back()}
-        actions={
-          <ButtonBase
-            onClick={() => setHistoryOpen(true)}
-            sx={{ px: 1, py: 0.5, borderRadius: '8px', fontSize: 11.5, fontWeight: 700, color: p.blue }}
-          >
-            {T('gp.calc.history', '历史记录', 'History')}
-          </ButtonBase>
-        }
+        onHistory={() => setHistoryOpen(true)}
+        historyActive={records.length > 0}
       />
 
       <Box sx={{ flex: '1 1 auto', overflowY: 'auto', p: 2, overscrollBehavior: 'contain' }}>
@@ -706,13 +700,6 @@ export function DigestReactionPage(): JSX.Element {
             sx={{ flex: '1 1 0', height: 42, borderRadius: '10px', fontWeight: 700 }}
           >
             {T('gp.calc.apply', '应用', 'Apply')}
-          </Button>
-          <Button
-            variant="outlined"
-            onClick={() => setHistoryOpen(true)}
-            sx={{ flex: '0 0 auto', height: 42, borderRadius: '10px', fontWeight: 700 }}
-          >
-            {T('gp.calc.history', '历史记录', 'History')}
           </Button>
         </Box>
       </Box>

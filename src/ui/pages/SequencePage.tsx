@@ -885,6 +885,7 @@ export function SequencePage(): JSX.Element {
           </Button>
         )}
         onHistory={() => setHistoryOpen(true)}
+        historyActive={undoStack.length > 0}
         onSearch={openSearch}
         onMore={() => setDialog('more')}
       />

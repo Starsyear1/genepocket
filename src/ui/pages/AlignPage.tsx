@@ -377,6 +377,7 @@ export function AlignPage(): JSX.Element {
           title={t('align.title')}
           onBack={() => void back()}
           onHistory={() => setHistoryOpen(true)}
+          historyActive={history.length > 0}
         />
         <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <EmptyState
@@ -408,6 +409,7 @@ export function AlignPage(): JSX.Element {
         subtitle={template === null ? undefined : t('align.ref', { name: template.name })}
         onBack={() => void back()}
         onHistory={() => setHistoryOpen(true)}
+        historyActive={history.length > 0}
       />
 
       <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 2, py: 1.5 }}>

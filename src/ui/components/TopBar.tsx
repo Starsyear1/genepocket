@@ -28,6 +28,8 @@ export interface TopBarProps {
   onMore?: () => void;
   /** 修改记录（渲染在 ⌕ 左侧） */
   onHistory?: () => void;
+  /** 历史记录图标是否有内容：无记录灰色，有记录蓝色 */
+  historyActive?: boolean;
   /** 历史记录左侧的额外控件（序列页的碱基大小写切换） */
   caseControl?: ReactNode;
   /** 中间插槽（图谱页的环/线切换等） */
@@ -147,7 +149,9 @@ export function TopBar(props: TopBarProps): JSX.Element {
             {props.caseControl}
             {props.onHistory !== undefined && (
               <IconButton aria-label="history" onClick={props.onHistory}>
-                <HistoryIcon />
+                <HistoryIcon
+                  sx={{ color: props.historyActive === true ? tokens.primary : tokens.text.secondary }}
+                />
               </IconButton>
             )}
             {props.onSearch !== undefined && (

@@ -11,6 +11,7 @@ import { useState } from 'react';
 
 import { gpT } from '../../i18n/gp';
 import { useDocStore } from '../../store/docStore';
+import { useMultiAlignHistoryStore } from '../../store/multiAlignHistoryStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
@@ -26,6 +27,7 @@ export function MultiAlignPage(): JSX.Element {
   const back = useUiStore((state) => state.back);
   const setTab = useUiStore((state) => state.setTab);
   const showToast = useUiStore((state) => state.showToast);
+  const historyEntries = useMultiAlignHistoryStore((state) => state.entries);
   const [historyOpen, setHistoryOpen] = useState(false);
 
   if (doc === null) {
@@ -35,6 +37,7 @@ export function MultiAlignPage(): JSX.Element {
           title={gpT('gp.multi.title', '多序列比对', 'Multi-sequence alignment')}
           onBack={() => void back()}
           onHistory={() => setHistoryOpen(true)}
+          historyActive={historyEntries.length > 0}
         />
         <Box sx={{ flex: '1 1 auto', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <EmptyState
@@ -61,6 +64,7 @@ export function MultiAlignPage(): JSX.Element {
         subtitle={doc.name}
         onBack={() => void back()}
         onHistory={() => setHistoryOpen(true)}
+        historyActive={historyEntries.length > 0}
       />
       <MultiAlignPanel doc={doc} onToast={(message) => showToast({ message })} />
       <MultiAlignHistorySheet open={historyOpen} onClose={() => setHistoryOpen(false)} />

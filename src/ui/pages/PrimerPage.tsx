@@ -836,7 +836,9 @@ export function PrimerPage(): JSX.Element {
 
         {/* 6. 历史记录 */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 2.5, mb: 0.75, flexWrap: 'wrap' }}>
-          <HistoryIcon sx={{ fontSize: 18, color: tokens.text.secondary }} />
+          <HistoryIcon
+            sx={{ fontSize: 18, color: historyEntries.length > 0 ? tokens.primary : tokens.text.secondary }}
+          />
           <Typography sx={{ fontSize: 13, fontWeight: 600 }}>
             {t('primer.history')}
           </Typography>
