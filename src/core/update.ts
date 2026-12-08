@@ -1,7 +1,7 @@
 /**
- * GitHub Release 检查更新。
+ * GitHub Release 检查更新（GitHub API 主源 + jsDelivr 静态 update.json 备源）。
  *
- * 只在两种时机联网：App 启动后每日一次自动检查、设置页手动检查。
+ * 联网时机：每次进入 App 时静默检查一次、设置页手动检查。
  * 公开仓库无需 token；请求只带 Accept 头，不上传任何本地数据。
  *
  * 版本聚合规则：当前版本 < v ≤ 最新版本的所有 Release 按版本升序拼接，
@@ -12,6 +12,8 @@ export const UPDATE_OWNER = 'Starsyear1';
 export const UPDATE_REPO = 'genepocket';
 export const RELEASES_API = `https://api.github.com/repos/${UPDATE_OWNER}/${UPDATE_REPO}/releases?per_page=100`;
 export const RELEASES_PAGE = `https://github.com/${UPDATE_OWNER}/${UPDATE_REPO}/releases`;
+/** 备源：jsDelivr 读取仓库根目录的 update.json，国内通常比 GitHub API 稳定 */
+export const STATIC_UPDATE_URL = `https://cdn.jsdelivr.net/gh/${UPDATE_OWNER}/${UPDATE_REPO}@main/update.json`;
 
 export interface ReleaseInfo {
   /** 去掉 v 前缀的版本号，如 2.3.5 */
@@ -39,7 +41,24 @@ export interface UpdateInfo {
 }
 
 /** 网络超时（毫秒） */
-const REQUEST_TIMEOUT_MS = 8000;
+const REQUEST_TIMEOUT_MS = 15000;
+
+async function requestJson(url: string): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** 当前 App 版本（vite define 注入 = package.json version） */
 export function currentAppVersion(): string {
@@ -186,27 +205,75 @@ export function buildUpdateInfo(releases: ReleaseInfo[], currentVersion: string)
   };
 }
 
-/** 拉取全部 Release（draft / prerelease / 非法版本已过滤）；失败抛错 */
+/** 归一化静态 update.json 中的单个版本 */
+export function normalizeStaticRelease(raw: unknown): ReleaseInfo | null {
+  if (raw === null || typeof raw !== 'object') {
+    return null;
+  }
+  const item = raw as {
+    version?: unknown;
+    tag?: unknown;
+    body?: unknown;
+    htmlUrl?: unknown;
+    apkUrl?: unknown;
+  };
+  const tag = asText(item.tag).trim();
+  const parsed = parseVersion(asText(item.version) || tag);
+  if (parsed === null) {
+    return null;
+  }
+  const version = `${parsed[0]}.${parsed[1]}.${parsed[2]}`;
+  return {
+    version,
+    tag: tag || `v${version}`,
+    body: asText(item.body),
+    htmlUrl: asText(item.htmlUrl).trim() || RELEASES_PAGE,
+    apkUrl: asText(item.apkUrl).trim() || null,
+  };
+}
+
+/** 主源：GitHub Releases API */
+export async function fetchGithubReleases(): Promise<ReleaseInfo[]> {
+  const payload = await requestJson(RELEASES_API);
+  if (!Array.isArray(payload)) {
+    throw new Error('Unexpected GitHub API payload');
+  }
+  return payload
+    .map(normalizeRelease)
+    .filter((item): item is ReleaseInfo => item !== null);
+}
+
+/** 备源：jsDelivr 上的 update.json */
+export async function fetchStaticReleases(): Promise<ReleaseInfo[]> {
+  const payload = await requestJson(STATIC_UPDATE_URL);
+  const list = Array.isArray(payload)
+    ? payload
+    : (payload as { releases?: unknown } | null)?.releases;
+  if (!Array.isArray(list)) {
+    throw new Error('Unexpected static update payload');
+  }
+  return list
+    .map(normalizeStaticRelease)
+    .filter((item): item is ReleaseInfo => item !== null);
+}
+
+/**
+ * 拉取 Release 列表：GitHub 主源失败时自动切到 jsDelivr 备源。
+ * 主源最多尝试 2 次；两者都失败才抛错（自动检查会静默忽略）。
+ */
 export async function fetchReleases(): Promise<ReleaseInfo[]> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let lastError: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await fetchGithubReleases();
+    } catch (error) {
+      lastError = error;
+    }
+  }
   try {
-    const res = await fetch(RELEASES_API, {
-      headers: { Accept: 'application/vnd.github+json' },
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      throw new Error(`GitHub API HTTP ${res.status}`);
-    }
-    const payload: unknown = await res.json();
-    if (!Array.isArray(payload)) {
-      throw new Error('Unexpected GitHub API payload');
-    }
-    return payload
-      .map(normalizeRelease)
-      .filter((item): item is ReleaseInfo => item !== null);
-  } finally {
-    clearTimeout(timer);
+    return await fetchStaticReleases();
+  } catch {
+    throw lastError instanceof Error ? lastError : new Error('Update check failed');
   }
 }
 

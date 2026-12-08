@@ -10,7 +10,11 @@ import { sliceRange } from './coords';
 import type { Feature, SequenceDoc } from '../types';
 
 function wrap(sequence: string, width: number): string {
-  const lineWidth = Math.max(10, Math.min(200, Math.round(width)));
+  const raw = Math.round(width);
+  if (raw <= 0) {
+    return sequence;
+  }
+  const lineWidth = Math.max(10, Math.min(200, raw));
   const lines: string[] = [];
   for (let i = 0; i < sequence.length; i += lineWidth) {
     lines.push(sequence.slice(i, i + lineWidth));

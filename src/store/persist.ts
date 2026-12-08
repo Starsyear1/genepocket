@@ -298,11 +298,12 @@ function migrateSettings(stored: Partial<AppSettings>): AppSettings {
     myEnzymes: Array.isArray(stored.myEnzymes)
       ? stored.myEnzymes.filter((name) => typeof name === 'string')
       : [],
-    exportLineWidth: ([50, 60, 70, 80, 100, 120] as const).includes(
-      stored.exportLineWidth as 50,
-    )
-      ? (stored.exportLineWidth as 50 | 60 | 70 | 80 | 100 | 120)
-      : 60,
+    exportLineWidth:
+      stored.exportLineWidth === 0
+        ? 0
+        : typeof stored.exportLineWidth === 'number' && Number.isFinite(stored.exportLineWidth)
+          ? Math.max(30, Math.min(120, Math.round(stored.exportLineWidth)))
+          : 60,
   };
   // v1 默认显示小写（导入时又强制转大写），v2 改为随原始文件；老用户只迁移一次
   if ((stored.schemaVersion ?? 1) < 2) {

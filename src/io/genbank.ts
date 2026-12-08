@@ -405,7 +405,7 @@ function formatQualifier(key: string, value: string): string {
 /**
  * 序列化为 GenBank 文本。
  * 写出前夹取非法坐标并只 warn，绝不因脏数据抛错。
- * lineWidth 默认 60（GenBank 惯例），可在设置里按用户选择输出。
+ * lineWidth 默认 60（GenBank 惯例）；0 表示 ORIGIN 不换行。
  */
 export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: number } = {}): string {
   const len = doc.seqLength;
@@ -504,14 +504,21 @@ export function serializeGenBank(doc: SequenceDoc, opts: { lineWidth?: number } 
 
   lines.push('ORIGIN');
   const seq = doc.sequence;
-  const width = Math.max(10, Math.min(200, Math.round(opts.lineWidth ?? 60)));
-  for (let i = 0; i < seq.length; i += width) {
-    const chunk = seq.slice(i, i + width);
+  const rawWidth = Math.round(opts.lineWidth ?? 60);
+  const width = rawWidth <= 0 ? 0 : Math.max(10, Math.min(200, rawWidth));
+  const emitOriginLine = (offset: number, chunk: string): void => {
     const groups: string[] = [];
     for (let j = 0; j < chunk.length; j += 10) {
       groups.push(chunk.slice(j, j + 10));
     }
-    lines.push(`${(i + 1).toString().padStart(9, ' ')} ${groups.join(' ')}`);
+    lines.push(`${(offset + 1).toString().padStart(9, ' ')} ${groups.join(' ')}`);
+  };
+  if (width === 0) {
+    emitOriginLine(0, seq);
+  } else {
+    for (let i = 0; i < seq.length; i += width) {
+      emitOriginLine(i, seq.slice(i, i + width));
+    }
   }
   lines.push('//');
   return `${lines.join('\n')}\n`;

@@ -80,14 +80,19 @@ export function parseFasta(text: string, fileName: string): ParsedFile {
   return { kind: 'doc', doc, warnings: [] };
 }
 
-/** 序列化 FASTA（换行宽度由用户设置） */
+/** 序列化 FASTA（换行宽度由用户设置；0 = 不换行） */
 export function serializeFasta(doc: SequenceDoc, opts: { lineWidth: number }): string {
-  const width = Math.max(10, Math.min(200, Math.round(opts.lineWidth)));
+  const raw = Math.round(opts.lineWidth);
+  const width = raw <= 0 ? 0 : Math.max(10, Math.min(200, raw));
   const header = `>${doc.name.replace(/\s+/g, '_')}`;
   const lines: string[] = [header];
   const seq = doc.sequence;
-  for (let i = 0; i < seq.length; i += width) {
-    lines.push(seq.slice(i, i + width));
+  if (width === 0) {
+    lines.push(seq);
+  } else {
+    for (let i = 0; i < seq.length; i += width) {
+      lines.push(seq.slice(i, i + width));
+    }
   }
   return `${lines.join('\n')}\n`;
 }

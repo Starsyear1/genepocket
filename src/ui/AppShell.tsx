@@ -158,7 +158,7 @@ export function AppShell(): JSX.Element {
       window.setTimeout(() => {
         void scanPrimerLibraries();
       }, 1500);
-      // App 版本自动检查：首屏稳定后延迟 3 秒，每天最多一次；有新版本只亮设置 Tab 红点
+      // App 版本自动检查：首屏稳定后延迟 3 秒，每次进入 App 检查一次；有新版本只亮设置 Tab 红点
       window.setTimeout(() => {
         void maybeAutoCheckAppUpdate(currentAppVersion());
       }, 3000);

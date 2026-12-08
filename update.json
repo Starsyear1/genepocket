@@ -1,0 +1,25 @@
+{
+  "releases": [
+    {
+      "version": "2.3.3",
+      "tag": "v2.3.3",
+      "body": "### 引物库\n- 自动收录导入文件的引物，支持 Excel / FASTA 导出。\n\n### 通用引物库\n- 按测序公司导入通用引物 Excel，注释不写入 GenBank。\n\n### 其他\n- 测序比对页改为「保存测序记录」。\n- Tm 默认参数调整为 0.25 µM / 0 Mg²⁺ / 0 dNTP / 50 mM Na⁺。\n- 修复引物重叠时点击命中错误。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.3",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.3/GenePocket-2.3.3.apk"
+    },
+    {
+      "version": "2.3.4",
+      "tag": "v2.3.4",
+      "body": "### 引物库\n- 引物库改为只读，新增「查看位置」，支持多文件 / 多位点选择跳转。\n\n### 自动注释\n- 已注释引物不再重复出现；默认全不选，新增全选 / 全不选 / 反选。\n- 通用引物跨库合并来源，名称冲突可选择。\n\n### 基因注释\n- 基因标签按氨基酸匹配：同义密码子、非 ATG 起始、任意终止密码子，中间氨基酸完全一致。\n\n### 导出\n- 标注表支持 Excel / FASTA；换行宽度可选。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.4",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.4/GenePocket-2.3.4.apk"
+    },
+    {
+      "version": "2.3.5",
+      "tag": "v2.3.5",
+      "body": "### 设置\n- 导出换行宽度改为手动输入数字，范围 30–120，默认 60；新增「不换行」开关。\n\n### 检查更新\n- 每次进入 App 都静默检查一次。\n- GitHub API 失败时自动切换到 jsDelivr 备源；两个源都失败时不提示。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.5",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.5/GenePocket-2.3.5.apk"
+    }
+  ]
+}

@@ -215,10 +215,15 @@ export function buildPrimerLibraryFasta(
   entries: readonly PrimerLibraryEntry[],
   lineWidth = 60,
 ): string {
-  const width = Math.max(10, Math.min(200, Math.round(lineWidth)));
+  const raw = Math.round(lineWidth);
+  const width = raw <= 0 ? 0 : Math.max(10, Math.min(200, raw));
   const lines: string[] = [];
   for (const entry of entries) {
     lines.push(`>${entry.name}`);
+    if (width === 0) {
+      lines.push(entry.sequence);
+      continue;
+    }
     for (let i = 0; i < entry.sequence.length; i += width) {
       lines.push(entry.sequence.slice(i, i + width));
     }

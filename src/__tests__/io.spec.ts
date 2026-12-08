@@ -233,6 +233,20 @@ describe('FASTA', () => {
     }
   });
 
+  it('lineWidth=0 时 FASTA 与 GenBank 均不换行', () => {
+    const doc = asDoc(parseGenBank(buildCircularGenBank(), 'p.gb'));
+    const fasta = serializeFasta(doc, { lineWidth: 0 });
+    const seqLines = fasta.split('\n').slice(1).filter((line) => line.length > 0);
+    expect(seqLines).toEqual([doc.sequence]);
+    expect(asDoc(parseFasta(fasta, 'nowrap.fa')).sequence).toBe(doc.sequence);
+
+    const gb = serializeGenBank(doc, { lineWidth: 0 });
+    const origin = gb.slice(gb.indexOf('ORIGIN'), gb.indexOf('//'));
+    const originLines = origin.split('\n').slice(1).filter((line) => line.trim().length > 0);
+    expect(originLines).toHaveLength(1);
+    expect(asDoc(parseGenBank(gb, 'nowrap.gb')).sequence).toBe(doc.sequence);
+  });
+
   it('GenBank 导出同样支持 60 / 70 列', () => {
     const doc = asDoc(parseGenBank(buildCircularGenBank(), 'p.gb'));
     for (const width of [60, 70] as const) {

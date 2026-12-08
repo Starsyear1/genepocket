@@ -2,15 +2,14 @@
  * App 版本检查 store（设置页「检查更新」+ 启动自动检查）。
  *
  * 持久化：localStorage `gp.appUpdate.v1`，只记录上次检查时间（轻量）。
- * 自动检查每天最多一次；手动检查不受限制。
- * 检查失败只记录时间，不弹窗（自动检查完全静默）。
+ * 每次进入 App 自动检查一次；手动检查不受限制。
+ * 检查失败不弹窗、不显示显著提示（自动检查完全静默）。
  */
 import { create } from 'zustand';
 
 import { checkForUpdate, type UpdateInfo } from '../core/update';
 
 const KEY = 'gp.appUpdate.v1';
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface Persisted {
   lastCheckedAt: number | null;
@@ -89,7 +88,7 @@ export type AppUpdateResult =
 
 /**
  * 检查更新。
- * @param mode manual = 设置页点击（总是请求）；auto = 启动自动检查（每天最多一次）
+ * @param mode manual = 设置页点击（总是请求）；auto = 每次进入 App（总是请求）
  */
 export async function checkAppUpdate(
   mode: 'manual' | 'auto',
@@ -99,13 +98,7 @@ export async function checkAppUpdate(
   if (state.checking) {
     return { kind: 'busy' };
   }
-  if (
-    mode === 'auto' &&
-    state.lastCheckedAt !== null &&
-    Date.now() - state.lastCheckedAt < DAY_MS
-  ) {
-    return { kind: 'skipped' };
-  }
+  void mode;
   state.markChecking();
   try {
     const info = await checkForUpdate(currentVersion);

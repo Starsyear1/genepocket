@@ -331,8 +331,6 @@ export interface SeqViewPrefs {
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Language = 'zh' | 'en';
-/** 导出换行宽度（每行碱基数） */
-export type ExportLineWidth = 50 | 60 | 70 | 80 | 100 | 120;
 
 export interface TmOptions {
   /** µM，0.05..5，默认 0.25 */
@@ -366,8 +364,8 @@ export interface AppSettings {
   /** 「我的酶」= 用户勾选的酶名 */
   myEnzymes: string[];
   seqView: SeqViewPrefs;
-  /** FASTA / GenBank 导出时每行碱基数（用户可选） */
-  exportLineWidth: ExportLineWidth;
+  /** 导出时每行碱基数：30–120，0 = 不换行；默认 60 */
+  exportLineWidth: number;
   copyWithLineBreaks: boolean;
   seenLongSeqWarning: boolean;
 }

@@ -1,10 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
+  STATIC_UPDATE_URL,
   buildUpdateInfo,
   compareVersions,
+  fetchReleases,
   findApkUrl,
   normalizeRelease,
+  normalizeStaticRelease,
   parseVersion,
   type ReleaseInfo,
 } from '../core/update';
@@ -122,6 +125,93 @@ describe('normalizeRelease', () => {
   it('附件缺失时 apkUrl 为 null', () => {
     const info = normalizeRelease({ tag_name: '2.3.1' });
     expect(info?.apkUrl).toBeNull();
+  });
+});
+
+describe('normalizeStaticRelease', () => {
+  it('解析 update.json 条目', () => {
+    const info = normalizeStaticRelease({
+      version: '2.3.5',
+      tag: 'v2.3.5',
+      body: '- 更新',
+      htmlUrl: 'https://github.com/Starsyear1/genepocket/releases/tag/v2.3.5',
+      apkUrl: 'https://example.com/GenePocket-2.3.5.apk',
+    });
+    expect(info).not.toBeNull();
+    expect(info?.version).toBe('2.3.5');
+    expect(info?.tag).toBe('v2.3.5');
+    expect(info?.apkUrl).toBe('https://example.com/GenePocket-2.3.5.apk');
+  });
+
+  it('非法版本返回 null', () => {
+    expect(normalizeStaticRelease({ version: 'abc' })).toBeNull();
+    expect(normalizeStaticRelease(null)).toBeNull();
+  });
+});
+
+describe('fetchReleases 备源', () => {
+  it('GitHub 连续失败后回退到 jsDelivr', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: unknown) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.includes('api.github.com')) {
+          return new Response('', { status: 500 });
+        }
+        return new Response(
+          JSON.stringify({
+            releases: [
+              {
+                version: '2.3.5',
+                tag: 'v2.3.5',
+                body: '- 更新',
+                htmlUrl: 'https://github.com/Starsyear1/genepocket/releases/tag/v2.3.5',
+                apkUrl: 'https://example.com/GenePocket-2.3.5.apk',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+    try {
+      const releases = await fetchReleases();
+      expect(releases.map((item) => item.version)).toEqual(['2.3.5']);
+      expect(calls.filter((url) => url.includes('api.github.com'))).toHaveLength(2);
+      expect(calls.filter((url) => url === STATIC_UPDATE_URL)).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('GitHub 成功时不请求备源', async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: unknown) => {
+        calls.push(String(input));
+        return new Response(
+          JSON.stringify([
+            {
+              tag_name: 'v2.3.5',
+              body: '- 更新',
+              html_url: 'https://github.com/Starsyear1/genepocket/releases/tag/v2.3.5',
+              assets: [],
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }),
+    );
+    try {
+      const releases = await fetchReleases();
+      expect(releases.map((item) => item.version)).toEqual(['2.3.5']);
+      expect(calls.some((url) => url.includes('jsdelivr'))).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

@@ -17,6 +17,7 @@ import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import MuiLink from '@mui/material/Link';
 import Switch from '@mui/material/Switch';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -106,6 +107,40 @@ export function SettingsPage(): JSX.Element {
     state.universal.reduce((total, library) => total + library.entries.length, 0),
   );
   const [trashOpen, setTrashOpen] = useState(false);
+  const noWrap = settings.exportLineWidth === 0;
+  const lastWidthRef = useRef(settings.exportLineWidth > 0 ? settings.exportLineWidth : 60);
+  const [lineWidthDraft, setLineWidthDraft] = useState(
+    String(settings.exportLineWidth > 0 ? settings.exportLineWidth : 60),
+  );
+  useEffect(() => {
+    if (settings.exportLineWidth > 0) {
+      lastWidthRef.current = settings.exportLineWidth;
+      setLineWidthDraft(String(settings.exportLineWidth));
+    }
+  }, [settings.exportLineWidth]);
+  /** 失焦或回车时把输入限制在 30–120，非法值恢复为当前设置 */
+  const commitLineWidth = (): void => {
+    const parsed = Number.parseInt(lineWidthDraft, 10);
+    if (!Number.isFinite(parsed)) {
+      setLineWidthDraft(String(lastWidthRef.current));
+      return;
+    }
+    const next = Math.max(30, Math.min(120, parsed));
+    setLineWidthDraft(String(next));
+    if (next !== settings.exportLineWidth) {
+      updateSettings({ exportLineWidth: next });
+    }
+  };
+  const toggleNoWrap = (checked: boolean): void => {
+    if (checked) {
+      updateSettings({ exportLineWidth: 0 });
+      return;
+    }
+    const next = Math.max(30, lastWidthRef.current || 60);
+    setLineWidthDraft(String(next));
+    updateSettings({ exportLineWidth: next });
+  };
+
   const [updateOpen, setUpdateOpen] = useState(false);
   const updateChecking = useAppUpdateStore((state) => state.checking);
   const updateInfo = useAppUpdateStore((state) => state.info);
@@ -374,24 +409,39 @@ export function SettingsPage(): JSX.Element {
             <Divider />
             {row(
               t('settings.lineWidth'),
-              <SegmentedControl<'50' | '60' | '70' | '80' | '100' | '120'>
-                compact
-                options={[
-                  { value: '50', label: '50' },
-                  { value: '60', label: '60' },
-                  { value: '70', label: '70' },
-                  { value: '80', label: '80' },
-                  { value: '100', label: '100' },
-                  { value: '120', label: '120' },
-                ]}
-                value={String(settings.exportLineWidth) as '50' | '60' | '70' | '80' | '100' | '120'}
-                onChange={(next) =>
-                  updateSettings({
-                    exportLineWidth: Number(next) as 50 | 60 | 70 | 80 | 100 | 120,
-                  })
-                }
-                ariaLabel={t('settings.lineWidth')}
-              />,
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <TextField
+                  size="small"
+                  type="number"
+                  disabled={noWrap}
+                  value={noWrap ? String(lastWidthRef.current) : lineWidthDraft}
+                  onChange={(event) =>
+                    setLineWidthDraft(event.target.value.replace(/[^\d]/g, ''))
+                  }
+                  onBlur={commitLineWidth}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  inputProps={{ min: 30, max: 120, inputMode: 'numeric' }}
+                  helperText={noWrap ? T('settings.lineWidth.none', '不换行', 'No wrap') : '30–120'}
+                  sx={{ width: 96 }}
+                />
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                  <Switch
+                    size="small"
+                    checked={noWrap}
+                    onChange={(event) => toggleNoWrap(event.target.checked)}
+                    inputProps={{
+                      'aria-label': T('settings.lineWidth.none', '不换行', 'No wrap'),
+                    }}
+                  />
+                  <Typography sx={{ fontSize: 9, color: 'text.secondary', lineHeight: 1 }}>
+                    {T('settings.lineWidth.none', '不换行', 'No wrap')}
+                  </Typography>
+                </Box>
+              </Box>,
             )}
             <Divider />
             {row(
