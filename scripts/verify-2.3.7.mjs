@@ -79,19 +79,19 @@ try {
   await page.getByRole('button', { name: '关闭' }).click();
   await page.waitForTimeout(250);
 
-  // 3. 导入 CSV（4 条有效、2 条跳过、1 条序列不一致）
+  // 3. 导入 CSV（4 条可预览：3 条 100% + 1 条 identity 99%；3 条跳过）
   await page.locator('input[type=file][accept*="csv"]').setInputFiles(csvPath);
   await page.locator('[role="dialog"]').filter({ hasText: '从 pLannotate 导入' }).waitFor({ timeout: 5000 });
   check('CSV 预览弹窗打开', true);
   const checkboxes = page.locator('[role="dialog"] input[type="checkbox"]');
   const totalBoxes = await checkboxes.count();
   const checkedBoxes = await page.locator('[role="dialog"] input[type="checkbox"]:checked').count();
-  check('预览条目数正确（5 条）', totalBoxes === 5, `boxes=${totalBoxes}`);
+  check('预览条目数正确（4 条）', totalBoxes === 4, `boxes=${totalBoxes}`);
   check('默认只勾选 100% 一致的 3 条', checkedBoxes === 3, `checked=${checkedBoxes}`);
   const previewText = await page.locator('[role="dialog"]').innerText();
   check('汇总显示 100% 一致数量', previewText.includes('3 条 100% 一致'), previewText.split('\n')[1]);
-  check('提示已跳过 2 条', previewText.includes('已跳过 2 条'));
-  check('提示 1 条序列不一致', previewText.includes('1 条的序列与当前文件不一致'));
+  check('提示已跳过 3 条', previewText.includes('已跳过 3 条'));
+  check('序列差异超过 5% 的条目未进入预览', !previewText.includes('mismatch') && !previewText.includes('序列不一致'));
   check('显示 percent identity / percent match length', previewText.includes('Identity 100%') && previewText.includes('Match length 100%'));
   check('非 100% 条目有标记且不勾选', previewText.includes('非 100%'));
 
@@ -129,12 +129,12 @@ try {
   );
   check('注释说明含 pLannotate 来源', (his?.note ?? '').includes('pLannotate'), his?.note ?? '');
 
-  // 4. 重复导入：同名注释被跳过，只剩不一致条目
+  // 4. 重复导入：同名注释被跳过，只剩 identity 99% 的候选
   await page.locator('input[type=file][accept*="csv"]').setInputFiles(csvPath);
   await page.locator('[role="dialog"]').filter({ hasText: '从 pLannotate 导入' }).waitFor({ timeout: 5000 });
   const secondText = await page.locator('[role="dialog"]').innerText();
-  check('重复导入只保留 2 条候选', secondText.includes('共 2 条可导入'), secondText.split('\n').slice(0, 3).join(' / '));
-  check('重复导入跳过 5 条', secondText.includes('已跳过 5 条'));
+  check('重复导入只保留 1 条候选', secondText.includes('共 1 条可导入'), secondText.split('\n').slice(0, 3).join(' / '));
+  check('重复导入跳过 6 条', secondText.includes('已跳过 6 条'));
   check('导入按钮在 0 选中时禁用', await page.getByRole('button', { name: /导入（0）/ }).isDisabled());
   await page.getByRole('button', { name: '取消' }).click();
   await page.waitForTimeout(250);
@@ -163,21 +163,24 @@ try {
     JSON.stringify(auto.hits),
   );
 
-  // 6. 标签管理：默认分页，搜索可定位
+  // 6. 标签管理：无加载更多，搜索可定位
   await page.evaluate(async () => {
     const { useUiStore } = await import('/src/store/uiStore.ts');
     useUiStore.getState().goSubPage('settings');
   });
   await page.waitForTimeout(500);
   await page.getByText('自动注释标签管理').first().click();
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(800);
   const sheetBefore = await page.locator('body').innerText();
-  check('标签管理默认只渲染 60 条', sheetBefore.includes('已显示 60 / 1383'), 'load-more text');
+  check('标签管理不再显示加载更多', !sheetBefore.includes('加载更多'));
+  check(
+    '标签管理搜索框显示总数',
+    (await page.locator('input[placeholder*="共 1383 条"]').count()) > 0,
+  );
   await page.getByPlaceholder(/搜索标签名称/).fill('10xHis');
   await page.waitForTimeout(500);
   const sheetAfter = await page.locator('body').innerText();
   check('搜索 10xHis 能命中', sheetAfter.includes('10xHis'));
-  check('搜索结果不足一页时没有加载更多', !sheetAfter.includes('加载更多'));
 } finally {
   await browser.close();
 }

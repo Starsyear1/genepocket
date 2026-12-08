@@ -80,9 +80,8 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
   const [category, setCategory] = useState<FeatureLibCategory>('resistance');
   const [sequence, setSequence] = useState('');
   const [extendToOrf, setExtendToOrf] = useState(false);
-  /** 列表搜索与分页：公共库加入后条目上千，避免一次性渲染全部 */
+  /** 列表搜索：公共库加入后条目上千，用搜索定位 */
   const [query, setQuery] = useState('');
-  const [visibleCount, setVisibleCount] = useState(60);
 
   const allEntries = useMemo(
     () => [
@@ -109,9 +108,6 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
     });
   }, [allEntries, query, language]);
 
-  const shownEntries = filteredEntries.slice(0, visibleCount);
-
-
   const loadEntry = (kind: 'builtin' | 'custom', id: string): void => {
     const entry = allEntries.find(
       (item) => item.id === id && item.builtin === (kind === 'builtin'),
@@ -134,11 +130,6 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.open]);
-
-  // 搜索词变化或重新打开时回到列表顶部
-  useEffect(() => {
-    setVisibleCount(60);
-  }, [query, props.open]);
 
   const startNew = (): void => {
     setEditing(null);
@@ -321,7 +312,7 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
             {T('gp.autoLib.new', '新建自定义标签', 'New custom tag')}
           </Typography>
         </Box>
-        {shownEntries.map((entry, index) => {
+        {filteredEntries.map((entry, index) => {
           const isEditing = editing !== null && editing.id === entry.id && editing.kind === (entry.builtin ? 'builtin' : 'custom');
           return (
             <Box
@@ -338,7 +329,7 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
                 cursor: 'pointer',
                 bgcolor: isEditing ? tokens.bg.surfaceAlt : 'transparent',
                 opacity: entry.enabled ? 1 : 0.45,
-                borderBottom: index === shownEntries.length - 1 ? 'none' : `1px solid ${tokens.border}`,
+                borderBottom: index === filteredEntries.length - 1 ? 'none' : `1px solid ${tokens.border}`,
               }}
             >
               <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
@@ -375,28 +366,6 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
           <Typography sx={{ px: 1.25, py: 2, fontSize: 12, color: tokens.text.secondary, textAlign: 'center' }}>
             {T('gp.autoLib.empty', '没有匹配的标签', 'No matching tags')}
           </Typography>
-        )}
-        {filteredEntries.length > shownEntries.length && (
-          <Box
-            role="button"
-            tabIndex={0}
-            onClick={() => setVisibleCount((count) => count + 100)}
-            sx={{
-              px: 1.25,
-              py: 1.25,
-              textAlign: 'center',
-              cursor: 'pointer',
-              color: 'primary.main',
-            }}
-          >
-            <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
-              {T(
-                'gp.autoLib.more',
-                `加载更多（已显示 ${shownEntries.length} / ${filteredEntries.length}）`,
-                `Load more (${shownEntries.length} / ${filteredEntries.length})`,
-              )}
-            </Typography>
-          </Box>
         )}
       </Box>
 

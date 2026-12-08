@@ -68,10 +68,8 @@ interface PreviewItem {
 
 interface PreviewState {
   items: PreviewItem[];
-  /** 被跳过：CSV 非法行 + 坐标越界 + 已存在同名注释 */
+  /** 被跳过：CSV 非法行 + 坐标越界 + 序列差异超过 5% + 已存在同名注释 */
   skipped: number;
-  /** 序列与当前文档不一致的条目数（仍允许导入） */
-  mismatched: number;
   fileName: string;
 }
 
@@ -246,15 +244,6 @@ function ImportPreviewDialog(props: {
             `${items.length} row(s) to import (${perfectCount} at 100%)${props.state !== null && props.state.skipped > 0 ? `, ${props.state.skipped} skipped` : ''}.`,
           )}
         </Typography>
-        {props.state !== null && props.state.mismatched > 0 && (
-          <Alert severity="warning" sx={{ mt: 1, fontSize: 11.5 }}>
-            {gpT(
-              'gp.plann.mismatchWarn',
-              `有 ${props.state.mismatched} 条的序列与当前文件不一致，CSV 可能来自另一条序列；这些条目默认不勾选。`,
-              `${props.state.mismatched} row(s) do not match the current sequence. The CSV may come from a different file; they are unselected by default.`,
-            )}
-          </Alert>
-        )}
         <Typography sx={{ mt: 1, mb: 0.5, fontSize: 10, color: tokens.text.secondary }}>
           {gpT(
             'gp.plann.columnHint',
@@ -315,14 +304,7 @@ function ImportPreviewDialog(props: {
                     {detail}
                   </Typography>
                 </Box>
-                {item.check.status === 'mismatch' ? (
-                  <Chip
-                    size="small"
-                    color="warning"
-                    label={gpT('gp.plann.mismatch', '序列不一致', 'Mismatch')}
-                    sx={{ height: 20, fontSize: 10 }}
-                  />
-                ) : perfect ? (
+                {perfect ? (
                   <Chip
                     size="small"
                     color="success"
@@ -409,18 +391,11 @@ export function PlannotatePage(): JSX.Element {
         return;
       }
       let skipped = parsed.skipped;
-      let mismatched = 0;
       const items: PreviewItem[] = [];
       for (const row of parsed.rows) {
         const check = evaluatePlannotateRow(row, current.sequence, current.topology);
-        if (check.status === 'outside') {
-          skipped += 1;
-          continue;
-        }
-        if (check.status === 'mismatch') {
-          mismatched += 1;
-        }
-        if (isDuplicateOfExisting(row, current.features)) {
+        // 坐标越界或序列差异超过 5%：直接跳过，不进入预览，也不允许手动勾选
+        if (check.status !== 'ok' || isDuplicateOfExisting(row, current.features)) {
           skipped += 1;
           continue;
         }
@@ -430,13 +405,13 @@ export function PlannotatePage(): JSX.Element {
         notify(
           gpT(
             'gp.plann.nothing',
-            '没有可导入的条目（坐标越界或已存在同名注释）',
-            'Nothing to import (out of range or already annotated)',
+            '没有可导入的条目（坐标越界、序列差异超过 5% 或已存在同名注释）',
+            'Nothing to import (out of range, over 5% sequence difference, or already annotated)',
           ),
         );
         return;
       }
-      setPreview({ items, skipped, mismatched, fileName: file.name });
+      setPreview({ items, skipped, fileName: file.name });
     } catch {
       notify(gpT('gp.plann.readFailed', '读取 CSV 失败', 'Failed to read the CSV'));
     } finally {
@@ -632,8 +607,8 @@ export function PlannotatePage(): JSX.Element {
           <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, lineHeight: 1.65 }}>
             {gpT(
               'gp.plann.notesBody',
-              '• 本应用不内置 pLannotate，也不调用其 API。\n• 导入时会用 CSV 的 sequence 列核对当前序列；DNA 允许 ≤5% 差异，氨基酸序列优先按翻译比对。\n• 只有序列、percent identity、percent match length 全部 100% 的条目才默认勾选。\n• 坐标越界（线性序列）或已存在同名注释的条目会被跳过。\n• 导入是一次可整体撤销的操作。',
-              '• pLannotate is not embedded and its API is not called.\n• The CSV sequence column is checked against the current file; DNA allows ≤5% difference and protein rows are compared after translation.\n• Only rows with 100% sequence, percent identity and percent match length are selected by default.\n• Out-of-range rows (linear) and duplicate names are skipped.\n• The whole import is a single undoable action.',
+              '• 本应用不内置 pLannotate，也不调用其 API。\n• 导入时会用 CSV 的 sequence 列核对当前序列；DNA 允许 ≤5% 差异，氨基酸序列优先按翻译比对。\n• 序列差异超过 5%、坐标越界（线性序列）或已存在同名注释的条目会被直接跳过，不进入预览。\n• 预览中只有序列、percent identity、percent match length 全部 100% 的条目才默认勾选。\n• 导入是一次可整体撤销的操作。',
+              '• pLannotate is not embedded and its API is not called.\n• The CSV sequence column is checked against the current file; DNA allows ≤5% difference and protein rows are compared after translation.\n• Rows over 5% sequence difference, out of range (linear), or with duplicate names are skipped before the preview.\n• In the preview, only rows with 100% sequence, percent identity and percent match length are selected by default.\n• The whole import is a single undoable action.',
             )}
           </Typography>
         </Box>
