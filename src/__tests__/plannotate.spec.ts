@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   checkPlannotateRow,
+  decodePlannotateDownloadLink,
   evaluatePlannotateRow,
   isDuplicateOfExisting,
   isPlannotateRowPerfect,
@@ -216,5 +217,25 @@ describe('pLannotate 导入辅助', () => {
     expect(note).toContain('featuredb');
     expect(note).toContain('99.66% identity');
     expect(note).toContain('100% match length');
+  });
+});
+
+describe('pLannotate 下载链接解码', () => {
+  it('解码 base64 data: 链接', () => {
+    const csv = 'Feature,Type\n10xHis,CDS\n';
+    const link = `data:text/plain;base64,${btoa(csv)}`;
+    expect(decodePlannotateDownloadLink(link)).toBe(csv);
+  });
+
+  it('解码百分号编码的明文 data: 链接，并忽略换行', () => {
+    const csv = 'Feature,Type\nT7 promoter,promoter\n';
+    const link = `data:text/plain,${encodeURIComponent(csv)}`;
+    expect(decodePlannotateDownloadLink(link.replace(',', ',\n'))).toBe(csv);
+  });
+
+  it('非 data: 链接返回 null', () => {
+    expect(decodePlannotateDownloadLink('https://example.com/a.csv')).toBeNull();
+    expect(decodePlannotateDownloadLink('blob:https://plannotate.barricklab.org/abc')).toBeNull();
+    expect(decodePlannotateDownloadLink('not a link')).toBeNull();
   });
 });

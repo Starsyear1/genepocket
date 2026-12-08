@@ -1,7 +1,7 @@
 {
   "name": "genepocket",
   "private": true,
-  "version": "2.3.9",
+  "version": "2.4.0",
   "description": "GenePocket - mobile plasmid & sequence viewer for Android",
   "type": "commonjs",
   "scripts": {

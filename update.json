@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "2.4.0",
+      "tag": "v2.4.0",
+      "body": "### 在线深度注释（pLannotate）\n- 新增「导入链接」：直接粘贴 pLannotate 的下载链接，无需先保存文件。\n- 支持 data: 链接（CSV 以 base64 内嵌）：本地解码，不联网、不受手机浏览器下载限制。\n- 支持 http(s) 直链：先下载再解析；blob: 链接会提示改用 data: 链接或 Chrome 下载。\n- 链接导入与文件导入共用坐标 / 序列核对、超过 5% 差异跳过、可整体撤销。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.0",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.0/GenePocket-2.4.0.apk"
+    },
+    {
       "version": "2.3.9",
       "tag": "v2.3.9",
       "body": "### 自动注释标签管理\n- 标签库支持整库导出为 Excel（.xlsx）与 FASTA，含名称、类型、分类、检索序列、序列长度、扩展 ORF、来源、启用状态与备注。\n- FASTA 导出按设置中的换行宽度输出（可选不换行）。\n\n### 自动注释\n- 序列页「自动标注全序列」与图谱区「自动注释」统一为同一个候选弹窗：按分类列出候选元件，默认全不选，勾选后一次写入。\n\n### 工具页\n- 「在线深度注释（pLannotate）」卡片移入「序列分析」分组首位。",

@@ -21,10 +21,12 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import {
+  decodePlannotateDownloadLink,
   evaluatePlannotateRow,
   isDuplicateOfExisting,
   isPlannotateRowPerfect,
@@ -154,8 +156,8 @@ function InfoDialog(props: { open: boolean; onClose: () => void }): JSX.Element 
             title={gpT('gp.plann.infoStep3', '下载结果 CSV', 'Download the result CSV')}
             body={gpT(
               'gp.plann.infoStep3Body',
-              '运行完成后下载 CSV，文件名通常以 _pLann.csv 结尾。网页对序列大小有限制（约 50 kb / 1 MB）。',
-              'Download the CSV (usually ends with _pLann.csv). The website limits sequence size (about 50 kb / 1 MB).',
+              '运行完成后下载 CSV，文件名通常以 _pLann.csv 结尾。若浏览器提示「只能从 http/https 下载」，可长按下载按钮复制链接（data: 开头），粘贴到本页「导入链接」。网页对序列大小有限制（约 50 kb / 1 MB）。',
+              'Download the CSV (usually ends with _pLann.csv). If the browser refuses the download, long-press the download button, copy the data: link, and paste it into “Import link”. The website limits sequence size (about 50 kb / 1 MB).',
             )}
           />
           <StepRow
@@ -361,59 +363,125 @@ export function PlannotatePage(): JSX.Element {
   const [infoOpen, setInfoOpen] = useState(false);
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [busy, setBusy] = useState(false);
+  const [linkInput, setLinkInput] = useState('');
 
   const notify = (message: string): void => {
     useUiStore.getState().showToast({ message });
   };
 
-  const readCsv = async (file: File): Promise<void> => {
+  /** 统一处理 CSV 文本：解析、核对、打开预览 */
+  const applyCsvText = (text: string, fileName: string): void => {
     const current = useDocStore.getState().current;
     if (current === null) {
       notify(gpT('gp.common.noDoc', '请先打开一个序列文件', 'Open a sequence file first'));
       return;
     }
+    const parsed = parsePlannotateCsv(text);
+    if (parsed.invalidHeader) {
+      notify(
+        gpT(
+          'gp.plann.badCsv',
+          '无法识别该 CSV，请选择 pLannotate 导出的结果文件',
+          'Unrecognized CSV; choose a pLannotate result file',
+        ),
+      );
+      return;
+    }
+    if (parsed.rows.length === 0) {
+      notify(gpT('gp.plann.emptyCsv', 'CSV 中没有可导入的注释', 'No importable rows in this CSV'));
+      return;
+    }
+    let skipped = parsed.skipped;
+    const items: PreviewItem[] = [];
+    for (const row of parsed.rows) {
+      const check = evaluatePlannotateRow(row, current.sequence, current.topology);
+      // 坐标越界或序列差异超过 5%：直接跳过，不进入预览，也不允许手动勾选
+      if (check.status !== 'ok' || isDuplicateOfExisting(row, current.features)) {
+        skipped += 1;
+        continue;
+      }
+      items.push({ row, check });
+    }
+    if (items.length === 0) {
+      notify(
+        gpT(
+          'gp.plann.nothing',
+          '没有可导入的条目（坐标越界、序列差异超过 5% 或已存在同名注释）',
+          'Nothing to import (out of range, over 5% sequence difference, or already annotated)',
+        ),
+      );
+      return;
+    }
+    setPreview({ items, skipped, fileName });
+  };
+
+  const readCsv = async (file: File): Promise<void> => {
     setBusy(true);
     try {
-      const text = await file.text();
-      const parsed = parsePlannotateCsv(text);
-      if (parsed.invalidHeader) {
-        notify(
-          gpT(
-            'gp.plann.badCsv',
-            '无法识别该 CSV，请选择 pLannotate 导出的结果文件',
-            'Unrecognized CSV; choose a pLannotate result file',
-          ),
-        );
-        return;
-      }
-      if (parsed.rows.length === 0) {
-        notify(gpT('gp.plann.emptyCsv', 'CSV 中没有可导入的注释', 'No importable rows in this CSV'));
-        return;
-      }
-      let skipped = parsed.skipped;
-      const items: PreviewItem[] = [];
-      for (const row of parsed.rows) {
-        const check = evaluatePlannotateRow(row, current.sequence, current.topology);
-        // 坐标越界或序列差异超过 5%：直接跳过，不进入预览，也不允许手动勾选
-        if (check.status !== 'ok' || isDuplicateOfExisting(row, current.features)) {
-          skipped += 1;
-          continue;
-        }
-        items.push({ row, check });
-      }
-      if (items.length === 0) {
-        notify(
-          gpT(
-            'gp.plann.nothing',
-            '没有可导入的条目（坐标越界、序列差异超过 5% 或已存在同名注释）',
-            'Nothing to import (out of range, over 5% sequence difference, or already annotated)',
-          ),
-        );
-        return;
-      }
-      setPreview({ items, skipped, fileName: file.name });
+      applyCsvText(await file.text(), file.name);
     } catch {
       notify(gpT('gp.plann.readFailed', '读取 CSV 失败', 'Failed to read the CSV'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** 从下载链接导入：data: 链接直接解码，http(s) 链接下载后解析 */
+  const importLink = async (): Promise<void> => {
+    const link = linkInput.trim();
+    if (link === '' || useDocStore.getState().current === null) {
+      return;
+    }
+    const lower = link.toLowerCase();
+    if (lower.startsWith('blob:')) {
+      notify(
+        gpT(
+          'gp.plann.blobLink',
+          'blob: 链接只在原浏览器标签页里有效；请复制 data: 开头的链接，或改用 Chrome 下载',
+          'A blob: link only works in the original browser tab; copy the data: link or download with Chrome',
+        ),
+      );
+      return;
+    }
+    if (!lower.startsWith('data:') && !/^https?:\/\//.test(lower)) {
+      notify(
+        gpT(
+          'gp.plann.badLinkScheme',
+          '请粘贴 data: 或 http(s) 开头的下载链接',
+          'Paste a download link starting with data: or http(s)',
+        ),
+      );
+      return;
+    }
+    setBusy(true);
+    try {
+      let text: string | null;
+      let fileName = 'pLannotate 下载链接';
+      if (lower.startsWith('data:')) {
+        text = decodePlannotateDownloadLink(link);
+      } else {
+        const response = await fetch(link);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        text = await response.text();
+        fileName = link.slice(link.lastIndexOf('/') + 1) || fileName;
+      }
+      if (text === null || text.trim() === '') {
+        notify(
+          gpT('gp.plann.badLink', '无法解析该下载链接', 'Could not decode this download link'),
+        );
+        return;
+      }
+      applyCsvText(text, fileName);
+    } catch {
+      notify(
+        gpT(
+          'gp.plann.linkFailed',
+          '链接下载失败（可能是网络或跨域限制），可改用文件导入',
+          'Failed to download the link (network or CORS); import the file instead',
+        ),
+      );
     } finally {
       setBusy(false);
     }
@@ -569,15 +637,43 @@ export function PlannotatePage(): JSX.Element {
                 'Choose the downloaded CSV (usually ends with _pLann.csv), review the rows, then add them to the current file.',
               )}
               action={
-                <Button
-                  variant="outlined"
-                  size="small"
-                  disabled={doc === null || busy}
-                  startIcon={busy ? <CircularProgress size={14} /> : undefined}
-                  onClick={() => inputRef.current?.click()}
-                >
-                  {gpT('gp.plann.importCsv', '从 pLannotate 导入 CSV', 'Import pLannotate CSV')}
-                </Button>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    disabled={doc === null || busy}
+                    startIcon={busy ? <CircularProgress size={14} /> : undefined}
+                    onClick={() => inputRef.current?.click()}
+                  >
+                    {gpT('gp.plann.importCsv', '从 pLannotate 导入 CSV', 'Import pLannotate CSV')}
+                  </Button>
+                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                    <TextField
+                      size="small"
+                      fullWidth
+                      value={linkInput}
+                      disabled={doc === null || busy}
+                      onChange={(event) => setLinkInput(event.target.value)}
+                      placeholder={gpT(
+                        'gp.plann.linkPlaceholder',
+                        '或粘贴下载链接（data: 开头）',
+                        'Or paste a download link (data: …)',
+                      )}
+                      inputProps={{
+                        'aria-label': gpT('gp.plann.linkInput', '下载链接', 'Download link'),
+                      }}
+                    />
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      sx={{ flex: '0 0 auto', minWidth: 88 }}
+                      disabled={doc === null || busy || linkInput.trim() === ''}
+                      onClick={() => void importLink()}
+                    >
+                      {gpT('gp.plann.importLink', '导入链接', 'Import link')}
+                    </Button>
+                  </Box>
+                </Box>
               }
             />
           </Box>
@@ -607,8 +703,8 @@ export function PlannotatePage(): JSX.Element {
           <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, lineHeight: 1.65 }}>
             {gpT(
               'gp.plann.notesBody',
-              '• 本应用不内置 pLannotate，也不调用其 API。\n• 导入时会用 CSV 的 sequence 列核对当前序列；DNA 允许 ≤5% 差异，氨基酸序列优先按翻译比对。\n• 序列差异超过 5%、坐标越界（线性序列）或已存在同名注释的条目会被直接跳过，不进入预览。\n• 预览中只有序列、percent identity、percent match length 全部 100% 的条目才默认勾选。\n• 导入是一次可整体撤销的操作。',
-              '• pLannotate is not embedded and its API is not called.\n• The CSV sequence column is checked against the current file; DNA allows ≤5% difference and protein rows are compared after translation.\n• Rows over 5% sequence difference, out of range (linear), or with duplicate names are skipped before the preview.\n• In the preview, only rows with 100% sequence, percent identity and percent match length are selected by default.\n• The whole import is a single undoable action.',
+              '• 本应用不内置 pLannotate，也不调用其 API。\n• 导入时会用 CSV 的 sequence 列核对当前序列；DNA 允许 ≤5% 差异，氨基酸序列优先按翻译比对。\n• 序列差异超过 5%、坐标越界（线性序列）或已存在同名注释的条目会被直接跳过，不进入预览。\n• 预览中只有序列、percent identity、percent match length 全部 100% 的条目才默认勾选。\n• 浏览器无法下载时，可复制下载链接（data: 开头）粘贴到「导入链接」；http(s) 直链也会先下载到缓存再解析。\n• 导入是一次可整体撤销的操作。',
+              '• pLannotate is not embedded and its API is not called.\n• The CSV sequence column is checked against the current file; DNA allows ≤5% difference and protein rows are compared after translation.\n• Rows over 5% sequence difference, out of range (linear), or with duplicate names are skipped before the preview.\n• In the preview, only rows with 100% sequence, percent identity and percent match length are selected by default.\n• If the browser cannot download, copy the data: link and paste it into “Import link”; http(s) links are downloaded first.\n• The whole import is a single undoable action.',
             )}
           </Typography>
         </Box>

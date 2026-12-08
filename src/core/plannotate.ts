@@ -132,6 +132,44 @@ function parseStrand(value: string): 1 | -1 | null {
   return null;
 }
 
+/**
+ * 解码 pLannotate 的下载链接。
+ *
+ * 网页「Download Annotations」生成的是 `data:text/plain;base64,...`，
+ * CSV 直接内嵌在链接中，无需联网下载。非 data: 链接返回 null。
+ */
+export function decodePlannotateDownloadLink(link: string): string | null {
+  const trimmed = link.trim();
+  if (!/^data:/i.test(trimmed)) {
+    return null;
+  }
+  const comma = trimmed.indexOf(',');
+  if (comma < 0) {
+    return null;
+  }
+  const meta = trimmed.slice(5, comma).toLowerCase();
+  const rawPayload = trimmed.slice(comma + 1).replace(/\s+/g, '');
+  let payload = rawPayload;
+  try {
+    payload = decodeURIComponent(rawPayload);
+  } catch {
+    // 未做百分号编码的链接按原样使用
+  }
+  try {
+    if (!meta.includes(';base64')) {
+      return payload;
+    }
+    const binary = atob(payload);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new TextDecoder('utf-8').decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
 /** 解析 pLannotate CSV 文本 */
 export function parsePlannotateCsv(text: string): PlannotateParseResult {
   const table = parseCsv(text);
