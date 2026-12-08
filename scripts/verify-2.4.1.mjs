@@ -59,7 +59,28 @@ try {
   await dialog.waitFor({ timeout: 5000 });
   const text = await dialog.innerText();
   check('不再显示 Identity', !text.includes('Identity '));
-  check('保留 percent match length', text.includes('Match length 100%'));
+  check('保留 percent match length', text.includes('Match 100%'));
+  const detailStyle = await dialog
+    .locator('p')
+    .filter({ hasText: 'Match 100%' })
+    .first()
+    .evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        whiteSpace: style.whiteSpace,
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+      };
+    });
+  check(
+    '匹配信息完整显示不再省略号截断',
+    detailStyle.whiteSpace !== 'nowrap' &&
+      detailStyle.scrollWidth <= detailStyle.clientWidth + 1 &&
+      detailStyle.scrollHeight <= detailStyle.clientHeight + 1,
+    JSON.stringify(detailStyle),
+  );
   check('非 100% 显示实际百分比', text.includes('99%') && !text.includes('非 100%'), text.split('\n').slice(0, 3).join(' / '));
   const checked = await dialog.locator('input[type="checkbox"]:checked').count();
   check('默认只勾选 100% 条目', checked === 1, `checked=${checked}`);
@@ -71,6 +92,17 @@ try {
     return useDocStore.getState().current?.features.map((f) => f.name);
   });
   check('导入 10xHis 成功', features?.length === 1 && features[0] === '10xHis', JSON.stringify(features));
+
+  // 截断的链接给出明确提示
+  await page.waitForTimeout(2400);
+  await field.fill(link.slice(0, link.length - 3));
+  await page.getByRole('button', { name: '导入链接' }).click();
+  await page.waitForTimeout(250);
+  const toast = await page.evaluate(async () => {
+    const { useUiStore } = await import('/src/store/uiStore.ts');
+    return useUiStore.getState().toast.message;
+  });
+  check('截断链接提示不完整', toast.includes('链接不完整'), toast);
 } finally {
   await browser.close();
 }

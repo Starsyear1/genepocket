@@ -275,7 +275,7 @@ function ImportPreviewDialog(props: {
               typeLabel,
               `${item.row.start + 1}–${item.row.end}`,
               item.row.strand === 1 ? '+' : '−',
-              `Match length ${matchLength}`,
+              `Match ${matchLength}`,
               item.row.database === '' ? '' : item.row.database,
               item.check.kind === 'protein' ? 'AA' : '',
             ]
@@ -302,7 +302,7 @@ function ImportPreviewDialog(props: {
                   <Typography sx={{ fontSize: 12.5, fontWeight: 600 }} noWrap>
                     {item.row.name}
                   </Typography>
-                  <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
+                  <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, lineHeight: 1.4 }}>
                     {detail}
                   </Typography>
                 </Box>
@@ -469,7 +469,11 @@ export function PlannotatePage(): JSX.Element {
       }
       if (text === null || text.trim() === '') {
         notify(
-          gpT('gp.plann.badLink', '无法解析该下载链接', 'Could not decode this download link'),
+          gpT(
+            'gp.plann.badLink',
+            '链接不完整或已损坏：请重新复制完整的 data: 链接（不要从聊天记录中间截取）',
+            'The link is incomplete or corrupted; copy the full data: link again (do not copy from a chat excerpt)',
+          ),
         );
         return;
       }

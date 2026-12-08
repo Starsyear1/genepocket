@@ -238,4 +238,19 @@ describe('pLannotate 下载链接解码', () => {
     expect(decodePlannotateDownloadLink('blob:https://plannotate.barricklab.org/abc')).toBeNull();
     expect(decodePlannotateDownloadLink('not a link')).toBeNull();
   });
+
+  it('容忍缺失的 = 填充与链接中的换行', () => {
+    const csv = 'Feature,Type\n10xHis,CDS\n';
+    const base64 = btoa(csv);
+    const unpadded = base64.replace(/=+$/, '');
+    expect(decodePlannotateDownloadLink(`data:text/plain;base64,${unpadded}`)).toBe(csv);
+    expect(decodePlannotateDownloadLink(`data:text/plain;base64,\n${base64.slice(0, 8)}\n${base64.slice(8)}`)).toBe(csv);
+  });
+
+  it('链接被截断或内容不是 CSV 时返回 null', () => {
+    const csv = 'Feature,Type\n10xHis,CDS\n';
+    const link = `data:text/plain;base64,${btoa(csv)}`;
+    expect(decodePlannotateDownloadLink(link.slice(0, link.length - 3))).toBeNull();
+    expect(decodePlannotateDownloadLink(`data:text/plain;base64,${btoa('abc')}`)).toBeNull();
+  });
 });

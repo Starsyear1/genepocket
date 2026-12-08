@@ -139,32 +139,49 @@ function parseStrand(value: string): 1 | -1 | null {
  * CSV 直接内嵌在链接中，无需联网下载。非 data: 链接返回 null。
  */
 export function decodePlannotateDownloadLink(link: string): string | null {
-  const trimmed = link.trim();
-  if (!/^data:/i.test(trimmed)) {
+  // 去掉复制时可能带入的引号与换行（base64 本身不含空白）
+  const compact = link
+    .trim()
+    .replace(/^["']|["']$/g, '')
+    .replace(/\s+/g, '');
+  if (!/^data:/i.test(compact)) {
     return null;
   }
-  const comma = trimmed.indexOf(',');
+  const comma = compact.indexOf(',');
   if (comma < 0) {
     return null;
   }
-  const meta = trimmed.slice(5, comma).toLowerCase();
-  const rawPayload = trimmed.slice(comma + 1).replace(/\s+/g, '');
-  let payload = rawPayload;
+  const meta = compact.slice(5, comma).toLowerCase();
+  let payload = compact.slice(comma + 1);
   try {
-    payload = decodeURIComponent(rawPayload);
+    payload = decodeURIComponent(payload);
   } catch {
     // 未做百分号编码的链接按原样使用
   }
+  if (!meta.includes(';base64')) {
+    return payload;
+  }
+  // 容忍 URL-safe base64 与复制时丢失的 = 填充
+  payload = payload.replace(/-/g, '+').replace(/_/g, '/');
+  const remainder = payload.length % 4;
+  if (remainder === 1) {
+    return null;
+  }
+  if (remainder > 1) {
+    payload += '='.repeat(4 - remainder);
+  }
   try {
-    if (!meta.includes(';base64')) {
-      return payload;
-    }
     const binary = atob(payload);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) {
       bytes[i] = binary.charCodeAt(i);
     }
-    return new TextDecoder('utf-8').decode(bytes);
+    const text = new TextDecoder('utf-8').decode(bytes);
+    // 完整的结果 CSV 至少应包含一行表头和一个逗号；否则视为链接被截断
+    if (!text.includes(',') || !text.includes('\n')) {
+      return null;
+    }
+    return text;
   } catch {
     return null;
   }
