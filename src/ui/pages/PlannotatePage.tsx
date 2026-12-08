@@ -476,8 +476,8 @@ export function PlannotatePage(): JSX.Element {
         notify(
           gpT(
             'gp.plann.badLink',
-            '链接不完整或已损坏：请重新复制完整的 data: 链接（不要从聊天记录中间截取）',
-            'The link is incomplete or corrupted; copy the full data: link again (do not copy from a chat excerpt)',
+            '链接不完整或已损坏：请重新复制完整的 data: 链接',
+            'The link is incomplete or corrupted; copy the full data: link again',
           ),
         );
         return;
