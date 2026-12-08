@@ -6,6 +6,7 @@
  */
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DownloadIcon from '@mui/icons-material/Download';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -30,6 +31,10 @@ import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 import type { FeatureType } from '../../types';
+import {
+  exportFeatureLibraryExcel,
+  exportFeatureLibraryFasta,
+} from '../featureLibraryFileActions';
 import BottomSheet from '../components/BottomSheet';
 
 export interface FeatureLibraryManagerSheetProps {
@@ -61,6 +66,7 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
   const language = useUiStore((state) => state.language);
   const showToast = useUiStore((state) => state.showToast);
   const openConfirm = useUiStore((state) => state.openConfirm);
+  const exportLineWidth = useUiStore((state) => state.settings.exportLineWidth);
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const custom = useFeatureLibraryStore((state) => state.custom);
@@ -249,6 +255,24 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
     return language === 'zh' ? meta.zh : meta.en;
   };
 
+  const runExport = async (kind: 'xlsx' | 'fasta'): Promise<void> => {
+    try {
+      if (allEntries.length === 0) {
+        showToast({ message: T('gp.autoLib.emptyLib', '标签库为空', 'Tag library is empty') });
+        return;
+      }
+      if (kind === 'xlsx') {
+        await exportFeatureLibraryExcel(allEntries);
+      } else {
+        await exportFeatureLibraryFasta(allEntries, exportLineWidth);
+      }
+      showToast({ message: T('gp.autoLib.exported', '已导出', 'Exported') });
+    } catch (error) {
+      console.error('[gp:autoLib] export failed', error);
+      showToast({ message: T('gp.autoLib.exportFail', '导出失败', 'Export failed') });
+    }
+  };
+
   return (
     <BottomSheet
       open={props.open}
@@ -272,10 +296,24 @@ export function FeatureLibraryManagerSheet(props: FeatureLibraryManagerSheetProp
       <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mb: 1, lineHeight: 1.55 }}>
         {T(
           'gp.autoLib.hint',
-          '内置标签可修改名称、类型与序列（只影响本机，可随时恢复默认）；也可以新建自定义标签。长基因只需填写起始片段并开启「扩展到完整 ORF」。',
-          'Built-in tags are editable locally (restore defaults anytime). Custom tags can be added. For long genes, enter a partial sequence and enable “Extend to ORF”.',
+          '内置标签可修改名称、类型与序列（只影响本机，可随时恢复默认）；也可以新建自定义标签。长基因只需填写起始片段并开启「扩展到完整 ORF」。列表可导出为 Excel 或 FASTA。',
+          'Built-in tags are editable locally (restore defaults anytime). Custom tags can be added. For long genes, enter a partial sequence and enable “Extend to ORF”. The list can be exported as Excel or FASTA.',
         )}
       </Typography>
+
+      <Box sx={{ display: 'flex', gap: 1, mb: 1, flexWrap: 'wrap' }}>
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<DownloadIcon />}
+          onClick={() => void runExport('xlsx')}
+        >
+          Excel
+        </Button>
+        <Button size="small" variant="outlined" onClick={() => void runExport('fasta')}>
+          FASTA
+        </Button>
+      </Box>
 
       <TextField
         fullWidth

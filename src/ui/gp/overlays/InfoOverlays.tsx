@@ -16,7 +16,6 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { findAutoAnnotationCandidates, type AnnotationCandidate } from '../../../core/autoAnnotate';
 import { rangeLength, sliceRange } from '../../../core/coords';
 import { minPrimerMismatch } from '../../../core/approxMatch';
 import { formatDateTime, formatGc, formatLength, formatRange, groupThousands } from '../../../core/format';
@@ -30,18 +29,14 @@ import {
 import { gcContent } from '../../../core/seq';
 import { calculateTm } from '../../../core/tm';
 import { gpT } from '../../../i18n/gp';
-import { featureColorFor } from '../../../io/colorMap';
 import { writeClipboard } from '../../../native/clipboard';
 import { useAnalysisStore } from '../../../store/analysisStore';
 import { useDocStore } from '../../../store/docStore';
-import { activeFeatureEntries, useFeatureLibraryStore } from '../../../store/featureLibraryStore';
 import { usePrimerLibraryStore } from '../../../store/primerLibraryStore';
 import { saveUniversalPrimerToLibrary } from '../../../store/primerSync';
 import { useUiStore } from '../../../store/uiStore';
-import { useThemeMode } from '../../../theme/ThemeProvider';
 import type { Feature, Primer } from '../../../types';
-import AutoAnnotateDialog from '../../dialogs/AutoAnnotateDialog';
-import { exportFeatureTableExcel, exportFeatureTableFasta } from '../../featureFileActions';
+import { openAutoAnnotatePreview } from '../../autoAnnotatePreview';
 import { gpFeatureColor } from '../gp';
 import { closeOverlay, openOverlay } from './actions';
 import {
@@ -208,15 +203,9 @@ export function AnnotationsOverlay({
   const setFocusBase = useUiStore((s) => s.setFocusBase);
   const setHighlight = useUiStore((s) => s.setHighlight);
   const showToast = useUiStore((s) => s.showToast);
-  const { resolvedMode } = useThemeMode();
-  const libraryCustom = useFeatureLibraryStore((s) => s.custom);
-  const libraryDisabled = useFeatureLibraryStore((s) => s.disabledBuiltinIds);
-  const libraryOverrides = useFeatureLibraryStore((s) => s.builtinOverrides);
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<TableRow | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [autoOpen, setAutoOpen] = useState(false);
-  const [autoCandidates, setAutoCandidates] = useState<AnnotationCandidate[]>([]);
   const primerLibrary = usePrimerLibraryStore((state) => state.entries);
   const universalLibraries = usePrimerLibraryStore((state) => state.universal);
   const [primerAutoOpen, setPrimerAutoOpen] = useState(false);
@@ -226,59 +215,9 @@ export function AnnotationsOverlay({
   const [universalCandidates, setUniversalCandidates] = useState<UniversalPrimerMatch[]>([]);
   const [universalPicked, setUniversalPicked] = useState<Set<string>>(new Set());
   const [universalChoice, setUniversalChoice] = useState<Record<string, number>>({});
-  const exportLineWidth = useUiStore((state) => state.settings.exportLineWidth);
   const isPrimers = mode === 'primers';
   const universalKey = (item: UniversalPrimerMatch): string =>
     `${item.sequence}|${item.start}|${item.strand}`;
-
-  /** 用当前启用的标签库扫描全序列，打开勾选确认 */
-  const runAutoAnnotate = (): void => {
-    if (doc === null) {
-      return;
-    }
-    const entries = activeFeatureEntries({
-      custom: libraryCustom,
-      disabledBuiltinIds: libraryDisabled,
-      builtinOverrides: libraryOverrides,
-    });
-    const found = findAutoAnnotationCandidates({
-      sequence: doc.sequence,
-      topology: doc.topology,
-      features: doc.features,
-      entries,
-    });
-    setAutoCandidates(found);
-    setAutoOpen(true);
-  };
-
-  /** 把勾选的候选写成标注（一次提交，可整体撤销） */
-  const applyAutoAnnotate = (picked: AnnotationCandidate[]): void => {
-    if (doc === null || picked.length === 0) {
-      return;
-    }
-    useDocStore.getState().addFeatures(
-      picked.map((candidate) => ({
-        name: candidate.name,
-        type: candidate.type,
-        start: candidate.start,
-        end: candidate.end,
-        strand: candidate.strand,
-        color: featureColorFor(candidate.type, resolvedMode),
-        colorSource: 'default' as const,
-        note: candidate.note,
-        qualifiers: {},
-        fromFile: false,
-      })),
-    );
-    setAutoOpen(false);
-    showToast({
-      message: gpT(
-        'gp.auto.added',
-        `已添加 ${picked.length} 个标注`,
-        `${picked.length} feature(s) added`,
-      ),
-    });
-  };
 
   /** 引物库自动注释：扫描全序列，打开勾选确认 */
   const runPrimerLibraryAnnotate = (): void => {
@@ -427,32 +366,6 @@ export function AnnotationsOverlay({
 
   const q = query.trim().toLowerCase();
   const rows = q.length === 0 ? all : all.filter((r) => r.name.toLowerCase().includes(q));
-
-  /** 标注表导出（选中优先，否则导出全部） */
-  const runFeatureExport = async (kind: 'xlsx' | 'fasta'): Promise<void> => {
-    if (doc === null) {
-      return;
-    }
-    const chosenRows = selected.size > 0 ? all.filter((row) => selected.has(row.id)) : rows;
-    const features = chosenRows
-      .map((row) => row.feature)
-      .filter((feature): feature is Feature => feature !== undefined);
-    if (features.length === 0) {
-      showToast({ message: gpT('gp.auto.exportEmpty', '没有可导出的标注', 'No features to export') });
-      return;
-    }
-    try {
-      if (kind === 'xlsx') {
-        await exportFeatureTableExcel(doc, features);
-      } else {
-        await exportFeatureTableFasta(doc, features, exportLineWidth);
-      }
-      showToast({ message: gpT('gp.common.exported', '已导出', 'Exported') });
-    } catch (error) {
-      console.error('[gp:featureExport] failed', error);
-      showToast({ message: gpT('gp.toast.exportFailed', '导出失败', 'Export failed') });
-    }
-  };
 
   // 长按引物箭头进入：直接展示该引物详情（表格仍在，返回即可看到全表）
   const lastFocusRef = useRef<string | null>(null);
@@ -1090,52 +1003,27 @@ export function AnnotationsOverlay({
             </ButtonBase>
           </>
         ) : (
-          <>
-            <ButtonBase
-              onClick={runAutoAnnotate}
-              disabled={doc === null}
-              sx={{
-                flex: '0 0 auto',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 0.5,
-                minHeight: 32,
-                px: 1,
-                borderRadius: '8px',
-                border: `1px solid ${p.blue}`,
-                color: p.blue,
-                fontSize: 12,
-                fontWeight: 700,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              <AutoAwesomeIcon sx={{ fontSize: 16 }} />
-              {gpT('gp.auto.button', '自动注释', 'Auto-annotate')}
-            </ButtonBase>
-            {[
-              { label: 'Excel', kind: 'xlsx' as const },
-              { label: 'FASTA', kind: 'fasta' as const },
-            ].map((action) => (
-              <ButtonBase
-                key={action.label}
-                onClick={() => void runFeatureExport(action.kind)}
-                disabled={all.length === 0}
-                sx={{
-                  flex: '0 0 auto',
-                  minHeight: 32,
-                  px: 0.9,
-                  borderRadius: '8px',
-                  border: `1px solid ${p.border}`,
-                  color: p.text,
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {action.label}
-              </ButtonBase>
-            ))}
-          </>
+          <ButtonBase
+            onClick={openAutoAnnotatePreview}
+            disabled={doc === null}
+            sx={{
+              flex: '0 0 auto',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 0.5,
+              minHeight: 32,
+              px: 1,
+              borderRadius: '8px',
+              border: `1px solid ${p.blue}`,
+              color: p.blue,
+              fontSize: 12,
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <AutoAwesomeIcon sx={{ fontSize: 16 }} />
+            {gpT('gp.auto.button', '自动注释', 'Auto-annotate')}
+          </ButtonBase>
         )}
       </Box>
 
@@ -1352,15 +1240,6 @@ export function AnnotationsOverlay({
           ))}
         </Box>
       )}
-
-      <AutoAnnotateDialog
-        open={autoOpen}
-        candidates={autoCandidates}
-        seqLength={doc?.seqLength ?? 0}
-        topology={doc?.topology ?? 'linear'}
-        onClose={() => setAutoOpen(false)}
-        onConfirm={applyAutoAnnotate}
-      />
 
       <Dialog open={primerAutoOpen} onClose={() => setPrimerAutoOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>{gpT('gp.primerLib.autoTitle', '引物库自动注释', 'Annotate from primer library')}</DialogTitle>

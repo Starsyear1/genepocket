@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "2.3.9",
+      "tag": "v2.3.9",
+      "body": "### 自动注释标签管理\n- 标签库支持整库导出为 Excel（.xlsx）与 FASTA，含名称、类型、分类、检索序列、序列长度、扩展 ORF、来源、启用状态与备注。\n- FASTA 导出按设置中的换行宽度输出（可选不换行）。\n\n### 自动注释\n- 序列页「自动标注全序列」与图谱区「自动注释」统一为同一个候选弹窗：按分类列出候选元件，默认全不选，勾选后一次写入。\n\n### 工具页\n- 「在线深度注释（pLannotate）」卡片移入「序列分析」分组首位。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.9",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.9/GenePocket-2.3.9.apk"
+    },
+    {
       "version": "2.3.8",
       "tag": "v2.3.8",
       "body": "### 在线深度注释（pLannotate）\n- CSV 中与当前序列差异超过 5% 的条目直接跳过，不再进入预览，也不允许手动勾选。\n- 预览只保留可用条目；仍显示 Feature、percent identity、percent match length。\n\n### 自动注释\n- 标签管理移除「加载更多」分页，搜索结果与完整列表直接显示；搜索框仍显示条目总数。",

@@ -1,6 +1,6 @@
 /**
- * 更多菜单（顶部 ⋯）——共 20 项、3 组。
- * 第 1 组 9 项文件操作、第 2 组 8 项编辑、第 3 组 3 项注释。
+ * 更多菜单（顶部 ⋯）——共 19 项、3 组。
+ * 第 1 组 9 项文件操作、第 2 组 8 项编辑、第 3 组 2 项注释。
  */
 import AddIcon from '@mui/icons-material/Add';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -25,8 +25,8 @@ import { gpT } from '../../../i18n/gp';
 import { exportSequenceDocument } from '../../../io/sequenceDocument';
 import { useDocStore } from '../../../store/docStore';
 import { useUiStore } from '../../../store/uiStore';
+import { openAutoAnnotatePreview } from '../../autoAnnotatePreview';
 import {
-  autoAnnotate,
   closeOverlay,
   copySelection,
   cutRange,
@@ -263,7 +263,7 @@ export function MoreMenuOverlay(props: MoreMenuOverlayProps): JSX.Element {
         {/* 第 3 组：注释（3 项） */}
         {row('addPrimer', <ArrowForwardIcon sx={{ fontSize: 17 }} />, gpT('gp.menu.addPrimer', '添加引物', 'Add primer'), run(() => openOverlay('primerEditor', { range })))}
         {row('addFeature', <AddIcon sx={{ fontSize: 17 }} />, gpT('gp.menu.addFeature', '添加标注', 'Add feature'), run(() => openOverlay('featureEditor', { range })))}
-        {row('autoAnnotate', <AutoAwesomeIcon sx={{ fontSize: 17 }} />, gpT('gp.menu.autoAnnotate', '自动标注全序列', 'Auto-annotate whole sequence'), run(autoAnnotate))}
+        {row('autoAnnotate', <AutoAwesomeIcon sx={{ fontSize: 17 }} />, gpT('gp.menu.autoAnnotate', '自动标注全序列', 'Auto-annotate whole sequence'), run(openAutoAnnotatePreview))}
       </Box>
     </OverlayFrame>
   );

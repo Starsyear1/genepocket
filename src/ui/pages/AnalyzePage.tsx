@@ -49,6 +49,16 @@ export function AnalyzePage(): JSX.Element {
   /** 序列分析：需要当前打开的序列才能使用 */
   const sequenceCards: CardDef[] = [
     {
+      page: 'plannotate',
+      icon: <CloudUploadIcon />,
+      title: gpT('gp.plann.card.title', '在线深度注释（pLannotate）', 'Online deep annotation (pLannotate)'),
+      body: gpT(
+        'gp.plann.card.body',
+        '上传序列到 pLannotate 网页，再把结果 CSV 导回本应用',
+        'Upload to the pLannotate website, then import its CSV back',
+      ),
+    },
+    {
       page: 'enzyme',
       // 与图谱页「酶切位点」一致，直接用 MUI 剪刀图标
       icon: <ContentCutIcon />,
@@ -119,16 +129,6 @@ export function AnalyzePage(): JSX.Element {
       icon: <ViewModuleIcon />,
       title: gpT('gp.aacode.card.title', '氨基酸编码表', 'Amino Acid Code Table'),
       body: gpT('gp.aacode.card.body', '单字母/三字母/密码子/分子量/等电点速查', 'Letter / 3-letter / codons / MW / pI reference'),
-    },
-    {
-      page: 'plannotate',
-      icon: <CloudUploadIcon />,
-      title: gpT('gp.plann.card.title', '在线深度注释（pLannotate）', 'Online deep annotation (pLannotate)'),
-      body: gpT(
-        'gp.plann.card.body',
-        '上传序列到 pLannotate 网页，再把结果 CSV 导回本应用',
-        'Upload to the pLannotate website, then import its CSV back',
-      ),
     },
     {
       page: 'gibson',

@@ -36,6 +36,7 @@ import { useUiStore } from '../store/uiStore';
 import { useThemeMode } from '../theme/ThemeProvider';
 import { tokensFor } from '../theme/tokens';
 import ConfirmDialog from './components/ConfirmDialog';
+import { AutoAnnotatePreviewHost } from './dialogs/AutoAnnotateDialog';
 import FastaRecordPicker from './dialogs/FastaRecordPicker';
 import StoragePermissionPrompt from './components/StoragePermissionPrompt';
 import Toast from './components/Toast';
@@ -415,6 +416,7 @@ export function AppShell(): JSX.Element {
       <TabBar value={tab} onChange={setTab} dots={{ more: updateDot }} />
 
       <GpOverlays />
+      <AutoAnnotatePreviewHost />
 
       <Toast
         open={toast.open}

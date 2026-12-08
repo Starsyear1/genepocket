@@ -19,7 +19,6 @@ import {
   applyPaintReset,
   applyReplace,
 } from '../../../core/edits';
-import { findOrfs, orfLabel } from '../../../core/orfs';
 import { gpT } from '../../../i18n/gp';
 import { baseNameOf } from '../../../io/naming';
 import { formatCopyText, writeClipboard } from '../../../native/clipboard';
@@ -450,43 +449,6 @@ export function makeFeature(draft: FeatureDraftLike): Omit<Feature, 'id'> {
     qualifiers: {},
     fromFile: false,
   };
-}
-
-/** 自动标注全序列：六框 ORF → CDS 标注（一次 commit，可整体撤销） */
-export function autoAnnotate(): void {
-  const doc = useDocStore.getState().current;
-  if (doc === null) {
-    notify(gpT('gp.common.noDoc', '请先打开一个序列文件', 'Open a sequence file first'));
-    return;
-  }
-  const orfs = findOrfs(doc.sequence, {
-    minAa: 50,
-    circular: doc.topology === 'circular',
-  }).slice(0, 30);
-  if (orfs.length === 0) {
-    notify(gpT('gp.toast.autoAnnotateEmpty', '未找到可标注的 ORF', 'No ORF to annotate'));
-    return;
-  }
-  const added: Feature[] = orfs.map((orf, i) => ({
-    ...makeFeature({
-      name: orfLabel(orf),
-      type: 'cds',
-      start: orf.start,
-      end: orf.end,
-      strand: orf.strand,
-      note: gpT('gp.feature.autoNote', '自动标注 ORF', 'Auto-annotated ORF'),
-    }),
-    id: `f-auto-${Date.now().toString(36)}-${i}`,
-  }));
-  useDocStore.getState().commit({
-    seqStart: 0,
-    seqDeleteCount: 0,
-    seqInsert: '',
-    features: [...doc.features, ...added],
-    primers: doc.primers,
-    label: 'history.feature.add',
-  });
-  notify(gpT('gp.toast.autoAnnotated', '已自动标注', 'Auto-annotated'));
 }
 
 /** 环状坐标取模 */

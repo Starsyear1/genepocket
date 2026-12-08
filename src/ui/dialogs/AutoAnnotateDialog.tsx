@@ -18,6 +18,9 @@ import type { AnnotationCandidate } from '../../core/autoAnnotate';
 import { formatRange } from '../../core/format';
 import { FEATURE_LIB_CATEGORIES, featureLibCategoryMeta } from '../../data/featureLibrary';
 import { gpT } from '../../i18n/gp';
+import { featureColorFor } from '../../io/colorMap';
+import { useAutoAnnotatePreviewStore } from '../../store/autoAnnotatePreviewStore';
+import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
@@ -227,6 +230,57 @@ export function AutoAnnotateDialog(props: AutoAnnotateDialogProps): JSX.Element 
         </Button>
       </Box>
     </Dialog>
+  );
+}
+
+/** 全局自动注释预览：序列页与图谱区共用 */
+export function AutoAnnotatePreviewHost(): JSX.Element | null {
+  const { resolvedMode } = useThemeMode();
+  const doc = useDocStore((state) => state.current);
+  const open = useAutoAnnotatePreviewStore((state) => state.open);
+  const candidates = useAutoAnnotatePreviewStore((state) => state.candidates);
+  const close = useAutoAnnotatePreviewStore((state) => state.close);
+
+  if (!open || doc === null) {
+    return null;
+  }
+
+  const confirm = (picked: AnnotationCandidate[]): void => {
+    if (picked.length > 0) {
+      useDocStore.getState().addFeatures(
+        picked.map((candidate) => ({
+          name: candidate.name,
+          type: candidate.type,
+          start: candidate.start,
+          end: candidate.end,
+          strand: candidate.strand,
+          color: featureColorFor(candidate.type, resolvedMode),
+          colorSource: 'default' as const,
+          note: candidate.note,
+          qualifiers: {},
+          fromFile: false,
+        })),
+      );
+    }
+    close();
+    useUiStore.getState().showToast({
+      message: gpT(
+        'gp.auto.added',
+        `已添加 ${picked.length} 个标注`,
+        `${picked.length} feature(s) added`,
+      ),
+    });
+  };
+
+  return (
+    <AutoAnnotateDialog
+      open
+      candidates={candidates}
+      seqLength={doc.seqLength}
+      topology={doc.topology}
+      onClose={close}
+      onConfirm={confirm}
+    />
   );
 }
 
