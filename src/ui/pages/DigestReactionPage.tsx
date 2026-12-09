@@ -3,7 +3,7 @@
  *
  * 输入模板 DNA 浓度与「体积 / 质量」二选一，总体积按 10× Buffer 计算；
  * 每个酶可二选一输入：酶浓度 + U/μg，或直接 μL/μg。输出完整反应体系并用水补足。
- * 商品酶含 50% 甘油，体系甘油 > 10% 时提示星号活性风险。
+ * 商品酶含 50% 甘油，体系甘油 > 5% 时提示星号活性风险。
  * 「应用」后保存到历史记录，可载入修改、重命名、删除。
  */
 import AddIcon from '@mui/icons-material/Add';
@@ -664,8 +664,8 @@ export function DigestReactionPage(): JSX.Element {
               <Typography sx={{ fontSize: 11.5, fontWeight: 700, color: p.danger }}>
                 {T(
                   'gp.digest.glycerolWarn',
-                  '甘油超过 10%，可能产生星号活性：建议减少酶用量或放大反应体系。',
-                  'Glycerol above 10% may cause star activity: reduce enzyme volume or scale up the reaction.',
+                  '甘油超过 5%，可能产生星号活性：建议减少酶用量或放大反应体系。',
+                  'Glycerol above 5% may cause star activity: reduce enzyme volume or scale up the reaction.',
                 )}
               </Typography>
             </Box>

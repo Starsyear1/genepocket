@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "2.4.5",
+      "tag": "v2.4.5",
+      "body": "### Restriction Digest Calculator\n- Lowered the star-activity warning threshold from 10% to 5% glycerol: a reaction system above 5% glycerol now warns about possible star activity.\n\n### Localization\n- The GitHub README and changelog are now in English; the Chinese versions remain available as `README.zh.md` and `CHANGELOG.zh.md`.",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.5",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.5/GenePocket-2.4.5.apk"
+    },
+    {
       "version": "2.4.4",
       "tag": "v2.4.4",
       "body": "### 通用计算器\n- 修复离开计算器时未弹「有未保存的设置」的问题：二级页之间的直接跳转现在也会经过离开守卫。\n- 连接反应、DpnI、酶切反应三个计算器保存时一律新建历史记录，不再覆盖已有记录。\n- 保存对话框统一提示「不会覆盖已有记录」，默认名称按记录数递增。\n- 计算器历史改为应用启动时从磁盘载入，记录全局保存，不随打开的序列变化。\n- 连接反应计算器的「加样体积」改为显示各组分实际加入的摩尔数（pmol，按 1 bp ≈ 660 g/mol 估算并标注 ≈），原液摩尔浓度移到载体 / 片段卡片上显示，避免误读成配比错误。\n- 历史记录入口统一为顶栏图标：无记录灰色、有记录蓝色；连接反应、DpnI、酶切反应计算器与酶切页移除重复的文字入口。\n\n### 多语言\n- 英文界面完整性：使用说明、更新日志、更新说明全部提供英文版，英文模式下不再出现中文。\n- 内置数据里的中文文案（供应商名、Buffer 说明、氨基酸名称、导出表头等）改为按界面语言显示。",

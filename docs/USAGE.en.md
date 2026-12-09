@@ -1,6 +1,6 @@
 # GenePocket User Guide
 
-**Version 2.4.4 | Android 8.0+ | Offline-first | Chinese / English**
+**Version 2.4.5 | Android 8.0+ | Offline-first | Chinese / English**
 
 GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.gb` / `.fasta` / `.dna` files, view sequences, view maps, find restriction sites, design primers, and compare sequencing results against a reference plasmid. It is designed for the "standing at the bench with a pipette in hand" scenario: one-handed portrait use, large buttons, usable without a network.
 
@@ -34,7 +34,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 1.2 Installation and Upgrade
 
-1. Download `GenePocket-2.4.4.apk` and tap to install;
+1. Download `GenePocket-2.4.5.apk` and tap to install;
 2. On first install you must allow "Install unknown apps" (the normal prompt for a self-signed APK);
 3. Installing over an existing version upgrades it, keeping your files and settings; downgrading requires uninstalling first;
 4. After that you can get new versions directly in the app under "Settings → Check for updates" (see 1.4).
@@ -323,7 +323,7 @@ Enter the template DNA concentration (ng/µL), choose volume or mass (the other 
 
 Results are listed as "template DNA + 10× Buffer + each enzyme + ddH2O to top up": 10× Buffer = total volume ÷ 10; water = total volume − DNA − Buffer − total enzymes.
 
-- Commercial enzyme storage buffers contain 50% glycerol, and the glycerol percentage is shown in the results; above 10% a star-activity risk warning appears, which you can use to reduce enzyme amounts or scale up the system.
+- Commercial enzyme storage buffers contain 50% glycerol, and the glycerol percentage is shown in the results; above 5% a star-activity risk warning appears, which you can use to reduce enzyme amounts or scale up the system.
 - If DNA / Buffer / enzymes together exceed the total volume, an adjustment hint appears, and water is never shown as a negative number.
 - Like the DpnI calculator, it supports "Apply" (a new record each time, never overwriting), loading history for editing, renaming and batch deletion; the save file is also `saved-calculations.json`.
 

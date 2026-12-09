@@ -36,26 +36,24 @@ describe('酶切生化反应计算', () => {
     expect(result.waterVolume).toBeCloseTo(3, 10);
   });
 
-  it('甘油超过 10% 提示星号活性风险', () => {
+  it('甘油超过 5% 提示星号活性风险', () => {
     const result = computeDigestReaction({
       dnaConc: 50,
       dnaMass: 0.2,
       totalVolume: 10,
-      enzymes: [
-        { id: 'e1', mode: 'volume', ulPerUg: 5 },
-        { id: 'e2', mode: 'volume', ulPerUg: 5 },
-      ],
+      enzymes: [{ id: 'e1', mode: 'volume', ulPerUg: 5 }],
     });
-    // 0.2 μg × 5 μL/μg × 2 个酶 = 2 μL 酶液 → 1 μL 甘油 / 10 μL = 10%
-    expect(result.glycerolPercent).toBeCloseTo(10, 10);
+    // 0.2 μg × 5 μL/μg = 1 μL 酶液 → 0.5 μL 甘油 / 10 μL = 5%
+    expect(result.glycerolPercent).toBeCloseTo(5, 10);
     expect(result.glycerolRisk).toBe(false);
     const over = computeDigestReaction({
       dnaConc: 50,
       dnaMass: 0.3,
       totalVolume: 10,
-      enzymes: [{ id: 'e1', mode: 'volume', ulPerUg: 10 }],
+      enzymes: [{ id: 'e1', mode: 'volume', ulPerUg: 5 }],
     });
-    expect(over.glycerolPercent).toBeCloseTo(15, 10);
+    // 0.3 μg × 5 μL/μg = 1.5 μL 酶液 → 0.75 μL 甘油 / 10 μL = 7.5%
+    expect(over.glycerolPercent).toBeCloseTo(7.5, 10);
     expect(over.glycerolRisk).toBe(true);
   });
 

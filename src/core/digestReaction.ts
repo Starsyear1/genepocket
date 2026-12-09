@@ -6,7 +6,7 @@
  * - 酶浓度（U/mL 或 U/μL）+ 酶量比（U/μg）
  * - 直接给 μL/μg
  *
- * 商品酶保存液含 50% 甘油；反应体系里甘油超过 10% 容易产生星号活性，
+ * 商品酶保存液含 50% 甘油；反应体系里甘油超过 5% 就容易产生星号活性，
  * 因此结果里同时给出甘油占比与风险标记。
  */
 import { toUnitPerUl, type DpniConcUnit } from './dpni';
@@ -57,7 +57,7 @@ export interface DigestReactionResult {
   enzymeVolume: number;
   /** 甘油占反应体系百分比（酶液按 50% 甘油计） */
   glycerolPercent: number | null;
-  /** 甘油 > 10%，有星号活性风险 */
+  /** 甘油 > 5%，有星号活性风险 */
   glycerolRisk: boolean;
   /** DNA + Buffer + 酶总量超过总体积 */
   overVolume: boolean;
@@ -126,7 +126,7 @@ export function computeDigestReaction(input: DigestReactionInput): DigestReactio
     waterVolume: allValid ? Math.max(0, water) : null,
     enzymeVolume: enzymeVolumeTotal,
     glycerolPercent,
-    glycerolRisk: allValid && glycerolPercent > 10,
+    glycerolRisk: allValid && glycerolPercent > 5,
     overVolume: allValid && water < 0,
   };
 }

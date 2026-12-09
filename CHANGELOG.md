@@ -1,1938 +1,1953 @@
-# GenePocket 更新日志
+# GenePocket Changelog
 
-> 版本按时间倒序排列，最新版本在最上面；只写版本号，不标注日期。
-> 每个新增功能都会同步写入应用内的「使用说明」（`docs/USAGE.md`）。
+**English** | [简体中文](CHANGELOG.zh.md)
+
+> Versions are listed in reverse chronological order, newest first; only version numbers are given, without dates.
+> Every new feature is also written into the in-app "Usage Guide" (`docs/USAGE.md`).
 
 ---
 
+## 2.4.5
+
+### Restriction Digest Calculator
+
+- Lowered the star-activity warning threshold from 10% to 5% glycerol: a reaction system above 5% glycerol now warns about possible star activity.
+
+### Localization
+
+- The GitHub README and changelog are now in English; the Chinese versions remain available as `README.zh.md` and `CHANGELOG.zh.md`.
+
 ## 2.4.4
 
-### 通用计算器
+### General Calculator
 
-- 修复离开计算器时未弹「有未保存的设置」的问题：二级页之间的直接跳转现在也会经过离开守卫。
-- 连接反应、DpnI、酶切反应三个计算器保存时**一律新建历史记录，不再覆盖**已有记录。
-- 保存对话框统一提示「不会覆盖已有记录」，默认名称按记录数递增。
-- 计算器历史改为应用启动时从磁盘载入，记录全局保存，不随打开的序列变化。
-- 连接反应计算器的「加样体积」改为显示各组分实际加入的摩尔数（pmol，按 1 bp ≈ 660 g/mol 估算并标注 ≈），原液摩尔浓度移到载体 / 片段卡片上显示，避免误读成配比错误。
-- 历史记录入口统一为顶栏图标：无记录灰色、有记录蓝色；连接反应、DpnI、酶切反应计算器与酶切页移除重复的文字入口。
+- Fixed the missing "You have unsaved settings" prompt when leaving the calculator: direct jumps between secondary pages now also pass through the leave guard.
+- When saving in the Ligation, DpnI, and Restriction Digest calculators, a **new history record is always created instead of overwriting** an existing record.
+- The save dialog now uniformly states "existing records will not be overwritten", and the default name increments with the record count.
+- Calculator history is now loaded from disk at app startup and stored globally; it no longer changes with the opened sequence.
+- In the Ligation calculator, "Loading volume" now shows the actual number of moles (pmol) of each component added (estimated at 1 bp ≈ 660 g/mol, marked with ≈); the stock molar concentration has moved onto the Vector / Fragment cards so it is not misread as a wrong ratio.
+- The history entry point is now a single top-bar icon: gray when there are no records, blue when there are; the Ligation, DpnI, and Restriction Digest calculators and the digestion page had their duplicate text entries removed.
 
-### 多语言
+### Localization
 
-- 英文界面完整性：使用说明、更新日志、更新说明全部提供英文版，英文模式下不再出现中文。
-- 内置数据里的中文文案（供应商名、Buffer 说明、氨基酸名称、导出表头等）改为按界面语言显示。
+- English UI completeness: the Usage Guide, changelog, and release notes now all have English versions; English mode no longer shows Chinese text.
+- Chinese strings in built-in data (supplier names, buffer notes, amino-acid names, export headers, etc.) now follow the UI language.
 
 ## 2.4.3
 
-### 在线深度注释（pLannotate）
+### Online Deep Annotation (pLannotate)
 
-- 导入 CDS 时，若区间外侧沿基因方向紧邻终止密码子（TAA / TAG / TGA），自动把该密码子纳入注释区间。
-- 导入的 CDS 默认开启氨基酸翻译，包括被显示为「抗性基因」等类型的基因，翻译会在终止处显示 `*`。
-- 非 CDS 条目（启动子、ori 等）不会被延长区间。
+- When importing a CDS, if a stop codon (TAA / TAG / TGA) lies immediately outside the interval along the gene direction, that codon is automatically included in the annotation interval.
+- Imported CDSs have amino-acid translation enabled by default, including genes displayed as types such as "resistance gene"; the translation shows `*` at the stop.
+- Non-CDS entries (promoters, ori, etc.) will not have their intervals extended.
 
 ## 2.4.2
 
-### 在线深度注释（pLannotate）
+### Online Deep Annotation (pLannotate)
 
-- 导入结果的详情行不再用省略号截断：`Match length` 精简为 `Match`，匹配度与数据库自动换行完整显示。
-- 下载链接解码更健壮：自动忽略复制带入的引号/换行，容忍缺失的 `=` 填充与 URL-safe base64。
-- 链接确实不完整或损坏时，明确提示「链接不完整或已损坏」，不再笼统显示解析失败。
+- The detail rows of the import result are no longer truncated with ellipses: `Match length` is shortened to `Match`, and the match identity and database wrap onto multiple lines to display in full.
+- Download link decoding is more robust: quotes/line breaks brought along by copy-paste are ignored automatically, and missing `=` padding as well as URL-safe base64 are tolerated.
+- When a link really is incomplete or corrupted, the app now clearly reports "The link is incomplete or corrupted" instead of a generic parse failure.
 
 ## 2.4.1
 
-### 在线深度注释（pLannotate）
+### Online Deep Annotation (pLannotate)
 
-- 导入结果以「粘贴下载链接（data:）」为主入口，选择 CSV 文件改为次要入口。
-- 结果预览不再显示 percent identity，只保留 percent match length；非 100% 条目直接显示实际匹配度百分比。
-- 页面只保留右上角一个 i 说明图标，移除卡片内的重复图标与底部说明块。
+- Import results now center on "Paste download link (data:)" as the primary entry, with choosing a CSV file as a secondary entry.
+- The result preview no longer shows percent identity, keeping only percent match length; entries that are not 100% show their actual match percentage directly.
+- The page keeps only a single i info icon in the top-right corner; the duplicate icon inside the card and the bottom explanation block have been removed.
 
 ## 2.4.0
 
-### 在线深度注释（pLannotate）
+### Online Deep Annotation (pLannotate)
 
-- 新增「导入链接」：可直接粘贴 pLannotate 的下载链接，无需先保存文件。
-- 支持 `data:` 链接（CSV 以 base64 内嵌）：本地解码后直接进入导入预览，不联网、不受手机浏览器下载限制。
-- 支持 `http(s)` 直链：先下载再解析；`blob:` 链接会提示改用 `data:` 链接或 Chrome 下载。
-- 链接导入与文件导入共用同一套核对与勾选流程（坐标 / 序列核对、超过 5% 差异跳过、可整体撤销）。
+- Added "Import link": you can paste a pLannotate download link directly, with no need to save a file first.
+- Supports `data:` links (CSV embedded as base64): decoded locally and taken straight into the import preview, with no network access and no phone browser download limits.
+- Supports direct `http(s)` links: downloaded first, then parsed; for `blob:` links the app suggests using a `data:` link or downloading with Chrome.
+- Link import and file import share the same verification and selection flow (coordinate / sequence verification, skipping entries that differ by more than 5%, and full undo).
 
 ## 2.3.9
 
-### 自动注释标签管理
+### Auto-Annotation Tag Management
 
-- 标签库支持整库导出为 Excel（.xlsx）与 FASTA，列含名称、类型、分类、检索序列、序列长度、扩展 ORF、来源、启用状态与备注。
-- FASTA 导出按设置中的换行宽度输出（可选不换行）。
+- The tag library can be exported in full to Excel (.xlsx) and FASTA; the columns include name, type, category, search sequence, sequence length, extended ORF, source, enabled status, and notes.
+- FASTA export uses the line width from settings (wrapping can optionally be disabled).
 
-### 自动注释
+### Auto-Annotation
 
-- 序列页「⋯ → 自动标注全序列」与图谱区「自动注释」统一为同一个候选弹窗：扫描后按分类列出候选元件，默认全不选，勾选后一次写入。
+- "⋯ → Auto-annotate whole sequence" on the sequence page and "Auto-annotate" in the map area are unified into the same candidate dialog: after scanning, candidate elements are listed by category, none are selected by default, and all checked items are written at once.
 
-### 工具页
+### Tools Page
 
-- 「在线深度注释（pLannotate）」卡片移入「序列分析」分组首位，入口更直观。
+- The "Online deep annotation (pLannotate)" card has moved to the first position in the "Sequence analysis" group for a more intuitive entry point.
 
 ## 2.3.8
 
-### 在线深度注释（pLannotate）
+### Online Deep Annotation (pLannotate)
 
-- CSV 中与当前序列差异超过 5% 的条目直接跳过，不再进入预览，也不允许手动勾选，避免误导入。
-- 预览只保留可用条目；仍显示 Feature、Type、位置 / 链、percent identity、percent match length 与 database。
+- CSV entries that differ from the current sequence by more than 5% are skipped outright, no longer enter the preview, and cannot be checked manually, preventing erroneous imports.
+- The preview keeps only usable entries; it still shows Feature, Type, position / strand, percent identity, percent match length, and database.
 
-### 自动注释
+### Auto-Annotation
 
-- 标签管理移除「加载更多」分页，搜索结果与完整列表直接显示；搜索框仍显示条目总数。
+- Tag management has removed the "Load more" pagination; search results and the full list are shown directly, and the search box still displays the total number of entries.
 
 ## 2.3.7
 
-### 在线深度注释（pLannotate）
+### Online Deep Annotation (pLannotate)
 
-- 工具页新增「在线深度注释（pLannotate）」入口，带 i 图标分步说明：导出当前文件 FASTA、打开 pLannotate 官网、导入结果 CSV。
-- 支持导入 pLannotate 导出的 CSV：按 `start + length of found feature` 计算坐标，自动核对序列，预览勾选后写入标注。
-- 序列核对：DNA 同长度允许 ≤5% 差异；氨基酸序列优先按六框翻译比对；只有序列、percent identity、percent match length 全部 100% 的条目才默认勾选。
-- 预览弹窗显示 Feature、Type、位置 / 链、percent identity、percent match length 与 database，并标记「100% / 非 100% / 序列不一致」。
-- 同名且高度重叠的注释自动跳过；环状序列允许跨原点；整次导入可一步撤销。
-- 上传不限制文件类型（任意 FASTA / GenBank 均可）；序列只上传到 pLannotate 第三方服务器，应用本地不保存。
+- The Tools page has a new "Online deep annotation (pLannotate)" entry with a step-by-step i icon guide: export the current file as FASTA, open the pLannotate website, import the result CSV.
+- Supports importing the CSV exported by pLannotate: coordinates are calculated as `start + length of found feature`, the sequence is verified automatically, and annotations are written after checking items in the preview.
+- Sequence verification: DNA of the same length may differ by ≤5%; amino-acid sequences are compared preferentially via six-frame translation; only entries whose sequence, percent identity, and percent match length are all 100% are checked by default.
+- The preview dialog shows Feature, Type, position / strand, percent identity, percent match length, and database, and tags entries as "100% / not 100% / sequence mismatch".
+- Annotations with the same name and heavy overlap are skipped automatically; circular sequences may cross the origin; a whole import can be undone in one step.
+- Upload does not restrict file type (any FASTA / GenBank works); sequences are uploaded only to the pLannotate third-party server and are not stored locally by the app.
 
-### 自动注释
+### Auto-Annotation
 
-- 内置标签库从 106 条扩充到 1,383 条：新增 1,277 条公共特征，按序列去重，旧条目优先且不被覆盖。
-- 新增条目的 DNA 序列逐条校验一致（多段 feature 按段拼接）；名称、类型、分类与描述按通用规则重新整理。
-- 自动注释改为复用目标序列六框翻译并缓存基因片段，扩容后扫描速度不降反升。
-- 标签管理新增搜索与分页加载，避免一次渲染上千条。
+- The built-in tag library has grown from 106 to 1,383 entries: 1,277 new public features were added, deduplicated by sequence, with older entries taking precedence and never overwritten.
+- The DNA sequence of every new entry was verified for consistency one by one (multi-segment features were joined segment by segment); names, types, categories, and descriptions were reorganized according to the general rules.
+- Auto-annotation now reuses the six-frame translation of the target sequence and caches gene segments, so scanning became faster rather than slower after the expansion.
+- Tag management now has search and paginated loading to avoid rendering thousands of entries at once.
 
 ## 2.3.6
 
-### 氨基酸编码表
+### Amino Acid Codon Table
 
-- 新增搜索框，可匹配单字母、三字母、中英文名、DNA / RNA 密码子、类别、分子式、CAS 号、分子量与等电点。
-- 搜索结果可直接点击整行打开详情（化学结构、密码子、分子式、CAS、分子量、残基分子量、pI）。
-- 无匹配时显示空状态提示；搜索框支持一键清空。
+- Added a search box that can match one-letter codes, three-letter codes, Chinese and English names, DNA / RNA codons, category, molecular formula, CAS number, molecular weight, and isoelectric point.
+- Tapping anywhere on a result row opens its details directly (chemical structure, codons, molecular formula, CAS, molecular weight, residue molecular weight, pI).
+- An empty-state hint is shown when nothing matches; the search box supports one-tap clearing.
 
 ## 2.3.5
 
-### 设置
+### Settings
 
-- 导出换行宽度改为手动输入数字，范围 30–120，默认 60；新增「不换行」开关，开启后 FASTA / GenBank / 标注表 / 引物库导出均单行输出。
+- The export line width is now entered manually as a number, ranging from 30–120, default 60; a new "No wrapping" switch was added, and when enabled the FASTA / GenBank / annotation table / primer library exports are all output on a single line.
 
-### 检查更新
+### Check for Updates
 
-- 每次进入 App 都静默检查一次，不再受 24 小时限制。
-- GitHub API 失败时自动切换到 jsDelivr 上的 `update.json` 备源；两个源都失败时完全静默，不显示提示。
-- 单次请求超时提高到 15 秒，GitHub 主源最多尝试 2 次。
+- A silent check now runs every time the app starts, no longer limited to once every 24 hours.
+- When the GitHub API fails, the app automatically switches to the `update.json` backup source on jsDelivr; when both sources fail it stays completely silent with no prompt.
+- The per-request timeout has been raised to 15 seconds, and the GitHub primary source is tried up to 2 times.
 
 ## 2.3.4
 
-### 引物库
+### Primer Library
 
-- 引物库改为只读：移除新建、编辑、重命名与删除入口，名称与序列统一由导入文件自动收录。
-- 新增「查看位置」：点击来源文件或查看位置，跳转到该文件的序列视图并选中引物位置；同一序列在多个文件或多个位点出现时，弹窗列出全部位置供选择。
+- The primer library is now read-only: the create, edit, rename, and delete entries have been removed, and names and sequences are collected automatically from imported files.
+- Added "View location": tapping the source file or View location jumps to that file's sequence view and selects the primer position; when the same sequence appears in multiple files or at multiple sites, a dialog lists all positions to choose from.
 
-### 自动注释
+### Auto-Annotation
 
-- 已注释过的引物（按序列 + 结合位点判断，不比较名称）不再出现在自动注释候选中。
-- 通用引物与自定义引物库序列重复时视为已注释，不再弹出。
-- 自动注释（标签与引物）默认全不选，并新增全选 / 全不选 / 反选；其他带全选的操作也补充反选。
-- 通用引物跨库重复序列合并为一条候选：来源库叠加；名称冲突时由用户选择注释名称，详情页可切换显示来源名称。
+- Primers that have already been annotated (determined by sequence + binding site, without comparing names) no longer appear among the auto-annotation candidates.
+- When universal primers duplicate sequences in the custom primer library, they are treated as already annotated and no longer prompted.
+- Auto-annotation (tags and primers) now has nothing selected by default, with new Select all / Deselect all / Invert selection; other operations that offer select-all also gained invert selection.
+- Duplicate sequences of universal primers across libraries are merged into a single candidate: source libraries are stacked; when names conflict, the user chooses the annotation name, and the detail page can toggle which source name is shown.
 
-### 通用引物
+### Universal Primers
 
-- 通用引物只能在设置 → 通用引物库中编辑；序列视图中隐藏编辑与删除入口。
-- 导入提示不再包含具体测序公司示例。
+- Universal primers can only be edited in Settings → Universal primer library; the edit and delete entries are hidden in the sequence view.
+- The import hint no longer includes examples of specific sequencing companies.
 
-### 基因注释
+### Gene Annotation
 
-- 基因类标签支持氨基酸匹配：同义密码子可命中，首氨基酸不参与比较，终止密码子不限定种类，中间氨基酸必须完全一致。
-- 自动判断基因：长度为 3 的倍数、具有起始密码子（ATG/GTG/TTG）、终止密码子、内部无终止子且长度不过短。
-- 标注表支持导出 Excel 与 FASTA。
+- Gene-type tags support amino-acid matching: synonymous codons can hit, the first amino acid is not compared, the type of stop codon is not restricted, and internal amino acids must match exactly.
+- Automatic gene detection: the length is a multiple of 3, there is a start codon (ATG/GTG/TTG), there is a stop codon, there is no internal stop, and the length is not too short.
+- The annotation table supports export to Excel and FASTA.
 
-### 导出
+### Export
 
-- FASTA / GenBank / 标注表 / 引物库导出的换行宽度可由用户选择：50 / 60 / 70 / 80 / 100 / 120。
+- The line width for FASTA / GenBank / annotation table / primer library exports can be chosen by the user: 50 / 60 / 70 / 80 / 100 / 120.
 
 ## 2.3.3
 
-### 引物库
+### Primer Library
 
-- 设置 → 分子生物学新增「引物库」：自动读取文件页全部已导入序列中的引物，按「名称 + 序列」去重；每条显示序号、引物名称、引物序列（5'-3'）、引物长度、创建日期（年/月/日 时:分:秒）与来源序列。
-- 同一引物来自多个文件时来源叠加显示；创建日期取所有来源中最早的一个，最早来源删除后自动切换为次早来源。
-- 支持逐条编辑名称 / 序列、新建引物、批量重命名与批量删除；手动修改后创建日期更新为当前时间。
-- 支持导出 Excel（序号、引物名称、引物序列、引物长度、创建日期、来源序列）与 FASTA（仅引物名称 + 序列）。
-- 引物表新增「自动注释」：在正链与反向互补链上检索引物库的完全匹配位点，勾选后一次写入引物。
-- 手动添加引物命中引物库时，可勾选是否使用引物库条目；不使用则不能与引物库中的名称重复。
-- 删除序列中的引物时同步引物库来源；仅指向该文件的条目自动从引物库删除。
+- Settings → Molecular Biology has a new "Primer library": it automatically reads all primers from the sequences imported on the Files page, deduplicated by "name + sequence"; each entry shows the index, primer name, primer sequence (5'-3'), primer length, creation date (year/month/day hour:minute:second), and source sequence.
+- When the same primer comes from multiple files, the sources are stacked; the creation date is taken from the earliest of all sources, and when the earliest source is deleted it switches automatically to the next earliest.
+- Supports editing the name / sequence per entry, creating primers, batch renaming, and batch deletion; after manual modification the creation date is updated to the current time.
+- Supports exporting to Excel (index, primer name, primer sequence, primer length, creation date, source sequence) and FASTA (primer name + sequence only).
+- The primer table has a new "Auto-annotation": it searches the primer library for exact matches on the forward strand and the reverse-complement strand, and writes the primers in one go once checked.
+- When a manually added primer hits the primer library, you can choose whether to use the library entry; if you do not, its name must not duplicate a name in the primer library.
+- Deleting a primer from a sequence syncs the primer library sources; entries that point only to that file are removed from the primer library automatically.
 
-### 通用引物库
+### Universal Primer Library
 
-- 设置 → 分子生物学新增「通用引物库」：可导入多家测序公司的通用引物 Excel，每个库可自定义名称（如擎科、生工），并可在库内手动编辑、批量重命名 / 删除。
-- Excel 导入自动识别「引物名称 / 引物序列」所在工作表与列，会跳过「载体引物对应表」这类只有引物名的表格。
-- 引物表新增「通用引物」注释：显示「通用」标识，仅用于应用内查看，不写入 GenBank，也不会自动进入引物库。
-- 通用引物详情显示来源库，可一键保存到引物库；保存后仍保留通用引物能力。
-- 通用引物改名 / 删除会同步所有文件中的注释；通用引物库改名会同步更新所有注释显示的来源库名称。
+- Settings → Molecular Biology has a new "Universal primer library": universal primer Excel files from several sequencing companies can be imported, each library can have a custom name (e.g. Tsingke, Sangon), and entries can be edited manually or renamed / deleted in batch inside the library.
+- Excel import automatically identifies the worksheet and columns containing "primer name / primer sequence", and skips tables that only contain primer names, such as "vector primer correspondence tables".
+- The primer table has a new "Universal primer" annotation: it shows a "Universal" marker and is only used for viewing inside the app; it is not written to GenBank and does not automatically enter the primer library.
+- Universal primer details show the source library and can be saved to the primer library with one tap; after saving, the universal primer capability is retained.
+- Renaming / deleting a universal primer syncs all annotations in all files; renaming a universal primer library syncs the source library name shown in all annotations.
 
-### 测序比对
+### Sequencing Alignment
 
-- 导入测序文件时即完成比对，底部按钮改为「保存测序记录」；只有点按后才写入一条历史记录，切换模板不再自动生成记录。
+- Alignment is now completed when the sequencing file is imported, and the bottom button has changed to "Save sequencing record"; a history record is written only after tapping it, and switching templates no longer generates records automatically.
 
-### Tm 与序列视图
+### Tm and Sequence View
 
-- Tm 默认参数调整为：引物浓度 0.25 µM、Na⁺/K⁺ 50 mM、Mg²⁺ 0、dNTP 0（SantaLucia 1998）；升级时旧版默认值自动迁移，手动改过的参数保留。
-- 修复引物或标注重叠时点击命中错误：只有实际引物条、引物名或标注条响应点按，点谁就框选谁。
+- The default Tm parameters are now: primer concentration 0.25 µM, Na⁺/K⁺ 50 mM, Mg²⁺ 0, dNTP 0 (SantaLucia 1998); on upgrade, the old default values migrate automatically while manually changed parameters are kept.
+- Fixed wrong hit detection when primers or annotations overlap: only the actual primer bar, primer name, or annotation bar responds to taps, and whatever you tap is what gets selected.
 
 ---
 
 ## 2.3.2
 
-### 设置
+### Settings
 
-- 「更新日志」「关于」两行不再显示版本号；恢复页面底部「GenePocket · 口袋基因 · 离线优先」标语（不含版本号）。
+- The "Changelog" and "About" rows no longer show the version number; the slogan "GenePocket · Pocket Genes · Offline-first" has been restored at the bottom of the page (without a version number).
 
-### 测序比对与多序列比对
+### Sequencing Alignment and Multiple Sequence Alignment
 
-- 历史记录改为「一次比对一条」：一条测序历史对应本次比对的所有测序文件；一条多序列历史对应本次导入的全部序列。
-- 历史记录入口移到页面右上角，点击后弹窗查看；可整体调出重新查看，也可单独删除。
-- 多序列比对历史仍不随打开的文件变化。
+- History records are now "one record per alignment": one sequencing history corresponds to all sequencing files from this alignment; one multiple-sequence history corresponds to all sequences imported this time.
+- The history entry point has moved to the top-right corner of the page and opens in a dialog when tapped; a whole record can be recalled to view again, or deleted individually.
+- Multiple-sequence alignment history still does not change with the opened file.
 
-### 工具页
+### Tools Page
 
-- 功能分组：序列分析（酶切分析、测序比对、ORF 预测、甲基化位点预测、密码子使用频率表）在上，通用工具（其余功能）在下。
+- Feature grouping: sequence analysis (restriction analysis, sequencing alignment, ORF prediction, methylation site prediction, codon usage table) is on top, and general tools (all other features) are below.
 
 ---
 
 ## 2.3.1
 
-### 设置
+### Settings
 
-- 恢复「关于」与「更新日志」入口；设置页底部仍然不显示版本号。
+- Restored the "About" and "Changelog" entries; the version number is still not shown at the bottom of the settings page.
 
-### 测序比对
+### Sequencing Alignment
 
-- 会话按当前打开的序列文件隔离：切换到其他文件时使用该文件自己的记录，不再把上一条序列的读段带过来。
-- 每条比对结果自动保存为一条历史记录，可随时调出查看或单独删除；删除文件时一并清理该文件的会话与历史。
-- 移除「FASTA 有多个记录时会分别列出」的提示。
+- Sessions are now isolated by the currently opened sequence file: switching to another file uses that file's own records, and reads from the previous sequence are no longer carried over.
+- Each alignment result is saved automatically as a history record that can be recalled for viewing or deleted individually at any time; deleting a file also clears that file's sessions and history.
+- Removed the hint that "multiple records in FASTA are listed separately".
 
-### 多序列比对
+### Multiple Sequence Alignment
 
-- 新增历史记录：每条比对成功的序列单独保存，不随打开的文件变化；可调出查看比对详情或单独删除。
+- Added history records: each successfully aligned sequence is saved separately and does not change with the opened file; the alignment details can be recalled for viewing or deleted individually.
 
 ---
 
 ## 2.3.0
 
-### 测序比对
+### Sequencing Alignment
 
-- 修复反向互补读段被误判为正向的问题：正向、反向两条链都会完整计算，再按匹配碱基数择优返回。T7 terminator 这类反向测序读段不会再出现一致度只有 50% 多的情况。
-- 比对完成后自动保存为测序记录；切换到其他页面或重启应用后仍保留，点读段右侧垃圾桶即可删除。
-- 模板坐标尺改为每 10 bp 标注一次序号。
+- Fixed reverse-complement reads being misjudged as forward: both forward and reverse strands are now fully calculated, and the better match is returned by number of matching bases. Reverse sequencing reads such as T7 terminator no longer show an identity of only just over 50%.
+- Alignments are saved automatically as sequencing records when complete; they persist after switching to other pages or restarting the app, and can be deleted with the trash can to the right of the read.
+- The template coordinate ruler now labels the index every 10 bp.
 
-### 序列搜索与多序列比对
+### Sequence Search and Multiple Sequence Alignment
 
-- 序列搜索本身已同时覆盖正向与反向互补链；本次修复氨基酸近似搜索在反向读框下 indel 坐标没有翻回正链的问题，命中位置与高亮不再偏移。
-- 多序列比对同样改为正反两条链都计算后择优，不再只取第一个通过阈值的正向假比对。
-- 多序列比对新增蛋白序列支持：自动识别核酸 / 蛋白（短肽可手动指定），蛋白按 BLOSUM62 打分比对；核酸与蛋白不能混比，类型不一致时会明确提示。
+- Sequence search already covers both the forward strand and the reverse-complement strand; this release fixes the issue where amino-acid approximate search did not flip indel coordinates back to the forward strand in reverse reading frames, so hit positions and highlights no longer shift.
+- Multiple sequence alignment now also calculates both strands and picks the better one, instead of only taking the first forward-strand pseudo-alignment that passes the threshold.
+- Multiple sequence alignment now supports protein sequences: nucleic acid / protein is detected automatically (short peptides can be specified manually), and proteins are aligned with BLOSUM62 scoring; nucleic acids and proteins cannot be mixed, and an explicit message is shown when the types differ.
 
-### 设置
+### Settings
 
-- 「帮助与关于」精简为「帮助与反馈」：移除「关于」「更新日志」入口，以及页面底部的版本号；仅「检查更新」保留当前版本号。
-- 意见反馈昵称改为 Starsyear1，邮箱改为 2549672825@qq.com，提示语改为反馈意见。
+- "Help and About" has been slimmed down to "Help and Feedback": the "About" and "Changelog" entries, as well as the version number at the bottom of the page, have been removed; only "Check for updates" keeps the current version number.
+- The feedback nickname has changed to Starsyear1, the email to 2549672825@qq.com, and the prompt to feedback comments.
 
 ---
 
 ## 2.2.9
 
-### 检查更新
+### Check for Updates
 
-- 设置 → 帮助与关于新增「检查更新」。
-- 启动后自动检查：每天最多一次，发现新版本时只在底部「设置」图标显示红点，不打断当前操作。
-- 手动检查：已是最新会提示当前版本；发现新版本时弹窗显示 **当前版本之后、最新版本及之前** 的全部更新内容（如 2.3.0 → 2.4.5 会依次列出 2.3.1 … 2.4.5）。
-- 「下载 APK」优先打开最新版本的 APK 直链；该版本没有 APK 附件时回退到 Release 页面。
-- 检查失败会提示网络问题，并提供「打开 Releases」。
-- 检查更新只读取 GitHub 公开的 Release 接口，不上传任何本地文件或序列。
+- Added "Check for updates" under Settings → Help and About.
+- Automatic check at startup: at most once per day; when a new version is found, only a red dot is shown on the "Settings" icon at the bottom, without interrupting the current operation.
+- Manual check: if you are already up to date, the current version is reported; when a new version is found, a dialog shows all updates **after the current version and up to and including the latest version** (e.g. 2.3.0 → 2.4.5 lists 2.3.1 … 2.4.5 in order).
+- "Download APK" opens the direct APK link of the latest version first; if that version has no APK asset, it falls back to the Release page.
+- A failed check reports a network problem and offers "Open Releases".
+- Checking for updates only reads the public GitHub Release API and does not upload any local files or sequences.
 
 ---
 
 ## 2.2.8
 
-### 抗性基因补全
+### Resistance Gene Completion
 
-- `NeoR/KanR (Tn5)` 改为完整 795 bp CDS（含终止密码子 TGA），不再依赖片段 + ORF 扩展。
-- 来源：plasmids.mtc-lab.cn 质粒 103057。
+- `NeoR/KanR (Tn5)` has been changed to the complete 795 bp CDS (including the TGA stop codon) and no longer relies on a fragment + ORF extension.
+- Source: plasmid 103057 from plasmids.mtc-lab.cn.
 
 ---
 
 ## 2.2.7
 
-### 自动注释标签库补充
+### Auto-Annotation Tag Library Additions
 
-- 新增 `Tsr (thiostrepton)` 硫链丝菌素抗性基因完整 CDS。
-- `Cat` 改为完整 660 bp CDS（来自 pACYC184，含终止密码子）。
-- 新增 `p15A ori`（546 bp）与 `CloDF13 ori`（804 bp），来自 pACYC184 / pCDFDuet-1。
-- 新增酵母 `URA3` 完整 CDS（801 bp，自动补终止密码子）与 `SUMO` 标签（291 bp，来自 pSUMO）。
-- 已用 pACYC184、pCDFDuet-1、pYES2、pSUMO 实际序列验证：AmpR、aadA、Cat、KanR、URA3、SUMO、p15A / CloDF13 / ColE1 / F1 ori 等均能正确命中。
-- 内置标签总数达到 106 条，注释名称与备注均为英文。
+- Added the complete CDS of the `Tsr (thiostrepton)` thiostrepton resistance gene.
+- `Cat` has been changed to the complete 660 bp CDS (from pACYC184, including the stop codon).
+- Added `p15A ori` (546 bp) and `CloDF13 ori` (804 bp), from pACYC184 / pCDFDuet-1.
+- Added the complete yeast `URA3` CDS (801 bp, stop codon added automatically) and the `SUMO` tag (291 bp, from pSUMO).
+- Verified against the actual sequences of pACYC184, pCDFDuet-1, pYES2, and pSUMO: AmpR, aadA, Cat, KanR, URA3, SUMO, p15A / CloDF13 / ColE1 / F1 ori, and others all hit correctly.
+- The total number of built-in tags has reached 106, and all annotation names and notes are in English.
 
 ---
 
 ## 2.2.6
 
-### 抗性基因与标签补全
+### Resistance Gene and Tag Completion
 
-- `aac(3)IV` 修正为 pSET152 ApmR 完整 801 bp CDS（自动补终止密码子，注释为 804 bp）。
-- `AmpR (bla)` 改为完整 861 bp CDS；`aadA` 改为完整 CDS（壮观霉素 / 链霉素）。
-- 新增卡那霉素抗性基因变体（KanR variant 2，完整 CDS）。
-- `Hph`（潮霉素）改为完整 1026 bp CDS；`Ble`（Zeocin / 博来霉素）改为完整 375 bp CDS；`Arr-4`（利福霉素）改为完整 453 bp CDS。
-- 新增 `S-tag`（S15 多肽标签）。
-- 自动注释写入的名称与备注统一为英文，不再出现中文标注名。
+- `aac(3)IV` has been corrected to the complete 801 bp CDS of pSET152 ApmR (stop codon added automatically, annotated as 804 bp).
+- `AmpR (bla)` has been changed to the complete 861 bp CDS; `aadA` has been changed to the complete CDS (spectinomycin / streptomycin).
+- Added a kanamycin resistance gene variant (KanR variant 2, complete CDS).
+- `Hph` (hygromycin) has been changed to the complete 1026 bp CDS; `Ble` (Zeocin / bleomycin) has been changed to the complete 375 bp CDS; `Arr-4` (rifamycin) has been changed to the complete 453 bp CDS.
+- Added `S-tag` (S15 peptide tag).
+- The names and notes written by auto-annotation are now uniformly in English, with no Chinese annotation names.
 
 ---
 
 ## 2.2.5
 
-### 自动注释标签库
+### Auto-Annotation Tag Library
 
-- 内置标签从 33 条扩充到 **99 条**：补入 CMV / CMV enhancer、Chicken β-actin、HSV TK、PGK、SV40、T5、trc、lac UV5 等启动子；Gateway attB / attL / attP / attR 系列与 FRT、LoxP 等重组位点；CLIP、HaloTag、GST、MBP 等标签；GFP / mRFP / LacZα 等报告基因；SV40 / hGH polyA；M13 引物位点；以及酵母 2μ ori、CEN-ARS、GAL1 / ADH1 / MET15 启动子、CYC1 / ADH1 终止子、ADE2 / HIS3 / LEU2 / LYS2 / MET15 / TRP1 / KanMX 等常用元件。
-- 修正 `aac(3)IV`（安普霉素）序列：改为 pSET152 ApmR 的完整 801 bp CDS，并自动补上终止密码子（注释为 804 bp 完整基因）。
-- 四环素抗性改为完整的 TetA 序列；长基因扩展现在必须同时找到起始与终止密码子，否则保留原始命中区间，不再出现“没有终止密码子的完整基因”。
-- 新增「重组位点」「报告基因」「polyA 信号」「引物位点」「其他元件」分类，自动注释弹层按新分类分组。
+- The built-in tags have grown from 33 to **99 entries**: added promoters such as CMV / CMV enhancer, Chicken β-actin, HSV TK, PGK, SV40, T5, trc, and lac UV5; the Gateway attB / attL / attP / attR series and recombination sites such as FRT and LoxP; tags such as CLIP, HaloTag, GST, and MBP; reporter genes such as GFP / mRFP / LacZα; SV40 / hGH polyA; the M13 primer site; and common elements such as yeast 2μ ori, CEN-ARS, the GAL1 / ADH1 / MET15 promoters, the CYC1 / ADH1 terminators, and ADE2 / HIS3 / LEU2 / LYS2 / MET15 / TRP1 / KanMX.
+- Corrected the `aac(3)IV` (apramycin) sequence: changed to the complete 801 bp CDS of pSET152 ApmR, with the stop codon added automatically (annotated as a complete 804 bp gene).
+- Tetracycline resistance has been changed to the complete TetA sequence; long-gene extension must now find both a start and a stop codon, otherwise the original hit interval is kept, so "complete genes without a stop codon" no longer occur.
+- Added the categories "Recombination site", "Reporter gene", "polyA signal", "Primer site", and "Other elements"; the auto-annotation dialog groups entries by the new categories.
 
-### 标签管理
+### Tag Management
 
-- 内置标签不再只读：名称、类型、分类、检索序列与「扩展到 ORF」都可以直接修改（本地覆盖）。
-- 每条内置标签新增「恢复此条内置序列」；「恢复默认」会重新启用全部内置标签并清除所有本地修改，自定义标签保留。
+- Built-in tags are no longer read-only: name, type, category, search sequence, and "Extend to ORF" can all be modified directly (local override).
+- Each built-in tag has a new "Restore this built-in sequence"; "Restore defaults" re-enables all built-in tags and clears all local modifications, while custom tags are kept.
 
 ---
 
 ## 2.2.4
 
-### 自动注释
+### Auto-Annotation
 
-- 「标注表」新增「自动注释」按钮：扫描当前序列中的常见载体元件，先弹出候选列表，按类别分组展示位置、长度与链方向，用户勾选后一次性写入标注（可整体撤销）。
-- 内置标签库覆盖：常用抗性基因（KanR / NeoR、AmpR、Cat、aadA、aac(3)IV、TetA、Arr-4、Hph、Ble 等）、标签蛋白（6×His、FLAG、3×FLAG、HA、Myc、V5、T7 tag、MBP、GST、凝血酶切位点）、复制原点（pBR322 / ColE1 / pUC、f1 ori）、启动子与终止子（T7、T3、SP6、tac、lacI、T7 terminator）、操纵子（lac operator、lacI）以及基因编辑元件（SpCas9、gRNA scaffold）。
-- 长基因只需匹配起始片段：命中后自动向上找起始密码子、向下找终止密码子，扩展为完整 ORF；正反链、环状序列跨原点均可识别。
-- 已有同名或同区域同类标注会自动跳过，避免重复注释。
-- 新增自定义标签：可自行填写名称、类型、分类与检索序列，同样参与自动注释。
+- The "Annotation table" has a new "Auto-annotate" button: it scans the current sequence for common vector elements, first shows a candidate list grouped by category with position, length, and strand direction, and writes annotations at once after the user checks them (with full undo).
+- Built-in tag library coverage: common resistance genes (KanR / NeoR, AmpR, Cat, aadA, aac(3)IV, TetA, Arr-4, Hph, Ble, etc.), tag proteins (6×His, FLAG, 3×FLAG, HA, Myc, V5, T7 tag, MBP, GST, thrombin cleavage site), origins of replication (pBR322 / ColE1 / pUC, f1 ori), promoters and terminators (T7, T3, SP6, tac, lacI, T7 terminator), operators (lac operator, lacI), and gene-editing elements (SpCas9, gRNA scaffold).
+- Long genes only need to match the starting fragment: after a hit, the app searches upward for a start codon and downward for a stop codon to extend it into a complete ORF; both strands and circular sequences crossing the origin are recognized.
+- Annotations with the same name or the same type in the same region are skipped automatically to avoid duplicates.
+- Added custom tags: you can enter your own name, type, category, and search sequence, and they also participate in auto-annotation.
 
-### 分子生物学设置
+### Molecular Biology Settings
 
-- 设置中的「酶库」栏目更名为「分子生物学」。
-- 新增「自动注释标签管理」：内置标签可逐个启用 / 停用，自定义标签可新建、编辑、删除；「恢复默认」可重新启用全部内置标签。
+- The "Enzyme library" section in settings has been renamed to "Molecular biology".
+- Added "Auto-annotation tag management": built-in tags can be enabled / disabled individually, and custom tags can be created, edited, and deleted; "Restore defaults" re-enables all built-in tags.
 
-### 电泳模拟图
+### Electrophoresis Simulation Image
 
-- 去掉单独的「SVG」导出按钮；SVG 与 PNG 一起放入「打包 ZIP」导出，便于手机发送。
+- Removed the separate "SVG" export button; SVG is exported together with PNG in "Package as ZIP" for easy sending from a phone.
 
 ---
 
 ## 2.2.3
 
-### 酶切电泳
+### Restriction Electrophoresis
 
-- 多酶切反应的电泳图只显示组合酶切的条带，不再逐条显示各单酶切的泳道。
-- 「酶切记录」每条记录右侧新增电泳按钮，可直接查看该记录的条带。
-- 「酶切记录」顶部新增电泳按钮，可把已保存的多条记录合并到同一张电泳图，每条记录一条泳道。
+- The electrophoresis image of a multi-enzyme digest now shows only the bands of the combined digest, instead of showing each single-enzyme lane separately.
+- Each record in "Digest records" has a new electrophoresis button on the right for viewing that record's bands directly.
+- "Digest records" has a new electrophoresis button at the top that merges multiple saved records into a single electrophoresis image, with one lane per record.
 
 ---
 
 ## 2.2.2
 
-### 电泳 Marker
+### Electrophoresis Marker
 
-- 内置 Marker 改为**完全只读**：名称、条带输入框禁用，保存与删除按钮不可用；打开时仍带出内置条带，但无法修改。
-- 新建 Marker 统一以**内置 Marker 为模板**：自动预填「原名称 副本」和全部条带，不再从空白开始；同名校验、条带去重降序、连续新建多个均保留。
-- 列表中的「内置 / 当前」标识不变，内置 Marker 仍可作为电泳图的 ladder 使用。
+- Built-in markers are now **completely read-only**: the name and band input fields are disabled, and the save and delete buttons are unavailable; opening one still fills in the built-in bands, but they cannot be modified.
+- New markers are now always created **from a built-in marker as the template**: the name "original name copy" and all bands are prefilled automatically, instead of starting from blank; duplicate-name validation, band deduplication and descending sorting, and creating several in a row are all retained.
+- The "Built-in / Current" markers in the list are unchanged, and built-in markers can still be used as the ladder for electrophoresis images.
 
-### 测序比对（1 对 1）
+### Sequencing Alignment (1-to-1)
 
-- 移除「单条比对 / 多序列比对」切换；本页专做模板与单条读段的 1 对 1 比对，多序列比对移到分析模块独立栏目。
-- 模板区：默认使用当前打开的文件，显示名称、长度和环状 / 线状；新增「从最近文件选」，可从最近文件切换模板并立即重算全部读段；切换后可用「用当前文件」恢复。
-- 导入区：按钮改为「选择测序文件」，支持手机上一次多选 `.fasta / .fa / .fna / .fas / .txt / .ab1 / .abi`；Android 端放开 MIME 限制，避免扩展名被系统过滤。
-- 多记录 FASTA：同一文件中的多条记录会拆成多条读段分别列出；导入后自动逐条比对，也可点「开始比对」整体重算。
-- 读段列表：显示文件名、长度、AB1 标识和一致度；支持点选切换、单条移除和清空。
-- 结果改为 **纵向堆叠比对视图**，从上到下：
-  1. **模板序列轨**：逐碱基显示模板，错配 / 插入 / 缺失分别着色并加底纹；
-  2. **变异标记轨**：`×` 错配、`+` 插入、`−` 缺失，一眼定位；
-  3. **峰图轨**：AB1 四色荧光峰按碱基峰位对齐到比对列（A 绿 / T 红 / G 琥珀 / C 蓝）；FASTA 读段自动省略这一轨；
-  4. **读段碱基轨**：按碱基着色，缺失位显示 `−`，差异列加底纹；
-  5. **底部细条**：AB1 显示每个碱基的相对质量高度（低质量预警色），FASTA 显示该位置的差异类型；
-  6. 顶部每 50 bp 标注参考坐标。
-- 交互：整体横向滚动，左侧轨名（模板 / 峰图 / 读段 / 质量或差异）固定；右上角 `− / +` 缩放（60%–260%）；Canvas 绘制并按可见列重绘，长读段也能流畅拖动。
-- 汇总保留一致度、错配 / 插入 / 缺失计数、覆盖区间与正反向；模板是当前文件时可用「在图谱中定位」。
-- 不再提供旧的并排「对齐视图」和差异窗口列表。
+- Removed the "Single alignment / Multiple sequence alignment" toggle; this page now handles 1-to-1 alignment between a template and a single read, and multiple sequence alignment has moved to its own independent section in the analysis module.
+- Template area: the currently opened file is used by default and its name, length, and circular / linear state are shown; a new "Choose from recent files" lets you switch the template from recent files and immediately recalculate all reads; after switching, "Use current file" restores it.
+- Import area: the button has changed to "Choose sequencing file" and supports selecting multiple `.fasta / .fa / .fna / .fas / .txt / .ab1 / .abi` files at once on the phone; the MIME restriction is lifted on Android so extensions are not filtered out by the system.
+- Multi-record FASTA: multiple records in the same file are split into separate reads and listed individually; after import, each is aligned automatically, and "Start alignment" recalculates everything at once.
+- Read list: shows file name, length, AB1 marker, and identity; supports tap-to-switch, single removal, and clearing.
+- The result is now a **vertically stacked alignment view**, from top to bottom:
+  1. **Template sequence track**: shows the template base by base, with mismatches / insertions / deletions colored and shaded differently;
+  2. **Variant marker track**: `×` mismatch, `+` insertion, `−` deletion, for locating at a glance;
+  3. **Chromatogram track**: the four-color AB1 fluorescence peaks are aligned to the alignment columns by base peak position (A green / T red / G amber / C blue); FASTA reads omit this track automatically;
+  4. **Read base track**: bases are colored, deletions show `−`, and differing columns are shaded;
+  5. **Bottom thin strip**: AB1 shows the relative quality height of each base (low-quality warning color), and FASTA shows the variant type at that position;
+  6. The top labels reference coordinates every 50 bp.
+- Interaction: the whole view scrolls horizontally, with the track names on the left (template / chromatogram / read / quality or difference) fixed; the top-right `− / +` zooms (60%–260%); Canvas rendering redraws by visible columns, so even long reads drag smoothly.
+- The summary retains identity, mismatch / insertion / deletion counts, covered interval, and strand; when the template is the current file, "Locate in map" is available.
+- The old side-by-side "alignment view" and difference window list are no longer provided.
 
-### 多序列比对（新栏目）
+### Multiple Sequence Alignment (New Section)
 
-- 分析页新增独立卡片和页面「多序列比对」，与「测序比对」并列。
-- 仅面向 FASTA：一次导入多序列 FASTA（最多 24 条），也支持粘贴序列；每条序列分别与模板比对，序列之间不互相比较。
-- 模板可选当前文件或自定义序列（可粘贴带 FASTA 标题行的序列）；切换模板会清空旧结果。
-- 保留并排对齐视图：每个差异显示 ±30 bp 窗口的「模板行 / 符号行 / 读段行」；结果列表显示一致度、方向、覆盖区间和错配 / 插入 / 缺失。
-- 底部「开始比对」统一按模板逐条计算。
+- The analysis page has a new independent card and page, "Multiple sequence alignment", alongside "Sequencing alignment".
+- FASTA only: multiple-sequence FASTA can be imported at once (up to 24 sequences), and sequences can also be pasted; each sequence is aligned against the template separately, and sequences are not compared with each other.
+- The template can be the current file or a custom sequence (a sequence with a FASTA title line can be pasted); switching the template clears old results.
+- The side-by-side alignment view is retained: each difference shows a ±30 bp window with "template row / symbol row / read row"; the result list shows identity, direction, covered interval, and mismatches / insertions / deletions.
+- The "Start alignment" button at the bottom calculates every entry against the template.
 
-### 文档
+### Documentation
 
-- 补齐 2.2.0–2.2.2 的更新日志（此前应用内更新日志停在 2.1.6）；同步更新「使用说明」里的工具列表、测序比对说明与 AB1 峰图说明。
+- Added the missing changelogs for 2.2.0–2.2.2 (the in-app changelog had previously stopped at 2.1.6); updated the tool list, sequencing alignment instructions, and AB1 chromatogram instructions in the "Usage Guide".
 
 ---
 
 ## 2.2.1
 
-### 电泳 Marker
+### Electrophoresis Marker
 
-- 修复保存自定义 Marker 后左侧标签不更新、编辑不生效的问题。
-- 修复无法连续新建多个 Marker 的问题。
-- 内置 Marker 不再允许删除。
-- 新建 Marker 改为以内置 Marker 的条带为模板：自动预填名称副本与全部条带，可继续修改名称 / 条带大小。
+- Fixed the issue where the left-side label did not update and edits did not take effect after saving a custom marker.
+- Fixed the inability to create several markers in a row.
+- Built-in markers can no longer be deleted.
+- Creating a marker now uses the bands of a built-in marker as the template: the name copy and all bands are prefilled automatically, and the name / band sizes can still be modified.
 
-### 多肽分析
+### Peptide Analysis
 
-- 完善中文翻译：表头与表格标题全部中文化；氨基酸保留单字母缩写，去掉多余的三字母缩写。
+- Improved the Chinese translation: table headers and table titles are fully in Chinese; amino acids keep the one-letter code, and the redundant three-letter codes have been removed.
 
-### 测序比对
+### Sequencing Alignment
 
-- 在「选择 FASTA」之外补上 Sanger 测序文件入口，可直接选择 `.ab1 / .abi`（此前只有解析能力，入口不明显）。
-- 工具名称保持「测序比对」，不使用 Sanger 命名。
+- In addition to "Choose FASTA", a Sanger sequencing file entry has been added so `.ab1 / .abi` can be selected directly (previously only parsing was possible and the entry point was not obvious).
+- The tool name remains "Sequencing alignment" and does not use Sanger naming.
 
 ---
 
 ## 2.2.0
 
-本次大版本集中上线多肽分析、电泳模拟图和电泳 Marker 三组新能力。
+This major release introduces three new capability groups: peptide analysis, electrophoresis simulation images, and electrophoresis markers.
 
-### 多肽分析（新增）
+### Peptide Analysis (New)
 
-- 序列页选中一段序列 → 右键「分析蛋白序列」即可打开，自动按选区翻译。
-- 支持正向 / 反向翻译；摘要显示长度、分子量、等电点 pI、消光系数（Cys 还原 / 氧化）、吸光度 0.1%（1 g/L）、不稳定指数（稳定 / 不稳定）。
-- 氨基酸频次表：统计 20 种氨基酸的数量与百分比。
-- 净电荷表：按不同 pH 计算多肽净电荷。
-- 一键复制多肽序列。
+- Select a stretch of sequence on the sequence page → right-click "Analyze protein sequence" to open it, and it is translated automatically according to the selection.
+- Supports forward / reverse translation; the summary shows length, molecular weight, isoelectric point pI, extinction coefficient (Cys reduced / oxidized), absorbance 0.1% (1 g/L), and instability index (stable / unstable).
+- Amino-acid frequency table: counts and percentages of the 20 amino acids.
+- Net charge table: calculates the net charge of the peptide at different pH values.
+- One-tap copy of the peptide sequence.
 
-### 电泳模拟图（新增）
+### Electrophoresis Simulation Image (New)
 
-- 酶切结果弹层新增「电泳」按钮，一键生成 1% 琼脂糖凝胶示意图。
-- 每个酶单独一条泳道，多酶时自动追加「组合酶切」泳道；按片段大小绘制条带，并自动套用当前电泳 Marker。
-- 支持导出 PNG、SVG，或 PNG + SVG 打包 ZIP。
+- The digest result dialog has a new "Electrophoresis" button that generates a 1% agarose gel diagram with one tap.
+- Each enzyme gets its own lane, and a "combined digest" lane is appended automatically for multiple enzymes; bands are drawn by fragment size, and the current electrophoresis marker is applied automatically.
+- Supports exporting PNG, SVG, or PNG + SVG packaged as ZIP.
 
-### 电泳 Marker（新增）
+### Electrophoresis Marker (New)
 
-- 设置页新增「电泳 Marker」管理入口，内置 1 kb DNA Ladder 预设。
-- 支持新建、编辑、删除自定义 Marker，条带自动去重并按大小降序排列。
-- 可把任意 Marker 设为当前，电泳模拟图按当前 Marker 对照条带。
+- The settings page has a new "Electrophoresis marker" management entry with a built-in 1 kb DNA Ladder preset.
+- Supports creating, editing, and deleting custom markers; bands are deduplicated automatically and sorted in descending order of size.
+- Any marker can be set as the current one, and electrophoresis simulation images compare bands against the current marker.
 
-### 测序比对
+### Sequencing Alignment
 
-- 新增 AB1 / ABI 测序文件解析：可读取碱基、质量值与四色荧光峰图，并与当前文件比对。
-- 自动判断正反向，输出一致度、错配 / 插入 / 缺失计数与覆盖区间。
+- Added parsing of AB1 / ABI sequencing files: bases, quality values, and four-color chromatogram peaks can be read and aligned with the current file.
+- Detects the strand automatically and outputs identity, mismatch / insertion / deletion counts, and the covered interval.
 
-### 其他
+### Other
 
-- 序列页右键菜单新增「分析蛋白序列」入口。
-- 设置页、工具页同步补充上述工具入口。
+- The right-click menu on the sequence page has a new "Analyze protein sequence" entry.
+- The settings page and tools page have been updated with the corresponding tool entries.
 
 ---
 
 ## 2.1.6
 
-### 序列视图
+### Sequence View
 
-- 选区信息卡改为**平铺样式**，不再使用圆角浮窗：**竖屏**铺满底部 TabBar 上方的白色留白条；**横屏**放在顶栏「Aa」按钮左侧，作为行内信息显示（不再放在文件名旁边）。
+- The selection info card has been changed to a **flat style** and no longer uses a rounded floating window: in **portrait** it fills the white strip above the bottom TabBar; in **landscape** it sits to the left of the "Aa" button in the top bar as inline information (no longer next to the file name).
 
-### 弹层
+### Dialogs
 
-- **横屏**打开「复制序列」时改为居中对话框，四周留白充足，点空白处或右上角 × 均可关闭；竖屏仍为底部弹层。
+- In **landscape**, "Copy sequence" now opens as a centered dialog with ample margins, and it can be closed by tapping the blank area or the × in the top-right corner; in portrait it remains a bottom sheet.
 
 ---
 
 ## 2.1.5
 
-### 序列视图
+### Sequence View
 
-- 选区信息卡按屏幕方向重新布局：**竖屏**固定在底部 TabBar 上方的白色留白内，不再浮在选区旁遮挡序列；**横屏**移到顶栏文件名右侧，与序列内容分离，拖动选区时信息始终可见。
+- The selection info card has been re-laid out by screen orientation: in **portrait** it is fixed in the white strip above the bottom TabBar and no longer floats beside the selection blocking the sequence; in **landscape** it moves to the right of the file name in the top bar, separated from the sequence content, so the information stays visible while dragging the selection.
 
 ---
 
 ## 2.1.4
 
-### 序列视图
+### Sequence View
 
-- 引物标签改为**分层堆叠**：同一行内位置相近的引物不再互相压住或隐藏，而是自动分到不同子泳道，一层叠一层；行高随层数增加，正向与反向各自独立计数。
+- Primer labels are now **stacked in layers**: primers that are close together within the same row no longer cover or hide each other, but are automatically placed into different sub-lanes, one layer on top of another; the row height grows with the number of layers, and forward and reverse primers are counted independently.
 
-### 图谱
+### Map
 
-- 横屏环形图谱的环外标签由 1 圈改为 2 圈：角度相近、原来会被隐藏的标注改为向外再叠一层，尽量全部显示。
+- The outer labels of the circular map in landscape now use 2 rings instead of 1: annotations with similar angles that used to be hidden are stacked one more layer outward, showing as many as possible.
 
-### 文件导入 / 导出
+### File Import / Export
 
-- GenBank 中只有 `primer` 关键字导入为**引物**，不再同时生成特征标签；`primer_bind` 等其它关键字保持普通注释。
-- 引物序列优先读取 `/sequence` 或 `/note="sequence: ..."`（保留原始大小写），缺失时才从基因组切片还原；导出引物改用 `primer` 关键字，导入导出可往返。
+- In GenBank, only the `primer` key is imported as a **primer** and no longer generates a feature tag as well; other keys such as `primer_bind` remain ordinary annotations.
+- Primer sequences are read preferentially from `/sequence` or `/note="sequence: ..."` (preserving the original case), and are restored from the genome slice only when missing; primers are exported with the `primer` key, so import and export round-trip.
 
-### 回收站
+### Trash
 
-- `Download/GenePocket` 里的真实文件删除时改为**移动到 App 专属目录** `Android/data/cn.genpocket.app/files/trash/<日期>/<时间>-<编号>/文件名`，源目录不再残留旧文件，更新同名文件时不会冲突。
-- 每次删除独占一个按时间命名的子目录，回收站中有多个同名文件也不会互相覆盖；恢复时搬回原文件夹并保留原始字节。
-- 永久删除或超过 10 天自动清理时，App 专属目录里的副本与变空的子目录一并删除，不会越积越多。
+- When a real file in `Download/GenePocket` is deleted, it is now **moved to the app-specific directory** `Android/data/cn.genpocket.app/files/trash/<date>/<time>-<number>/filename`, so the source directory no longer keeps stale files and updating a file with the same name does not conflict.
+- Each deletion gets its own time-named subdirectory, so multiple files with the same name in the trash do not overwrite each other; restoring moves the file back to its original folder with the original bytes preserved.
+- On permanent deletion or automatic cleanup after more than 10 days, the copy in the app-specific directory and any emptied subdirectories are removed as well, so nothing accumulates.
 
 ---
 
 ## 2.1.3
 
-### 序列搜索
+### Sequence Search
 
-- 框选一段序列后打开搜索：输入框提示变为选区坐标（如 `101~200`），表示只在该范围内查找；高亮、命中计数与跳转仍按整条序列坐标显示。
-- 「错配」右侧新增搜索方向按钮，可选 **双向搜索**（默认）/ **仅搜索正向** / **仅搜索反向**，DNA 与氨基酸模式都生效。
+- After selecting a stretch of sequence and opening search, the input hint changes to the selection coordinates (e.g. `101~200`), meaning the search is limited to that range; highlights, hit counts, and jumps are still displayed in whole-sequence coordinates.
+- A search-direction button has been added to the right of "Mismatch", offering **bidirectional search** (default) / **forward only** / **reverse only**, for both DNA and amino-acid modes.
 
-### 启动体验
+### Launch Experience
 
-- 修复「系统夜间 + 应用浅色」时的启动闪屏：启动窗口固定浅色（不再先黑一帧），首屏底色由本地镜像的主题在 React 挂载前决定（不再黑→白两跳）。
-- 新增启动遮罩：设置与最近文件恢复完成后才揭开，不再出现「先空列表、后冒出文件」的闪动；正常设备约 0.2 秒，存储异常时最多 6 秒自动放行。
+- Fixed the launch flash when "system dark + app light": the launch window is fixed to light (no longer a black frame first), and the first-screen background is decided by the locally mirrored theme before React mounts (no more black → white double jump).
+- Added a launch overlay that is only revealed after settings and recent-file restoration are complete, so the "empty list first, then files pop in" flicker no longer occurs; about 0.2 seconds on normal devices, and at most 6 seconds before it is released automatically when storage is abnormal.
 
-### 修复
+### Fixes
 
-- 「Tm 计算参数」里的「恢复默认」原先误调全局重置，会把主题改回「跟随系统」、并重置语言等设置；现在只重置 Tm 参数（缓冲液/单价离子/镁离子/dNTP 浓度）。
+
+- The "Restore defaults" option in "Tm calculation parameters" used to mistakenly trigger a global reset, which changed the theme back to "Follow system" and reset the language and other settings; it now resets only the Tm parameters (buffer / monovalent ion / magnesium ion / dNTP concentration).
 
 ---
 
 ## 2.1.2
 
-### 常用酶 CSV
+### Common enzymes CSV
 
-- 导出文件名改为 ASCII `common_enzymes.csv`（与密码子使用频率表一致），分享面板可正确识别为 `text/csv`；导出仍走系统分享，由接收方（文件管理 / 微信 / 网盘等）决定保存位置。
-- 内置的 74 个常用酶在默认状态下可直接导出；名单为空时明确提示，并可用「恢复默认」回到内置名单。
-- 「酶切显示设置」浮层不再显示导入 / 导出 / 恢复默认按钮，统一收进「设置 → 酶库数据管理」。
-- 修复：酶池选「常用酶」时，酶切分析列表右侧的价格列整列消失（供应商集合被误判为空，导致所有价格被过滤）。
+- The export file name is now the ASCII `common_enzymes.csv` (consistent with the codon usage frequency table), so the share sheet can correctly identify it as `text/csv`; export still goes through system sharing, and the receiving app (file manager / WeChat / cloud drive, etc.) decides where to save it.
+- The 74 built-in common enzymes can be exported directly in the default state; when the list is empty an explicit prompt is shown, and "Restore defaults" brings back the built-in list.
+- The "Restriction display settings" overlay no longer shows the import / export / restore-default buttons; they are consolidated under "Settings → Enzyme library data management".
+- Fixed: when "Common enzymes" was selected for the enzyme pool, the entire price column on the right side of the restriction analysis list disappeared (the supplier set was mistakenly judged as empty, so all prices were filtered out).
 
 ---
 
 ## 2.1.1
 
-### 酶库
+### Enzyme library
 
-- 酶库由 361 个扩充到 **428 个**：按用户提供的完整内切酶名单，凡能查到可靠识别序列与切点数据的全部内置（含归巢内切酶 I-CeuI / I-PpoI / I-SceI / PI-PspI / PI-SceI 等）。
-- 数据来源：主库取自 REBASE（经 Biopython `Bio.Restriction` 批量整理，字段与既有酶库同构），Biopython 未收录的逐个查 REBASE 单酶页；供应商标记按 NEB / Thermo / Takara / 愚公生物目录匹配，四家均未收录的标为 `REBASE`。
-- 查不到可靠数据的 `BssSαI`、`BstαI`、`BtsαI`、`TaqαI`（REBASE 无收录）与 Type III 的 `EcoP15I`（需双位点协同，现有模型无法正确表示）本次不内置，可在「设置 → 酶库数据」用远程数据源手动补充。
-- 内置酶库数据版本升到 `1.2`。
+- The enzyme library has been expanded from 361 to **428** enzymes: following the complete endonuclease list provided by the user, every enzyme for which reliable recognition sequence and cleavage site data could be found is now built in (including the homing endonucleases I-CeuI / I-PpoI / I-SceI / PI-PspI / PI-SceI, etc.).
+- Data sources: the main library is taken from REBASE (batch-organized via Biopython `Bio.Restriction`, with fields isomorphic to the existing enzyme library); enzymes not included in Biopython were looked up one by one on their REBASE single-enzyme pages; supplier tags were matched against the NEB / Thermo / Takara / Yugong Bio catalogs, and those not covered by any of the four are marked `REBASE`.
+- `BssSαI`, `BstαI`, `BtsαI`, `TaqαI` (not in REBASE) and the Type III `EcoP15I` (requires two-site cooperation, which the current model cannot represent correctly) are not built in this time because no reliable data could be found; they can be added manually from a remote data source under "Settings → Enzyme library data".
+- The built-in enzyme library data version is bumped to `1.2`.
 
 ---
 
 ## 2.1.0
 
-### 酶切显示
+### Restriction display
 
-- 「当前酶池」新增「常用酶」：只显示五角星标记的常用酶；勾选后与「全部」一样，其余酶池选项灰度，再次点击取消。
-- 常用酶名单仍可在「设置 → 酶库数据管理」中增删 / 恢复默认，图谱、序列与导出实时跟随。
-- 「常用酶（N 个）」右侧新增「导入CSV / 导出CSV」；导出为一行一个酶名，可用 Excel 编辑后整体导入替换名单；酶库中不存在的名称会自动忽略并提示。
+- "Current enzyme pool" gains "Common enzymes": only enzymes marked with a star are shown; when checked, the other enzyme pool options are grayed out just as with "All", and clicking again deselects it.
+- The common enzyme list can still be added to / removed from / restored to defaults in "Settings → Enzyme library data management", and the map, sequence and export follow in real time.
+- "Common enzymes (N)" now has "Import CSV / Export CSV" on its right; export writes one enzyme name per line, which can be edited in Excel and imported back to replace the whole list; names that do not exist in the enzyme library are automatically ignored with a prompt.
 
-### 酶库数据管理
+### Enzyme library data management
 
-- 常用酶提示行新增「导入 / 导出」，与酶切显示设置共用同一份名单。
-- 「当前酶池」筛选新增「常用酶」，可与各供应商按任一条件组合。
+- The common enzyme prompt row gains "Import / Export", sharing the same list as the restriction display settings.
+- The "Current enzyme pool" filter gains "Common enzymes", which can be combined with any supplier under either condition.
 
 ---
 
 ## 2.0.9
 
-### 序列
+### Sequence
 
-- 导入 GenBank / FASTA 时保留文件里的**原始碱基大小写**，不再自动转大写、也不再默认显示小写；旧版本打开过且未编辑的文件会从原始字节自动恢复大小写。
-- 序列页顶栏历史按钮左侧新增「Aa」三选一：**全部碱基大写 / 全部碱基小写 / 随原始文件**，与「显示设置 → 碱基大小写」同步。
-- 复制（正义链 / 反义链、6 种复制形式、BLAST）与导出 / 「保存」覆盖原文件，均按当前视图实际显示的大小写执行。
-- 插入 / 替换 / 粘贴碱基：大写视图大写、小写视图小写；随原始文件时跟随插入点附近已有碱基的大小写。
-- 长按选区新增「大小写转换 → 全部大写 / 全部小写」，只改选中碱基，标注、引物、着色与原点位置不变，可撤销。
+- When importing GenBank / FASTA, the **original base case** in the file is preserved; bases are no longer automatically converted to uppercase, nor shown in lowercase by default; files opened but not edited in older versions automatically recover their case from the original bytes.
+- A three-way "Aa" selector is added to the left of the history button in the sequence page top bar: **all bases uppercase / all bases lowercase / follow original file**, synchronized with "Display settings → Base case".
+- Copy (sense / antisense strand, the 6 copy forms, BLAST), export, and "Save" overwriting the original file all follow the case actually shown in the current view.
+- Insert / replace / paste bases: uppercase in the uppercase view, lowercase in the lowercase view; when following the original file, the case of the existing bases near the insertion point is followed.
+- Long-press selection gains "Convert case → All uppercase / All lowercase", which changes only the selected bases, leaving annotations, primers, coloring and the origin position unchanged, and can be undone.
 
-### 界面
+### Interface
 
-- 保留 2.0.8 的切换页首帧不闪缩、序列页与图谱页标题栏对齐修复。
+- Retains the 2.0.8 fixes for no first-frame flicker when switching pages and for title bar alignment between the sequence and map pages.
 
 ---
 
 ## 2.0.8
 
-### 图谱导出
+### Map export
 
-- 图谱导出新增 **PPT（16:9 宽屏）**：图谱是原生矢量形状（custGeom 路径、圆、圆角框、箭头、刻度），文字是 Arial 真实文本，可逐字编辑；版式与 pET-28a 模板一致，整页 0 张图片。
-- 图谱 **PDF 改为 A4 竖版**（595×842 pt）：图谱固定在页面上部、下方留白，全部为矢量线条与字形；点击后打开系统打印面板（纸张 A4、无边距），选择「另存为 PDF」即可，与屏幕同一套 WebView 排版引擎。
-- PDF / PPT / SVG / PNG 统一按**重置缩放后的默认视图**导出：导出瞬间临时复位缩放、平移与旋转，导出尺寸固定，不受当前查看状态影响；选中高亮、位置光标、长按框选等交互痕迹不会进入导出文件。
-- 导出严格跟随程序内显示状态：关闭「图谱区显示」后不导出酶切刻线与酶名；隐藏的标注 / 引物、放不下的 `+N` 折叠标签与屏幕一致。
-- 导出统一使用 Arial；PDF 保留弧线文字的白描边光晕（与屏幕一致），SVG / Office 仍去掉光晕避免盖字。
+- Map export adds **PPT (16:9 widescreen)**: the map consists of native vector shapes (custGeom paths, circles, rounded boxes, arrows, ticks), text is real Arial text that can be edited character by character; the layout matches the pET-28a template, with 0 images per page.
+- Map **PDF is changed to A4 portrait** (595×842 pt): the map sits in the upper part of the page with whitespace below, entirely vector lines and glyphs; tapping it opens the system print panel (A4 paper, no margins), where choosing "Save as PDF" completes the export, using the same WebView layout engine as the screen.
+- PDF / PPT / SVG / PNG are all exported uniformly at the **default view after resetting zoom**: zoom, pan and rotation are temporarily reset at the moment of export, so the export size is fixed and unaffected by the current viewing state; selection highlights, position cursors, long-press marquee and other interaction traces do not enter the exported file.
+- Export strictly follows the in-app display state: with "Show in map area" off, restriction tick marks and enzyme names are not exported; hidden annotations / primers and `+N` collapsed labels that do not fit match the screen.
+- Export uses Arial uniformly; PDF keeps the white-stroke halo on arc text (consistent with the screen), while SVG / Office still drop the halo to avoid covering the text.
 
-### 界面
+### Interface
 
-- 修复切换到序列 / 图谱页时闪一帧的问题：序列视口、图谱容器与顶部 chips / 控制面板尺寸改为在 `useLayoutEffect`（首帧绘制前）测量，首帧直接按最终宽度与大小渲染，不再出现「序列先很窄再撑开、图谱先很小再放大」。
-- 图谱页顶栏补齐与序列页一致的副标题（序列长度）和标题下拉入口，两个页面切换时标题栏高度与内容完全对齐。
+- Fixed the one-frame flash when switching to the sequence / map page: the sizes of the sequence viewport, map container and top chips / control panel are now measured in `useLayoutEffect` (before the first frame is painted), so the first frame renders directly at the final width and size, and the "sequence starts narrow then expands, map starts small then enlarges" effect no longer appears.
+- The map page top bar now has the same subtitle (sequence length) and title dropdown entry as the sequence page, so the title bar height and content align exactly when switching between the two pages.
 
 ---
 
 ## 2.0.7
 
-### 图谱
+### Map
 
-- 修复 SVG 导出后文字丢失：弧线标签的 `textPath` 拆成逐字普通文本；引物 / 酶名的描边光晕与 `paint-order` 一并去掉（Office 不支持该属性，会把小字号文字盖成白色）。用 Office、WPS 或系统看图工具打开都能正常显示。
+- Fixed missing text after SVG export: `textPath` on arc labels is split into plain per-character text; the stroke halo and `paint-order` on primers / enzyme names are removed as well (Office does not support that property and would cover small text in white). The file now displays correctly when opened with Office, WPS, or the system image viewer.
 
 ---
 
 ## 2.0.6
 
-### 图谱
+### Map
 
-- 控制栏按钮改为无边框圆形，去掉方形卡片描边与重投影；横屏改为右侧单列 4 个圆按钮，底部是「图标 + 切换」短标签，面板整体更窄。
-- 横屏线性图谱在右侧为控制栏预留空间并做渐隐过渡，序列末端不会被面板遮挡。
-- 图谱页顶栏去掉「图谱」副标题，顶栏高度收紧（竖屏 48dp / 横屏 44dp），文件名整体上移。
-- 图谱 PDF 导出去掉整页底色与外框，只保留图谱本身的线条与文字。
+- Control bar buttons are now borderless circles, dropping the square card outline and re-projection; in landscape they become a single right-side column of 4 round buttons with short "icon + toggle" labels at the bottom, making the panel narrower overall.
+- In landscape, the linear map reserves space on the right for the control bar with a fade transition, so the end of the sequence is not obscured by the panel.
+- The map page top bar drops the "Map" subtitle and its height is tightened (48dp portrait / 44dp landscape), moving the file name up as a whole.
+- Map PDF export drops the full-page background color and outer frame, keeping only the lines and text of the map itself.
 
 ---
 
 ## 2.0.5
 
-### 复制 / 导出
+### Copy / export
 
-- 修复「复制时保留换行」不生效：现在所有复制入口（更多菜单复制正义链 / 反义链、长按「复制序列」的 DNA / RNA / 氨基酸六种形式、选区气泡、复制按钮）都会按设置统一处理；开启时每 60 列换行，关闭时复制为连续单行。
-- 「导出换行宽度」更名为「导出为换行宽度」；该设置现在同时作用于 FASTA 与 GenBank 文本导出（60 / 70 列），两种格式都能被本应用重新解析。
-- 移除原生启动页（应用图标 + GenePocket 名称卡片），启动后直接进入应用；状态栏图标颜色改为跟随浅色 / 深色主题。
+- Fixed "Preserve line breaks when copying" not taking effect: all copy entry points (copy sense / antisense strand in the more menu, the six DNA / RNA / amino acid forms of long-press "Copy sequence", the selection bubble, and the copy button) now handle it uniformly according to the setting; when enabled, a line break occurs every 60 columns, and when disabled the sequence is copied as a single continuous line.
+- "Export line-wrap width" is renamed to "Wrap width when exporting"; this setting now applies to both FASTA and GenBank text export (60 / 70 columns), and both formats can be re-parsed by this app.
+- Removed the native splash screen (app icon + GenePocket name card), so the app launches directly; the status bar icon color now follows the light / dark theme.
 
 ---
 
 ## 2.0.4
 
-### 横屏 / 全面屏适配
+### Landscape / full-screen adaptation
 
-- 接入 Capacitor SystemBars 安全区（`--safe-area-inset-*`），并启用 Android edge-to-edge：顶栏、顶部 pills、底部 Tab、图谱控制栏和浮层都会避开系统导航栏 / 挖孔区，不再被遮挡。
-- 横屏时应用主体按真实导航栏宽度收边（读不到安全区时至少保留 20px），侧边留白使用暗化底色。
-- 图谱页横屏控制栏改为右侧竖排一列：旋转 / 复位 / 切换拓扑 / 下载从上到下排列，「切换线性 / 切换环形」文字竖排；竖屏仍为底部单行横排。
+- Integrated the Capacitor SystemBars safe area (`--safe-area-inset-*`) and enabled Android edge-to-edge: the top bar, top pills, bottom Tab, map control bar and overlays all avoid the system navigation bar / punch-hole area and are no longer obscured.
+- In landscape, the app body insets according to the real navigation bar width (keeping at least 20px when the safe area cannot be read), with a darkened background color filling the side whitespace.
+- The map page control bar in landscape becomes a single vertical column on the right: rotate / reset / toggle topology / download from top to bottom, with the "Switch linear / Switch circular" text set vertically; portrait remains a single horizontal row at the bottom.
 
 ---
 
 ## 2.0.3
 
-### 图谱
+### Map
 
-- 下载菜单里的 PDF 选项去掉「矢量可编辑」提示，只保留 PDF 名称。
-- 新增「PPT（16:9，可编辑）」导出：圆环、刻度、特征弧、引物箭头都是可单独选中的形状，文字是可改字的文本框，可在 PowerPoint / WPS 里继续编辑；页面固定 16:9，不受手机视图影响。
-- 标注表 / 引物表标题改为「图谱显示 N / 总数」，只统计当前真正画在图谱上的项（逐行关闭或序列页隐藏的不计入），搜索时另示「当前筛选 N」。
-- 「酶切显示设置 → 图谱区 / 序列区显示」标题右侧显示当前勾选酶的酶切位点总数。
-- 底部控制栏移除标签 / 特征 / 引物 / 酶切 4 个图层开关（默认全部显示），旋转、复位、切换拓扑与下载合并为一行。
+- The PDF option in the download menu drops the "vector editable" hint, keeping only the PDF name.
+- Added "PPT (16:9, editable)" export: rings, ticks, feature arcs and primer arrows are all individually selectable shapes, text is in text boxes with editable wording, and the file can be further edited in PowerPoint / WPS; the page is fixed at 16:9 regardless of the phone view.
+- Annotation table / primer table titles changed to "Shown on map N / total", counting only items actually drawn on the map (those toggled off row by row or hidden on the sequence page are excluded), with a separate "Currently filtered N" shown during search.
+- "Restriction display settings → Show in map area / Show in sequence area" now shows the total number of restriction sites for the currently checked enzymes to the right of the title.
+- The bottom control bar removes the 4 layer toggles for labels / features / primers / restriction (all shown by default), and rotation, reset, topology toggle and download are merged into one row.
 
-### 序列
+### Sequence
 
-- 修复序列导出 PDF / PPT 时跨行密码子的氨基酸缺失：块尾与下一块开头都会显示被裁切的氨基酸残段，完整密码子仍居中。
+- Fixed the missing amino acids of codons spanning line breaks when exporting the sequence to PDF / PPT: the truncated amino acid fragment is now shown at both the end of a block and the start of the next block, while complete codons remain centered.
 
 ---
 
 ## 2.0.2
 
-### 序列
+### Sequence
 
-- 导出页每一块的层序完全对齐序列页：刻度尺（数字在上、5/10 bp 长短刻）→ 正向引物 → 正链 → 反链 → 反向引物 → 红色 ▲ + 酶名 → 注释条 → ORF → 翻译；块底增加细分隔线。
-- 引物改为浅色梯形 + 深色引物名，名称在纸上清晰可读；酶名不再悬在块顶，而是紧跟反链下方。
-- 仍按固定页面排版（Letter / 16:9），不受手机屏幕宽度、字号、横竖屏影响；酶切与甲基化继续遵循序列页显示限制。
+- The layer order within each block of the export page now fully matches the sequence page: ruler (numbers on top, long/short ticks at 5/10 bp) → forward primer → plus strand → minus strand → reverse primer → red ▲ + enzyme name → annotation bar → ORF → translation; a thin separator line is added at the bottom of each block.
+- Primers are now light-colored trapezoids with dark primer names, so the names are clearly readable on paper; enzyme names no longer hover at the top of the block but sit directly below the minus strand.
+- The layout remains fixed per page (Letter / 16:9), unaffected by the phone screen width, font size, or orientation; restriction and methylation continue to follow the sequence page display restrictions.
 
-### 交互
+### Interaction
 
-- 序列页右上角「更多」菜单改为单一滚动容器：手指可在菜单内容区直接上下滑动，看到「添加引物」以下的全部分组；移除原先的拖动把手。
+- The "More" menu at the top right of the sequence page is now a single scroll container: you can scroll up and down directly within the menu content area to see all groups below "Add primer"; the previous drag handle is removed.
 
 ---
 
 ## 2.0.1
 
-### 序列
+### Sequence
 
-- 导出页版式改为 GenePocket 自己的风格：品牌蓝页眉竖条 + 左对齐标题，拓扑 / 长度 / 页码一行元信息，页眉页脚细分隔线；碱基、刻度、酶名、甲基化、注释条配色与序列页统一。
-- 注释条简化为 5' 平头 / 3' 箭头，跨页续接处直接裁平；去掉锯齿断口与内部装饰线。
-- 酶名改为序列页同款红色文字 + 红色小三角，导出内容继续跟随序列页的显示限制。
+- The export page layout now follows GenePocket's own style: brand-blue header bar + left-aligned title, one line of metadata for topology / length / page number, thin separator lines in header and footer; the colors of bases, ticks, enzyme names, methylation and annotation bars are unified with the sequence page.
+- Annotation bars are simplified to a 5' flat end / 3' arrow, cut flat where they continue across pages; jagged breaks and internal decorative lines are removed.
+- Enzyme names now use the same red text + small red triangle as the sequence page, and the exported content continues to follow the sequence page display restrictions.
 
-### 图谱
+### Map
 
-- 右下角「图片」与「下载」合并为一个「下载」按钮，点开后统一选择 PNG / 矢量 PDF / SVG ZIP。
+- The "Image" and "Download" buttons in the bottom right corner are merged into a single "Download" button, which opens a unified choice of PNG / vector PDF / SVG ZIP.
 
-### 交互
+### Interaction
 
-- 序列页右上角「更多」菜单增加顶部拖动把手，菜单较长时可直接拖到合适位置查看。
+- The "More" menu at the top right of the sequence page gains a drag handle at the top, so a long menu can be dragged to a suitable position for viewing.
 
 ---
 
 ## 2.0.0
 
-### 图谱
+### Map
 
-- PDF 导出改为真正的矢量 PDF：圆环、刻度、特征弧、引物箭头都是矢量路径，文字是可选中、可改字的真实文本，不再整页转成图片。
-- SVG 导出改为打进 `.zip` 压缩包（文件名 `xxx_map.svg.zip`）：手机文件管理器与微信可直接转发，解压后得到 `.svg`。
-- 移除 EMF 导出及相关代码。
-- 标注表 / 引物表每行新增「图谱」勾选框，可逐项决定是否显示在图谱上；另提供「图谱全显 / 全隐」批量按钮。仅影响图谱，序列页不受影响。
-- PNG / PDF / SVG 导出的画布改为当前缩放后的内容外框（含边距），图形随缩放变化，且完整不裁切。
+- PDF export is now a true vector PDF: rings, ticks, feature arcs and primer arrows are all vector paths, and text is real text that can be selected and edited, no longer converted to an image for the whole page.
+- SVG export is now packed into a `.zip` archive (file name `xxx_map.svg.zip`): phone file managers and WeChat can forward it directly, and unzipping yields the `.svg`.
+- Removed EMF export and related code.
+- Each row of the annotation table / primer table gains a "Map" checkbox, so you can decide item by item whether it shows on the map; batch buttons "Show all on map / Hide all on map" are also provided. This affects only the map, and the sequence page is unaffected.
+- The canvas for PNG / PDF / SVG export is now the content bounding box after the current zoom (including margins), so graphics change with zoom and are complete without cropping.
 
-### 序列
+### Sequence
 
-- PDF 导出改为 US Letter（612×792 pt）双链版面：每行 107 bp，正链 + 互补链、注释条（5' 平头 / 3' 箭头 / 跨行燕尾断口）、注释标签、酶切位点与酶名、刻度尺、甲基化高亮、碱基着色、氨基酸序列全部导出。
-- PPT 导出改为 16:9 宽屏（13.333×7.5 in），与 PDF 共用同一套版面坐标；文字、圆角注释条、刻度线均为可编辑的矢量对象。
-- 两种导出都以真实文本嵌入（PDF 使用 Inconsolata / Noto Sans SC），不受手机当前视图、字号、横竖屏影响。
-- 序列导出的酶切标注与甲基化高亮严格跟随序列视图的显示限制：显示开关、酶池 / 筛选方案 / 手动模式 / 自定义酶、24 个酶上限、识别序列 <4bp 过滤，以及「至少勾选一种甲基化系统且扫描到位点」；序列视图不显示的内容，导出同样不显示。
+- PDF export is now a US Letter (612×792 pt) double-stranded layout: 107 bp per line, with plus strand + complementary strand, annotation bar (5' flat end / 3' arrow / dovetail break across lines), annotation labels, restriction sites and enzyme names, ruler, methylation highlight, base coloring and amino acid sequence all exported.
+- PPT export is now 16:9 widescreen (13.333×7.5 in), sharing the same layout coordinates as PDF; text, rounded annotation bars and tick lines are all editable vector objects.
+- Both exports embed real text (PDF uses Inconsolata / Noto Sans SC) and are unaffected by the phone's current view, font size, or orientation.
+- Restriction annotations and methylation highlights in sequence export strictly follow the sequence view display restrictions: display toggles, enzyme pool / filter scheme / manual mode / custom enzymes, the 24-enzyme cap, recognition sequence <4bp filtering, and "at least one methylation system checked and scanned to a site"; content not shown in the sequence view is likewise not shown in the export.
 
 
 ---
 
 ## 1.9.9
 
-### 图谱
+### Map
 
-- 「引物表」入口图标改为向右半箭头。
-- 图谱底部「图片」按钮改为导出菜单：PNG、PDF、EMF（矢量，元素可拆分）。
+- The "Primer table" entry icon is changed to a right-pointing half arrow.
+- The "Image" button at the bottom of the map is changed to an export menu: PNG, PDF, EMF (vector, with separable elements).
 
-### 序列
+### Sequence
 
-- 显示设置新增「碱基大小写」：大写 / 小写 / 原始序列。
-- 更多菜单新增「导出为 PDF」与「导出为 PPT」：按 A4 竖版固定排版（每行 60 碱基、每页 49 行），与手机当前视图和缩放无关。
-- 密码子使用频率表：导出合并为一个「导出」按钮，点开可选 CSV 或 Excel（.xlsx）。
+- Display settings gains "Base case": uppercase / lowercase / original sequence.
+- The more menu gains "Export as PDF" and "Export as PPT": fixed A4 portrait layout (60 bases per line, 49 lines per page), independent of the phone's current view and zoom.
+- Codon usage frequency table: export is merged into a single "Export" button, which offers CSV or Excel (.xlsx).
 
 ---
 
 ## 1.9.8
 
-### 搜索
+### Search
 
-- 搜索框独占一行，模式切换、错配数、命中数与跳转按钮在上方一行，不再挤在一起。
-- 允许错配数改为手动输入，可填任意非负整数（0 = 精确匹配），不再点按循环。
+- The search box takes a full row, with mode switching, mismatch count, hit count and jump button on the row above, no longer crammed together.
+- The allowed mismatch count is now entered manually as any non-negative integer (0 = exact match), instead of tapping to cycle.
 
-### 图谱
+### Map
 
-- 「引物表」入口图标改为向右半箭头。
+- The "Primer table" entry icon is changed to a right-pointing half arrow.
 
-### 密码子使用频率表
+### Codon usage frequency table
 
-- 导出合并为一个「导出」按钮：点开可选 CSV 或 Excel（.xlsx）。
+- Export is merged into a single "Export" button: tapping it offers CSV or Excel (.xlsx).
 
 ---
 
 ## 1.9.7
 
-### 搜索
+### Search
 
-- 「复制序列」的 6 种形式都能直接搜到：DNA / RNA（U 按 T）、正向 / 反向（自动搜反向互补链）；粘贴氨基酸序列（含 `*`）会自动切到氨基酸模式。
-- 新增允许错配（0–3，点搜索框右侧「错配」切换）：替换、少选、多选各算 1 个错配。
-- 近似命中定位后，不匹配碱基用**浅红底 + 深红字**单独标出；少选 / 多选会用提示条说明位点（如「第 641 位起查询多选 1 个碱基，已按最佳位置定位」）。
+- All 6 forms of "Copy sequence" can be searched directly: DNA / RNA (U treated as T), forward / reverse (the reverse complement is searched automatically); pasting an amino acid sequence (including `*`) automatically switches to amino acid mode.
+- Added allowed mismatches (0–3, toggled via "Mismatch" on the right of the search box): substitutions, fewer selected bases and extra selected bases each count as 1 mismatch.
+- After an approximate hit is located, mismatched bases are marked separately with **light red background + dark red text**; for fewer / extra bases, a hint bar explains the site (e.g., "1 extra base in the query starting at position 641; located at the best position").
 
-### 更新日志
+### Changelog
 
-- 设置 → 更新日志增加搜索框：按关键词过滤版本条目，并保留所属版本标题与命中数量。
+- Settings → Changelog gains a search box: filters version entries by keyword while retaining the version heading they belong to and the number of hits.
 
-### 引物设计
+### Primer design
 
-- 3′ 端优先以 C/G 结尾（无可用候选时才放宽）。
-- 新增错配评估：在模板正 / 反链上计算每条引物与其他位点的**最小错配碱基数**（少选 / 多选各算 1），候选卡直接显示 `F n / R n`。
-- 「查看错配位置」跳到对应的最相似位点，错配碱基用浅红底标出。
-- 引物表 → 引物详情新增「错配检查」：显示最小错配数（已排除自身结合位点）并可跳转查看。
+- The 3′ end now prefers to end with C/G (relaxed only when no candidate is available).
+- Added mismatch evaluation: the **minimum number of mismatched bases** between each primer and other sites is calculated on the template plus / minus strand (fewer / extra bases each count as 1), and candidate cards show `F n / R n` directly.
+- "View mismatch positions" jumps to the corresponding most similar site, with mismatched bases marked with a light red background.
+- Primer table → primer details gains "Mismatch check": shows the minimum mismatch count (excluding its own binding site) and allows jumping to view it.
 
 ---
 
 ## 1.9.6
 
-- 甲基化碱基改为**浅蓝底 + 深蓝字**高亮，灰色在正/反链上仍不够醒目。
-- 甲基化图标去掉下标：一根短横线 + `CH3` 平排，不再被裁掉。
-- 搜索：反向互补序列现在能搜到；RNA（U）粘贴后按 DNA 处理；从复制菜单拿到的 6 种形式都能直接粘贴搜索，空格 / 数字 / 引号自动清理。
+- Methylated bases are now highlighted with **light blue background + dark blue text**, since gray was still not prominent enough on the plus / minus strands.
+- The methylation icon drops the subscript: a short dash + `CH3` side by side, no longer cropped.
+- Search: reverse complement sequences can now be found; RNA (U) is treated as DNA after pasting; all 6 forms obtained from the copy menu can be pasted and searched directly, with spaces / digits / quotes automatically cleaned up.
 
 ---
 
 ## 1.9.5
 
-- 甲基化碱基的标记由加粗改为**灰色**，正、反链上更容易一眼分辨。
-- 甲基化位点预测改用「化学键 + CH₃」图标。
+- Marks on methylated bases changed from bold to **gray**, making them easier to spot at a glance on the plus and minus strands.
+- Methylation site prediction now uses a "chemical bond + CH₃" icon.
 
 ---
 
 ## 1.9.4
 
-### 新增：甲基化位点预测
+### New: methylation site prediction
 
-- 工具页新增「甲基化位点预测」：dam（GATC）、dcm（CCWGG）、EcoBI / EcoKI（I 型）、CpG。
-- CpG 与大肠杆菌三个系统互斥：勾 CpG 时其余三项置灰，勾其余任一项时 CpG 置灰。
-- 「本系列位点」列出位点，按系统区分颜色与名称，识别序列里被甲基化的碱基加粗；点一行跳到序列。
-- 「在序列中显示」勾选后，DNA 序列中被甲基化的碱基显示为灰色（比加粗更醒目）。
-- 图谱页线性视图在标尺下方增加甲基化轨道（dam 蓝 / dcm 绿 / I 型橙 / CpG 粉），环形视图不显示。
+- The tools page gains "Methylation site prediction": dam (GATC), dcm (CCWGG), EcoBI / EcoKI (type I), CpG.
+- CpG is mutually exclusive with the three E. coli systems: checking CpG grays out the other three, and checking any of the others grays out CpG.
+- "Sites in this series" lists the sites, with colors and names distinguished by system, and methylated bases in the recognition sequence shown in bold; tapping a row jumps to the sequence.
+- With "Show in sequence" checked, methylated bases in the DNA sequence are shown in gray (more noticeable than bold).
+- The linear view of the map page adds a methylation track below the ruler (dam blue / dcm green / type I orange / CpG pink); it is not shown in the circular view.
 
-### 其他
+### Other
 
-- 内切酶详情的「本文档位点」改为「本系列位点」。
-- 酶切分析入口改用与图谱页一致的剪刀图标。
-- 双酶切反应表把左/右切酶合并为「切点」一列，窄屏不再横向溢出、表头不被切掉。
-- 设置 →「关于」补上 Thermo Scientific / Takara / 愚公生物数据来源，并加入甲基化参考文献（PMC4231299）。
+- "Sites in this document" in endonuclease details is changed to "Sites in this series".
+- The restriction analysis entry now uses the same scissors icon as the map page.
+- The double-digest reaction table merges the left / right cutting enzymes into a single "Cut site" column, so narrow screens no longer overflow horizontally and the header is not cut off.
+- Settings → "About" now includes the Thermo Scientific / Takara / Yugong Bio data sources and adds the methylation reference (PMC4231299).
 
 ---
 
 ## 1.9.3
 
-### IIS 型酶（BsaI、FokI 等）切割位点
+### Cleavage sites of Type IIS enzymes (BsaI, FokI, etc.)
 
-- 修正下链切口坐标：酶库 `f3` 一律相对识别序列末端，此前正数被当成绝对坐标，BsaI 下链切口被错算为 5（正确为 11，GGTCTC(1/5)）；正、负链与环状回绕的切口坐标同步修正。
-- 酶切分析列表改为双链显示、一律左对齐：上链 5′→3′ 标 ↓，下链 3′→5′ 标 ↑；识别序列之外的切口用 N 补齐，连续超过 4 个 N 写成 N(n) 省略（如 `GGATGN(9)↓NNNN`）。
-- 内切酶详情的双链示意图同步补 N 格（灰色），红色切口折线画在真实位置，不再钳在识别序列边缘。
+- Fixed the bottom-strand cut coordinates: `f3` in the enzyme library is always relative to the end of the recognition sequence, but positive values were previously treated as absolute coordinates, so the BsaI bottom-strand cut was miscomputed as 5 (correct is 11, GGTCTC(1/5)); cut coordinates on the plus and minus strands and for circular wrap-around are corrected as well.
+- The restriction analysis list now displays both strands and is uniformly left-aligned: the top strand 5′→3′ marks ↓, the bottom strand 3′→5′ marks ↑; cuts outside the recognition sequence are padded with N, and more than 4 consecutive N are written as N(n) (e.g., `GGATGN(9)↓NNNN`).
+- The double-strand schematic in endonuclease details now pads N cells (gray) as well, and the red cut polyline is drawn at the real position instead of being clamped to the edge of the recognition sequence.
 
-### 甲基化提示明确到酶
+### Methylation hints specified per enzyme
 
-- 不再笼统写「存在 DNA 甲基化阻断（dam / dcm / CpG）」，改为逐酶列出：`甲基化阻断：DpnII：dam`。
-- 只考虑 dam / dcm，CpG、EcoKI、EcoBI 等不再提示；重叠甲基化等轻微情况不算。
-- 没有任何酶的 dam / dcm 受阻时（例如 BglII + SphI），完全不显示甲基化提示。
-- DpnI 依赖 dam 甲基化才能切割，仍不列为阻断。
+- Instead of the generic "DNA methylation blocking present (dam / dcm / CpG)", each enzyme is listed separately: `methylation blocking: DpnII: dam`.
+- Only dam / dcm are considered; CpG, EcoKI, EcoBI, etc. are no longer reported, and minor cases such as overlapping methylation do not count.
+- When no enzyme is blocked by dam / dcm (e.g., BglII + SphI), no methylation hint is shown at all.
+- DpnI requires dam methylation in order to cut and is still not listed as blocked.
 
 ---
 
 ## 1.9.2
 
-### 多酶兼容性精简
+### Streamlined multi-enzyme compatibility
 
-- 删除分步酶切建议、Takara / 愚公「配方未公开」说明、甲基化缺陷菌株推荐。
-- 结论只保留一句话：无共同 100% Buffer / 反应温度不一致 / 甲基化阻断 / 无供应商数据。
-- 酶切反应表中的 PDF 下载按钮已去掉。
+- Removed the stepwise digestion suggestions, the Takara / Yugong Bio "recipe not disclosed" notes, and the methylation-deficient strain recommendations.
+- The conclusion keeps only one sentence: no common 100% Buffer / inconsistent reaction temperature / methylation blocking / no supplier data.
+- The PDF download button in the restriction reaction table has been removed.
 
-### 说明书
+### Manuals
 
-- 按酶名分文件夹存放：`manuals/<酶名>/<酶>-<供应商>-<形态>-说明书.pdf`，同一酶的 LightNing、ADCF 等多份说明书互不混放；已下载列表递归显示。
-- 「PDF 导入」改为直接打开系统文件选择器，选哪份读哪份，不再自动扫描目录。
+- Stored in folders by enzyme name: `manuals/<enzyme name>/<enzyme>-<supplier>-<form>-manual.pdf`, so multiple manuals for the same enzyme (LightNing, ADCF, etc.) are not mixed together; the downloaded list is displayed recursively.
+- "PDF import" now opens the system file picker directly, reading whichever file you choose, instead of automatically scanning directories.
 
-### 修复
+### Fixes
 
-- 剪刀图标两片刀刃改为直线交叉（刀刃朝上）。
-- 安装包逐版变大：`vite` 配置了 `emptyOutDir=false`，且 Capacitor 只拷新文件不删旧文件，历史 `index-*.js` 在 `dist` 与 `android/app/src/main/assets/public` 中累积（每版约 +0.85 MB）。现在 `npm run build` 前先清空这两个目录再构建。
+- The scissors icon's two blades are changed to cross in a straight line (blades pointing up).
+- The installer grew with each version: `vite` was configured with `emptyOutDir=false`, and Capacitor only copies new files without deleting old ones, so historical `index-*.js` files accumulated in `dist` and `android/app/src/main/assets/public` (about +0.85 MB per version). Now both directories are cleared before building with `npm run build`.
 
 ---
 
 ## 1.9.1
 
-### 修复
+### Fixes
 
-- 说明书下载失败：愚公生物官网只支持 HTTP（实测 HTTPS 无法连接），此前全局禁止明文流量导致下载直接失败。新增网络安全配置，仅对 `ybiolab.com` 域名放行明文，其余站点仍要求 HTTPS。
-- 说明书下载增加 HTTP 状态码与空文件校验，失败时不再残留半截 PDF。
-- 酶切分析的剪刀图标改为刀刃朝上、手柄圆环在下，刀刃从圆环连续延伸至刀尖，不再像纽带。
+- Manual download failed: the Yugong Bio website only supports HTTP (HTTPS was verified to be unreachable), and the previous global ban on cleartext traffic caused downloads to fail outright. A network security config is added, allowing cleartext only for the `ybiolab.com` domain while other sites still require HTTPS.
+- Manual downloads now validate the HTTP status code and empty files, so a failed download no longer leaves a partial PDF behind.
+- The scissors icon in restriction analysis now has blades pointing up with the handle ring at the bottom, and the blades extend continuously from the ring to the tips instead of looking like a ribbon.
 
 ---
 
 ## 1.9.0
 
-### 工具图标
+### Tool icons
 
-- 酶切分析：改为纯剪刀。
-- 密码子使用频率表：改为纯柱状图。
-- 氨基酸编码表：恢复原来的网格图标。
-- DpnI 酶量计算器：图标只写 `DpnI`。
-- 连接反应计算器：按用户提供的图重画连接件（双圆环、折弯杆、半圆卡口与箭头）。
-- 酶切反应计算器：改为一个 EP 管。
+- Restriction analysis: changed to plain scissors.
+- Codon usage frequency table: changed to a plain bar chart.
+- Amino acid code table: restored to the original grid icon.
+- DpnI enzyme amount calculator: the icon shows only `DpnI`.
+- Ligation reaction calculator: the connector is redrawn per the user-provided image (double rings, bent rod, semicircular notches and arrow).
+- Restriction reaction calculator: changed to a single EP tube.
 
-### 酶库数据管理
+### Enzyme library data management
 
-- 删除重复的「说明书 PDF」区，说明书的 PDF 导入只保留「导入内容」里的一个「PDF 导入」入口。
-- 「说明书内容」更名为「导入内容」。
-- PDF 导入只扫描 App 专属目录 `Android/data/<包名>/files`（含 `manuals` 说明书目录），不再以 Download/GenePocket 为扫描源；未匹配到时再打开文件选择器。
+- Removed the duplicate "Manual PDF" section; PDF import for manuals now keeps only a single "PDF import" entry under "Imported content".
+- "Manual content" is renamed to "Imported content".
+- PDF import now scans only the app-specific directory `Android/data/<package name>/files` (including the `manuals` manual directory) rather than using Download/GenePocket as the scan source; if nothing matches, the file picker opens.
 
-### 内切酶信息
+### Endonuclease information
 
-- 「说明书 PDF」恢复「下载说明书」按钮；当前形态已下载时显示「查看说明书」。
-- 供应商网页按当前产品形态取链接：NEB 的 HF 与常规、愚公的 LightNing 与 ADCF 各自只显示对应产品页，不再串链接。
-- 同一产品形态只展示一个说明书下载链接；愚公产品页 URL 统一去掉 `/index.php`，例如 LightNing 显示 `http://www.ybiolab.com/cms/LightNingxianzhixingneiqiemei/52.html`。
+- "Manual PDF" restores the "Download manual" button; when the current form has already been downloaded, it shows "View manual".
+- Supplier web pages link according to the current product form: NEB's HF and regular versions and Yugong Bio's LightNing and ADCF each show only the corresponding product page, with no cross-linking.
+- Only one manual download link is shown per product form; Yugong Bio product page URLs uniformly drop `/index.php`, e.g. LightNing shows `http://www.ybiolab.com/cms/LightNingxianzhixingneiqiemei/52.html`.
 
 ---
 
 ## 1.8.9
 
-### 说明书管理
+### Manual management
 
-- 酶库数据管理新增说明书下载：按「酶 + 供应商 + 产品形态」命名，例如 `EcoRI-愚公生物-LightNing-说明书.pdf`、`EcoRI-愚公生物-ADCF-说明书.pdf`；同一形态重复下载直接覆盖，不再出现 `(1)(2)`。
-- 已下载的形态显示灰色「已下载」按钮，旁边可「查看」。
-- 「从 PDF 导入」移入酶库数据管理：点击后自动扫描 App 说明书目录与 Download/GenePocket，匹配到文件即读取 PDF 内容并规范命名；匹配不到时打开手机文件选择器手动导入。
-- 设置 → 酶库新增「已下载的说明书」汇总：可搜索酶名 / 文件名 / 供应商 / 规格，支持查看、单条删除与批量删除（同时清理本地文件）。
-- 内切酶信息窗口的说明书区只保留「查看说明书」（已下载时显示），移除「读取本页」与下载 / 导入按钮。
+- Enzyme library data management gains manual download: named by "enzyme + supplier + product form", e.g. `EcoRI-Yugong Bio-LightNing-manual.pdf`, `EcoRI-Yugong Bio-ADCF-manual.pdf`; repeated downloads for the same form overwrite directly, so `(1)(2)` no longer appears.
+- Forms already downloaded show a gray "Downloaded" button with "View" next to it.
+- "Import from PDF" moves into enzyme library data management: tapping it automatically scans the app manual directory and Download/GenePocket, reads the PDF content of any matched file and normalizes its name; if nothing matches, the phone file picker opens for manual import.
+- Settings → enzyme library gains a "Downloaded manuals" summary: searchable by enzyme name / file name / supplier / specification, supporting view, single deletion and batch deletion (cleaning up local files at the same time).
+- The manual section of the endonuclease information window keeps only "View manual" (shown when downloaded), removing "Read this page" and the download / import buttons.
 
-### 酶库数据管理
+### Enzyme library data management
 
-- 供应商网页 URL 改为单选：先点圆点选中某个网址，再点「读取选中网址」。
-- 说明书内容框新增「网页摘录 / 手动粘贴 / PDF 导入」三种来源切换。
+- Supplier web page URLs are now single-select: first tap the dot to select a URL, then tap "Read selected URL".
+- The manual content box gains three switchable sources: "Web excerpt / Manual paste / PDF import".
 
-### 界面
+### Interface
 
-- Buffer 详情配方按逗号逐行显示，字体改为 Arial。
-- 工具页与底部「工具」Tab 换用定制图标：工具箱、剪刀剪 DNA、引物箭头+模板、氨基酸结构式、密码子+柱状图、双环相扣、剪刀+试管、试管+DpnI。
+- Buffer detail recipes are displayed line by line separated by commas, with the font changed to Arial.
+- The tools page and the bottom "Tools" Tab use custom icons: toolbox, scissors cutting DNA, primer arrow + template, amino acid structural formula, codon + bar chart, interlocking double rings, scissors + test tube, test tube + DpnI.
 
 ---
 
 ## 1.8.8
 
-### 计算器
+### Calculators
 
-- DpnI 酶量计算器去掉 1 / 5 / 10 / 20 U/μg 快捷选项；模板 DNA 用量不再预填 40 μL。
-- 三个计算器（Gibson、DpnI、酶切反应）切换栏目、返回或按 Android 返回键时，若有未保存的修改，先弹二次确认，确认后才离开。
+- The DpnI enzyme amount calculator drops the 1 / 5 / 10 / 20 U/μg quick options; the template DNA amount is no longer prefilled with 40 μL.
+- For the three calculators (Gibson, DpnI, restriction reaction), when switching tabs, going back, or pressing the Android back key with unsaved changes, a confirmation prompt appears first, and you leave only after confirming.
 
-### 酶详情
+### Enzyme details
 
-- 「各 Buffer 活性」恢复紧凑卡片（Buffer 名 + 活性百分比）；点开已公开配方的 Buffer 才弹出盐浓度与 1× 配方，未公开配方的 Buffer 点击无反应。
-- 未收录该供应商 Buffer 数据时显示「—」，不再回落到 NEB 的默认 Buffer。
+- "Activity in each Buffer" restores compact cards (Buffer name + activity percentage); tapping a Buffer with a published recipe pops up the salt concentration and 1× recipe, while tapping a Buffer with an undisclosed recipe does nothing.
+- When Buffer data for that supplier is not available, "—" is shown instead of falling back to NEB's default Buffer.
 
-### 愚公生物数据（ybiolab.com）
+### Yugong Bio data (ybiolab.com)
 
-- 全部 127 个内切酶产品重新抓取并内置：货号、规格、价格、推荐 Buffer、温度、失活条件、甲基化敏感性、说明书与 SDS 链接。
-- 补入 EcoRI ADCF、BsaI GMP Grade 等版本；补入此前缺失的 LightNing® BssHII。
-- U 规格按产品浓度折算反应数：XmnI 500 U（10 U/μL）= 50 次反应，单次反应价 ¥4.80，不再把整管价 ¥240 当成单次价。
+- All 127 endonuclease products were re-scraped and built in: catalog number, specification, price, recommended Buffer, temperature, inactivation conditions, methylation sensitivity, and manual and SDS links.
+- Added versions such as EcoRI ADCF and BsaI GMP Grade; added the previously missing LightNing® BssHII.
+- U specifications are now converted to reaction counts by product concentration: XmnI 500 U (10 U/μL) = 50 reactions, at ¥4.80 per reaction, instead of treating the whole-tube price of ¥240 as the per-reaction price.
 
-### 说明书导入
+### Manual import
 
-- 「从 PDF 导入」改为 App 自行扫描 Android/data/<包名>/files（系统文件选择器进不去的目录）与 Download/GenePocket，列出 PDF 供选择；仍可回退到系统文件选择器。
+- "Import from PDF" now has the app scan `Android/data/<package name>/files` (a directory the system file picker cannot enter) and Download/GenePocket itself, listing PDFs for selection; you can still fall back to the system file picker.
 
 ---
 
 ## 1.8.7
 
-### 新增 DpnI 酶量计算器
+### New DpnI enzyme amount calculator
 
-- 「分析」模块更名为「工具」，新增 DpnI 酶量计算器卡片。
-- 取消品牌默认值：酶量输入二选一——①输入酶浓度（点击单位在 U/mL 与 U/μL 之间换算）+ 手动酶量比 U/μg；②直接输入 μL/μg。
-- 实时输出模板质量与需要加入的 DpnI 体积，附计算公式；支持「应用」保存、历史记录载入修改、重命名与批量删除。
+- The "Analysis" module is renamed to "Tools", with a new DpnI enzyme amount calculator card.
+- Brand defaults are removed: the enzyme amount input is either (1) enter the enzyme concentration (tap the unit to convert between U/mL and U/μL) + manually enter the enzyme amount ratio in U/μg; or (2) enter μL/μg directly.
+- Outputs the template mass and the DpnI volume to add in real time, with the calculation formula; supports "Apply" to save, loading history records for modification, renaming and batch deletion.
 
-### 新增酶切反应计算器
+### New restriction reaction calculator
 
-- 输入模板 DNA 浓度，体积与质量二选一（另一项自动换算），并输入反应总体积。
-- 可添加多个内切酶，每个酶二选一：酶浓度 + U/μg，或直接 μL/μg。
-- 输出模板 DNA、10× Buffer（总体积 ÷ 10）、各酶加入量与 ddH2O 补足体积。
-- 酶液按 50% 甘油计算，体系甘油超过 10% 时提示星号活性风险；总量超体积时提示调整。
-- 与 DpnI 计算器一样支持「应用」、历史记录载入修改、重命名与批量删除。
+- Enter the template DNA concentration, choose either volume or mass (the other is converted automatically), and enter the total reaction volume.
+- Multiple endonucleases can be added, each with either enzyme concentration + U/μg, or directly μL/μg.
+- Outputs the template DNA, 10× Buffer (total volume ÷ 10), the amount of each enzyme to add, and the ddH2O volume to top up.
+- Enzyme stock is calculated as 50% glycerol; when glycerol in the system exceeds 10%, a star activity risk warning is shown; when the total exceeds the volume, a prompt to adjust is shown.
+- Like the DpnI calculator, it supports "Apply", loading history records for modification, renaming and batch deletion.
 
-### 多酶同管兼容性分析
+### Multi-enzyme same-tube compatibility analysis
 
-- 酶切表新增「同管兼容性」：同品牌提供全部酶、存在对所有酶均为 100% 的 Buffer、温度一致、不受 dam / dcm / CpG 甲基化影响时才判定可同管。
-- 多个供应商都能完成时提示「NEB / Thermo 通用（可任选）」；各酶多品牌有售时逐一列出可任选品牌。
-- 不满足条件时给出分步建议：Buffer 不兼容先低盐后高盐；温度不兼容先低温后高温；甲基化阻断建议换 JM110 / GM2163 / ET12567 / ER2925 / SCS110 / INV110 等菌株。
-- Takara 不公开 Buffer 活性：提示下载说明书 PDF 并需手动勾选确认后才能保存；愚公 CutOne 配方未公开时提示谨慎混用。
+- The restriction table gains "Same-tube compatibility": same-tube use is judged feasible only when the same brand supplies all enzymes, a Buffer exists that is 100% for all enzymes, temperatures match, and the reaction is unaffected by dam / dcm / CpG methylation.
+- When multiple suppliers can each complete the reaction, "NEB / Thermo universal (either works)" is shown; when each enzyme is sold by multiple brands, the selectable brands are listed one by one.
+- When conditions are not met, stepwise suggestions are given: for incompatible Buffers, low salt first then high salt; for incompatible temperatures, low temperature first then high temperature; for methylation blocking, switching to strains such as JM110 / GM2163 / ET12567 / ER2925 / SCS110 / INV110 is recommended.
+- Takara does not disclose Buffer activity: a prompt asks you to download the manual PDF and manually check to confirm before saving; when the Yugong Bio CutOne recipe is undisclosed, a caution about mixing is shown.
 
-### Buffer 配方内置
+### Built-in Buffer recipes
 
-- NEB：NEBuffer r1.1 / r2.1 / r3.1、rCutSmart，以及专用 NEBuffer EcoRI / SspI（NEBuffer Set B7006）与 NEBuffer DpnII。
-- Thermo：Buffer B / G / O / R、Tango 与 FastDigest Buffer（后者为专利配方，也是 Thermo 只有单一 Buffer 活性数据的原因）。
-- Takara 与愚公未公开的 Buffer 标记为未知，并保留说明书入口。
+- NEB: NEBuffer r1.1 / r2.1 / r3.1, rCutSmart, plus the dedicated NEBuffer EcoRI / SspI (NEBuffer Set B7006) and NEBuffer DpnII.
+- Thermo: Buffer B / G / O / R, Tango and FastDigest Buffer (the latter is a proprietary recipe and is also why Thermo has only single-Buffer activity data).
+- Buffers not disclosed by Takara and Yugong Bio are marked as unknown, with the manual entry retained.
 
-### 供应商数据
+### Supplier data
 
-- 愚公生物酶名归一化：`BsmBI (Esp3I)`、`EcoRI, ADCF`、`BsmBI v2`、`Sgel` 等写法并入本地酶库同名酶，酶池与酶切分析不再漏项。
-- Takara QuickCut 系列去掉前缀并入同名常规酶；DpnI 补充 1235A / 1235S 与 QuickCut 1609 的产品页和说明书 PDF。
+- Yugong Bio enzyme name normalization: notations such as `BsmBI (Esp3I)`, `EcoRI, ADCF`, `BsmBI v2` and `Sgel` are merged into the same-named enzyme in the local enzyme library, so enzyme pools and restriction analysis no longer miss entries.
+- The Takara QuickCut series drops its prefix and is merged into the same-named regular enzymes; DpnI adds the product pages and manual PDFs for 1235A / 1235S and QuickCut 1609.
 
-### 优化
+### Optimization
 
-- 酶库数据管理：搜索框与酶池 / 筛选方案条改为吸顶，向下浏览酶列表时不再被翻走。
-- 酶详情页的每个 Buffer 增加盐浓度等级、1× 工作液配方与通用性说明。
+- Enzyme library data management: the search box and the enzyme pool / filter scheme bar are now sticky, so they are no longer scrolled away when browsing the enzyme list downward.
+- Each Buffer on the enzyme details page gains a salt concentration level, 1× working solution recipe and a general usability note.
 
 ---
 
 ## 1.8.6
 
-### 修复文件模块重命名 / 移动真实文件失败
+### Fixed real file rename / move failures in the file module
 
-- 系统 Download 目录的存储提供方不支持 `moveDocument`，导致重命名、剪切粘贴真实文件必定失败；改为同目录优先 `renameDocument`，跨目录不支持时回退「复制 + 删除」。
-- 名字没改直接确定不再报错；目标已存在同名文件时明确失败，不会覆盖或悄悄生成「名称 (1)」。
+- The storage provider for the system Download directory does not support `moveDocument`, so renaming and cut-paste of real files always failed; now `renameDocument` is preferred within the same directory, falling back to "copy + delete" when moving across directories is unsupported.
+- Confirming without changing the name no longer reports an error; when a file with the same name already exists at the target, it fails explicitly instead of overwriting or silently creating "name (1)".
 
 ---
 
 ## 1.8.5
 
-### 增加 Takara 酶池
+### Added the Takara enzyme pool
 
-- 酶池增加 Takara（NEB / Thermo / Takara / 愚公生物 / 全部）。
-- Takara 池按供应商产品数据判定命中，不依赖酶库的 src 字段；价格统计与筛选同步支持 Takara。
+- The enzyme pool adds Takara (NEB / Thermo / Takara / Yugong Bio / All).
+- Hits in the Takara pool are determined by supplier product data, independent of the enzyme library's src field; price statistics and filtering support Takara as well.
 
 ---
 
 ## 1.8.4
 
-### 移除 REBASE 酶池选项
+### Removed the REBASE enzyme pool option
 
-- 酶池只保留 NEB / Thermo / 愚公生物 / 全部；REBASE 只是数据来源，不再作为可选酶池。
-- 旧设置里单独勾选过 REBASE 的，升级后自动回落到默认酶池（NEB + Thermo）。
+- The enzyme pool keeps only NEB / Thermo / Yugong Bio / All; REBASE is only a data source and is no longer an optional enzyme pool.
+- If REBASE was individually checked in old settings, it falls back to the default enzyme pool (NEB + Thermo) after upgrading.
 
 ---
 
 ## 1.8.3
 
-### 价格统计跟随当前酶池
+### Price statistics follow the current enzyme pool
 
-- 各供应商的最低单次反应价只统计当前酶池勾选的品牌；未勾选的供应商既不显示价格，也不参与最低价与价格筛选。
-- 酶切分析列表右侧的品牌价格同步过滤，酶库数据管理里的价格筛选使用该页的酶池勾选。
-- 未勾选任何酶池或勾选「全部」时，价格仍按全部供应商统计。
+- Each supplier's minimum per-reaction price is calculated only for brands checked in the current enzyme pool; unchecked suppliers neither show a price nor participate in the minimum price and price filtering.
+- The brand prices on the right side of the restriction analysis list are filtered accordingly, and the price filter in enzyme library data management uses that page's enzyme pool selections.
+- When no enzyme pool is checked, or "All" is checked, prices are still calculated across all suppliers.
 
 ---
 
 ## 1.8.2
 
-### 价格筛选修复与列表对齐
+### Price filter fix and list alignment
 
-- 价格筛选改用各供应商最低单次反应价（与酶切分析列表右侧价格同一数据源），修复价格上限设为 2000 仍只剩 1 个候选酶的问题。
-- 酶切分析列表的酶名、位点数、识别序列、品牌价格统一居中对齐。
+- The price filter now uses each supplier's minimum per-reaction price (the same data source as the prices on the right side of the restriction analysis list), fixing the issue where setting the price cap to 2000 still left only 1 candidate enzyme.
+- Enzyme names, site counts, recognition sequences and brand prices in the restriction analysis list are now uniformly center-aligned.
 
 ---
 
 ## 1.8.1
 
-### 筛选逻辑与列表排版
+### Filtering logic and list layout
 
-- 「筛选方案 → 单次反应价 ≤ ¥X」不再读取「酶切显示」中的价格上限；在酶库数据管理里勾选价格方案后会显示独立输入框，可填写任意大于 0 的数字，只影响本页列表。
-- 本页的酶池 / 筛选方案（含价格）与图谱、序列的酶切显示设置完全独立。
-- 价格筛选只保留有真实价格数据且不高于上限的酶（无价格数据不再默认通过），并作为附加条件与单/双切点、IIS、供应商等方案同时生效，避免叠加筛选后候选反而变多。
-- 酶切分析列表：识别序列（含切口 ↓）移到「位点数」与右侧价格之间，减少中间留白。
+- "Filter scheme → per-reaction price ≤ ¥X" no longer reads the price cap from "Restriction display"; after checking a price scheme in enzyme library data management, an independent input box appears where you can enter any number greater than 0, affecting only the list on this page.
+- The enzyme pool / filter scheme (including price) on this page is completely independent of the restriction display settings for the map and sequence.
+- The price filter keeps only enzymes with real price data not above the cap (missing price data no longer passes by default), and takes effect as an additional condition together with single / double cut sites, IIS, supplier and other schemes, avoiding the situation where stacking filters ends up with more candidates instead.
+
+- Enzyme digestion analysis list: the recognition sequence (including the cut site ↓) has been moved between "site count" and the price on the right, reducing the blank space in between.
 
 ---
 
 ## 1.8.0
 
-### 修改历史持久化与保存语义
+### Change history persistence and save semantics
 
-- 修改记录不再限制 30 步：全部条目按序列写入缓存文件 `files/history/<docId>.json`，可无限回溯。
-- 切换文件、退到后台、退出软件前自动落盘；重新打开该序列时恢复撤销 / 重做与修改记录。
-- 「更多 → 保存」改为覆盖原文件前二次确认，并在保存成功后清除该文件的全部修改记录与历史缓存；提示中引导需要保留新版本时使用「导出为 …」。
-- 设置 → 存储 → 管理缓存：序列编辑记录一项现在会同时清除所有文件的历史缓存。
+- Change records are no longer limited to 30 steps: all entries are written in order to the cache file `files/history/<docId>.json` and can be traced back indefinitely.
+- Content is automatically flushed to disk before switching files, going to the background, or exiting the app; undo / redo and change records are restored when the sequence is reopened.
+- "More → Save" now asks for a second confirmation before overwriting the original file, and after a successful save clears all change records and the history cache for that file; the prompt guides users to "Export as ..." when they need to keep a new version.
+- Settings → Storage → Manage cache: the sequence edit records item now also clears the history cache of all files.
 
 ---
 
 ## 1.7.9
 
-### 序列页修改记录与缓存管理
+### Change records and cache management on the sequence page
 
-- 序列页顶栏搜索图标左侧新增「修改记录」按钮：列出本次打开后的最近 30 次修改（操作类型 + 时间）。
-- 任意一条记录可一键回退到该次修改后的状态，也可回退到打开时的初始版本；回退后仍可用撤销 / 重做恢复。
-- 设置新增「存储 → 管理缓存」：可按类别清理酶切分析缓存、连接计算器保存内容、序列编辑记录、引物设计历史与 ORF / 分析结果；默认全选，清除前二次弹窗确认，不影响文件库、回收站与文档内的酶切反应记录。
+- A new "Change records" button has been added to the left of the search icon in the sequence page top bar: it lists the 30 most recent changes since this opening (operation type + time).
+- Any record can be reverted with one tap to the state after that change, or to the initial version at the time of opening; undo / redo still works after reverting.
+- Settings adds "Storage → Manage cache": you can clear enzyme digestion analysis cache, ligation calculator saved content, sequence edit records, primer design history, and ORF / analysis results by category; all are selected by default, a confirmation dialog appears before clearing, and the file library, recycle bin, and enzyme digestion reaction records inside documents are not affected.
 
 ---
 
 ## 1.7.8
 
-### 酶切列表行精简
+### Simplified enzyme digestion list rows
 
-- 酶切分析列表不再显示位点坐标（点击 / 长按仍可查看），识别序列上直接标出切口位置（↓，如 `CNNG↓`），把空间留给右侧的各品牌价格。
+- The enzyme digestion analysis list no longer shows site coordinates (tapping / long-pressing still shows them); the cut position is marked directly on the recognition sequence (↓, e.g. `CNNG↓`), leaving the space to the right for the prices of each brand.
 
 ---
 
 ## 1.7.7
 
-### 酶切筛选方案与酶库管理优化
+### Enzyme digestion filter presets and enzyme library management improvements
 
-- 移除「Golden Gate 酶」筛选方案：与「IIS 酶」判定完全相同，旧设置中的 Golden Gate 自动合并为 IIS。
-- 「单次反应价 ≤ ¥20」的价格上限改为可填写任意大于 0 的数字（默认 20，支持小数），文案随数值实时更新。
-- 酶库数据管理搜索框下方新增临时筛选行：可按当前酶池与筛选方案过滤列表并显示命中数量；仅作用于本页，不改变图谱 / 序列的显示设置。
-- 酶切分析列表每行右侧标注各供应商（NEB / Thermo / Takara / 愚公）的最低单次反应价，价格从低到高排列，无价格数据的品牌不显示。
+- Removed the "Golden Gate enzymes" filter preset: it is identical to the "IIS enzymes" criterion, and Golden Gate in old settings is automatically merged into IIS.
+- The price ceiling of "Single reaction price ≤ ¥20" can now be set to any number greater than 0 (default 20, decimals supported), and the text updates in real time with the value.
+- A temporary filter row has been added below the search box in enzyme library data management: it filters the list by the current enzyme pool and filter preset and shows the number of matches; it only affects this page and does not change the display settings of the map / sequence.
+- Each row of the enzyme digestion analysis list now shows the lowest single-reaction price of each supplier (NEB / Thermo / Takara / Yugong) on the right, ordered from low to high; brands without price data are not shown.
 
 ---
 
 ## 1.7.6
 
-### 酶切反应表对齐修正
+### Alignment fix for the enzyme digestion reaction table
 
-- 酶切反应表的「长度」列改为与其他列一致的左对齐。
+- The "Length" column of the enzyme digestion reaction table is now left-aligned like the other columns.
 
 ---
 
 ## 1.7.5
 
-### 单酶切反应表精简
+### Streamlined single-enzyme digestion reaction table
 
-- 酶切反应表在单酶切时只显示起点 / 终点 / 长度；左切酶 / 左突出端 / 右切酶 / 右突出端只在组合酶切（管理多选）时显示。
+- For single-enzyme digestion, the enzyme digestion reaction table shows only start / end / length; left cut enzyme / left overhang / right cut enzyme / right overhang are shown only for combined digestion (multi-select in Manage).
 
 ---
 
 ## 1.7.4
 
-### 图谱精简 / 酶切分析增强
+### Simplified map / enhanced enzyme digestion analysis
 
-- 图谱页顶部去掉「图谱」pill，只保留 限制酶 / 标注表 / 引物表。
-- 酶切分析统一为单酶显示，移除右上角单酶 / 双酶切换与「只看单位点」；搜索框输入纯数字（如 2）按位点数筛选，与酶切显示设置一致；移除底部「点坐标跳序列」与「最多显示 8 个酶」提示。
-- 常用酶可自定义：设置 → 酶库数据管理，酶详情名称旁的五角星可增删常用酶，库列表中已标记的酶显示五角星，支持恢复内置默认。
-- 长按酶列表中的酶，或在「管理」中多选后查看，弹出酶切反应表（起点 / 终点 / 长度 / 左切酶 / 左突出端 / 右切酶 / 右突出端）；每行右侧箭头跳到序列并框选该片段，参与反应的酶即使被隐藏也强制显示并加粗。
-- 酶切反应可保存到当前序列，顶栏「酶切记录」查看 / 打开 / 删除，重新打开该序列仍保留。
+- The "Map" pill has been removed from the top of the map page, keeping only Restriction enzymes / Annotation table / Primer table.
+- Enzyme digestion analysis is now uniformly single-enzyme display; the single / double enzyme toggle and "Only single-site" in the top-right corner have been removed; entering a pure number (e.g. 2) in the search box filters by site count, consistent with the enzyme digestion display settings; the bottom hints "Tap coordinates to jump to sequence" and "Show at most 8 enzymes" have been removed.
+- Favorite enzymes can be customized: Settings → Enzyme library data management; the star next to the enzyme name in enzyme details adds or removes a favorite, marked enzymes in the library list show a star, and restoring the built-in defaults is supported.
+- Long-pressing an enzyme in the enzyme list, or selecting multiple in "Manage" and then viewing, opens the enzyme digestion reaction table (start / end / length / left cut enzyme / left overhang / right cut enzyme / right overhang); the arrow on the right of each row jumps to the sequence and selects that fragment, and enzymes participating in the reaction are forced to display in bold even if hidden.
+- Enzyme digestion reactions can be saved to the current sequence, viewed / opened / deleted via "Digestion records" in the top bar, and are retained when the sequence is reopened.
 
 ---
 
 ## 1.7.3
 
-### 图谱标签长按编辑标注
+### Long-press map labels to edit annotations
 
-- 环状图谱的环外标注标签、环内标注色带，以及线性图谱的标注色条，长按约 0.5 秒都会直接打开「编辑标注」弹层。
-- 与序列页长按标注使用同一编辑器，可修改名称、位置、链方向、颜色等；普通点击仍为选中，拖动或双指缩放会取消长按，不会误打开编辑器。
+- Long-pressing for about 0.5 seconds on the outer annotation labels and inner annotation color bands of the circular map, as well as the annotation color bars of the linear map, directly opens the "Edit annotation" sheet.
+- It uses the same editor as long-pressing annotations on the sequence page and allows editing the name, position, strand direction, color, and more; a normal tap still selects, and dragging or two-finger zooming cancels the long press so the editor does not open by mistake.
 
 ---
 
 ## 1.7.2
 
-### 环状框选停留图谱 / 框选结果可在序列页查看
+### Circular selection stays on the map / selection results viewable on the sequence page
 
-- 环状图谱长按框选松手后与线性一致：停留在图谱页并保留蓝色弧带，不再自动跳到序列模块。
-- 环状、线性框选结束后，手动切到序列页会自动滚动到该段并显示与标注相同的高亮，选区边界同时保留。
+- After long-press selection on the circular map, releasing behaves like the linear map: it stays on the map page and keeps the blue arc band, no longer jumping automatically to the sequence module.
+- After finishing a circular or linear selection, manually switching to the sequence page automatically scrolls to that segment and shows the same highlight as annotations, with the selection boundaries also retained.
 
 ---
 
 ## 1.7.1
 
-### 图谱交互与序列定位修正
+### Map interaction and sequence positioning fixes
 
-- 线性图谱长按框选后停留在图谱页并保留蓝色选区，不再自动跳到序列模块；环状图谱框选仍按原行为进入序列页。
-- 修正环状图谱点击位置落到圆心对称点的问题，旋转后也能按实际显示角度定位碱基。
-- 图谱页整体禁止原生文本选择与长按系统文本菜单，避免框选序列时选中标注名、刻度或按钮文字。
-- 从标注表、引物表点击「在序列中查看」后，会在真实行宽测量完成后重新定位，目标标注或引物稳定出现在序列视口内。
+- After long-press selection on the linear map, it stays on the map page and keeps the blue selection, no longer jumping automatically to the sequence module; selection on the circular map still enters the sequence page as before.
+- Fixed the issue where taps on the circular map landed on the point symmetric about the center; bases can now be located by the actual displayed angle even after rotation.
+- Native text selection and the long-press system text menu are disabled on the map page as a whole, avoiding selecting annotation names, ticks, or button text when selecting a sequence region.
+- After tapping "View in sequence" from the annotation table or primer table, positioning is recalculated once the real row width has been measured, so the target annotation or primer reliably appears within the sequence viewport.
 
 ---
 
 ## 1.7.0
 
-### 酶切位点更密集 / 图谱点选与框选 / 刻度凑整
+### Denser restriction sites / map tap and selection / rounded ticks
 
-- 序列模块酶切标注数量由 8 个提升到 24 个，并按跨供应商的**最低单次反应价格**排序（同价位再看最左位点）；MCS 多克隆位点这类位点密集区域会优先显示 BamHI / EcoRI / HindIII 等便宜、常用的酶。
-- 环状图谱：轻点 DNA 双环（两条黑色圆环）弹出位置光标，环上圆点 + 径向短线，中心显示所在碱基编号；线性图谱轻点标签下方的 DNA 轴线同样弹出光标与碱基编号。
-- 长按 DNA 双环 / 线性轴线约 0.5 秒进入框选，拖动选择序列范围，松手后自动跳到序列模块并选中该段序列；长按未拖动则只保留光标。
-- 环状图谱坐标刻度改为与线性一致的凑整步长（1 / 2 / 2.5 / 5 × 10ⁿ，例如 500 / 250 / 100），放大时按档位自动加密，不再出现 394 这类等分数字。
-- 图谱点击标注后，点屏幕空白区域即可取消选中，同时清除测序比对「在图谱中定位」留下的覆盖高亮。
+- The number of enzyme digestion annotations in the sequence module has increased from 8 to 24, sorted by the **lowest single-reaction price** across suppliers (for equal prices, the leftmost site comes first); dense regions such as the MCS (multiple cloning site) now preferentially show cheap, commonly used enzymes such as BamHI / EcoRI / HindIII.
+- Circular map: tapping the DNA double ring (the two black circles) brings up a position cursor, with a dot on the ring + a short radial line, and the base number shown at the center; on the linear map, tapping the DNA axis line below the labels likewise brings up the cursor and base number.
+- Long-pressing the DNA double ring / linear axis for about 0.5 seconds enters selection mode; drag to select a sequence range, and on release it automatically jumps to the sequence module and selects that segment; long-pressing without dragging keeps only the cursor.
+- Circular map coordinate ticks now use the same rounded steps as the linear view (1 / 2 / 2.5 / 5 × 10ⁿ, e.g. 500 / 250 / 100), and become denser automatically by level when zooming in, so evenly divided numbers such as 394 no longer appear.
+- After tapping an annotation on the map, tapping an empty area of the screen deselects it and also clears the overlay highlight left by "Locate in map" in sequence alignment.
 
 ---
 
 ## 1.6.9
 
-### 点空白清除序列高亮
+### Tap a blank area to clear the sequence highlight
 
-- 从标注表、引物表、图谱等位置跳转到序列后的整段高亮，现在点一下序列空白处即可取消；点碱基、开始新的点选或框选也会清掉旧高亮。
-- 空白处的轻点与滚动、拖动选择做了阈值区分：滑动页面不会误清高亮。
+- The whole-segment highlight after jumping to the sequence from the annotation table, primer table, map, and other places can now be canceled by tapping a blank area of the sequence; tapping a base or starting a new tap selection or region selection also clears the old highlight.
+- A threshold now distinguishes taps on blank areas from scrolling and drag selection: swiping the page does not accidentally clear the highlight.
 
 ---
 
 ## 1.6.8
 
-### 测序比对读段选择修复
+### Fix for read file selection in sequence alignment
 
-- 修复 Android 上「测序比对 → 选择读段文件」可能看不到 `.fasta` 文件的问题：文件选择器补充 `text/plain`、`application/octet-stream` 与常见 FASTA MIME（`chemical/seq-na-fasta` 等），避免系统按 MIME 把 FASTA 过滤成不可选。
-- 文件页导入选择器同步补齐 MIME 类型，下载 / 微信目录里的序列文件更容易选中。
+- Fixed the issue on Android where "Sequence alignment → Select read file" might not show `.fasta` files: the file picker now includes `text/plain`, `application/octet-stream`, and common FASTA MIME types (`chemical/seq-na-fasta`, etc.), preventing the system from filtering FASTA out as unselectable based on MIME.
+- The import picker on the Files page also has the complete MIME types, making sequence files in the Download / WeChat directories easier to select.
 
 ---
 
 ## 1.6.7
 
-### 标注颜色修复 / 引物按钮文案
+### Annotation color fix / primer button label
 
-- 修复标注自定义颜色不生效：标注表、环形/线性图谱、序列注释箭头、序列概览条现在都优先使用标注自身的颜色（新建随机色、手动选色、hex 均生效），仅在没有自定义色时回退到类型配色。
-- 序列模块「添加引物」弹层的确认按钮由「写入注释」改为「添加引物」。
-- 文件模块单文件删除提示改为「移入回收站，10 天内可恢复」，与回收站实际行为一致。
-- 移除文件批量分享：多选工具栏不再提供分享，分享恢复为在单个文件的 `⋮` 菜单中逐个进行。
+- Fixed custom annotation colors not taking effect: the annotation table, circular / linear maps, sequence annotation arrows, and sequence overview bar now all prioritize the annotation's own color (random color on creation, manual color selection, and hex all work), falling back to the type color scheme only when there is no custom color.
+- The confirm button of the "Add primer" sheet in the sequence module has been changed from "Write annotation" to "Add primer".
+- The single-file delete prompt on the Files module has been changed to "Move to recycle bin, recoverable within 10 days", consistent with the actual behavior of the recycle bin.
+- Removed batch sharing of files: the multi-select toolbar no longer offers sharing, and sharing is again done one file at a time from the `⋮` menu of a single file.
 
 ---
 
 ## 1.6.6
 
-### 引物可编辑 / 颜色统一 / 构建清理
+### Editable primers / unified colors / build cleanup
 
-- 引物详情新增「编辑引物」：可修改名称、结合位置（1-based 起止）、链方向与颜色；长度 / Tm / GC 由序列自动计算、只读展示。保存为一次提交，可撤销；旧版本成对生成的 `primer_bind` 标注会同步更新。
-- 引物颜色统一：引物表、线性/环形图谱、序列页箭头与名称都使用同一条引物自身的颜色；添加引物默认随机取色并支持 15 色板 + hex 自定义。
-- 构建流程清理：每次打包前清空 `dist` 与 Android `assets/public`，避免历史哈希 JS 包累积进安装包（此前单 APK 内含 12 份旧包，约多占 5 MB）。
+- Primer details add "Edit primer": you can modify the name, binding position (1-based start and end), strand direction, and color; length / Tm / GC are calculated automatically from the sequence and shown read-only. Saving is a single commit and can be undone; `primer_bind` annotations generated in pairs by older versions are updated accordingly.
+- Unified primer colors: the primer table, linear / circular maps, and the arrows and names on the sequence page all use the primer's own color; adding a primer picks a random color by default and supports a 15-color palette + hex customization.
+- Build process cleanup: `dist` and Android `assets/public` are cleared before each packaging, preventing historical hashed JS bundles from accumulating in the installation package (previously a single APK contained 12 old bundles, taking about 5 MB extra).
 
 ---
 
 ## 1.6.5
 
-### 引物表批量复制 / 历史记录长按多选 / 内部片段长度范围
+### Batch copy in the primer table / long-press multi-select in history / internal fragment length range
 
-- 图谱「引物表」与「标注表」一致：每条引物前有复选框，支持全选 / 取消全选、已选数量、批量删除（一次提交，可整体撤销）；引物表额外提供「复制所选」，按「名称 + 序列」每行一条（Tab 分隔）复制，可直接粘贴 Excel。
-- 引物设计页历史记录支持**长按 500ms 进入多选**：点按勾选、全选 / 取消全选、已选数量、复制所选（名称 + 序列 TSV）、批量删除与退出多选；未进入多选时保持原有单条复制 / 删除与全部复制。
-- 连接反应（Gibson）历史记录同样改为长按进入多选：进入前不显示复选框，点按条目仍是载入；多选后可全选、批量删除、单条重命名与退出。
-- 内部片段扩增模式的产物长度可设定范围统一为 **最小 40 bp、最大为待扩增序列总长**，输入框右侧直接显示可设范围，越界时提示实际范围。
-- 添加引物改为与添加标注一致：提供 15 色取色板 + 当前色 + hex 输入，新建时默认随机分配一色；引物表按引物实际颜色显示。
-- 添加标注（新弹层与旧版弹层）新建时默认随机分配取色板一色，不再固定为 misc 灰；编辑已有标注时仍保留原色。
+- The "Primer table" on the map now matches the "Annotation table": each primer has a checkbox in front, supporting select all / deselect all, selected count, and batch delete (one commit, undoable as a whole); the primer table additionally offers "Copy selected", copying one row per primer as "name + sequence" (Tab-separated), which can be pasted directly into Excel.
+- History records on the primer design page support **long-pressing for 500 ms to enter multi-select**: tap to check, select all / deselect all, selected count, copy selected (name + sequence TSV), batch delete, and exit multi-select; when not in multi-select, the original single-record copy / delete and copy all are retained.
+- Ligation reaction (Gibson) history records likewise change to long-press to enter multi-select: checkboxes are not shown before entering, and tapping an item still loads it; after entering multi-select you can select all, batch delete, rename a single record, and exit.
+- The product length setting range for internal fragment amplification mode is unified to **minimum 40 bp, maximum the total length of the sequence to be amplified**; the settable range is shown directly to the right of the input box, and an out-of-range value shows the actual range.
+- Adding a primer is now consistent with adding an annotation: it provides a 15-color palette + current color + hex input, and assigns a random color by default on creation; the primer table displays primers in their actual colors.
+- Adding an annotation (both the new sheet and the old sheet) now assigns a random palette color by default on creation instead of always being misc gray; editing an existing annotation still keeps its original color.
 
 ---
 
 ## 1.6.4
 
-### 引物设计重做 / 环形图谱酶名修复
+### Primer design rework / circular map enzyme name fix
 
-- 引物设计页重做：顶部可直接粘贴或导入需要扩增的序列（留空则使用当前文档全序列或选区）；参数精简为长度、Tm、GC% 三组，其中 **GC% 支持 0–100**（100% GC 的极端引物同样能计算）。
-- 扩增模式二选一：**扩增全长**（从序列两端设计引物）或**内部片段**（在序列内部扩增一段固定长度的产物，长度可输入）。
-- 候选引物**严格满足**长度 / Tm / GC 设定；没有可行引物时明确提示「没有可行引物」，并提供「一键放宽」（沿用应用原有 Tm → GC → 长度 → 产物的放宽顺序）。
-- 设计结果可命名正向 / 反向引物并保存为历史记录（本地持久化）；历史记录完整展示名称、序列、长度、Tm、GC%、方向、位置、产物长度、评分、Tm 差、参数与警示。
-- 复制格式为「名称 + 序列」（Tab 分隔，每行一条），可直接粘贴 Excel；历史记录支持单条复制与一键全部复制（带表头）。
-- 环形图谱：放大后酶名可排到环内侧，并增加环外标签圈、贴边时自动翻转文字侧，修复 9643 等位置的酶切位点在当前视图内只有刻度、没有酶名的问题（视图内仍最多 8 个酶名）。
+- Primer design page reworked: you can paste or import the sequence to amplify at the top (leaving it blank uses the current document's full sequence or selection); parameters are streamlined to three groups: length, Tm, and GC%, where **GC% supports 0-100** (extreme primers with 100% GC can also be calculated).
+- Two amplification modes: **amplify full length** (design primers from both ends of the sequence) or **internal fragment** (amplify a product of fixed length inside the sequence, with an inputtable length).
+- Candidate primers **strictly satisfy** the length / Tm / GC settings; when no feasible primer exists, "No feasible primers" is shown explicitly, along with "Relax in one tap" (following the app's original relaxation order of Tm → GC → length → product).
+- Design results can be named as forward / reverse primers and saved as history records (persisted locally); history records fully show name, sequence, length, Tm, GC%, direction, position, product length, score, Tm difference, parameters, and warnings.
+- The copy format is "name + sequence" (Tab-separated, one per row), which can be pasted directly into Excel; history records support copying a single record and copying all in one tap (with headers).
+- Circular map: enzyme names can now be placed inside the ring after zooming in, an outer label ring is added, text automatically flips sides when near the edge, and the issue where restriction sites such as 9643 had only ticks but no enzyme name in the current view is fixed (still at most 8 enzyme names per view).
 
 ---
 
 ## 1.6.3
 
-### 文件页实时对齐 / 视图内最多 8 个酶 / 导入不再多问
+### Real-time file page alignment / at most 8 enzymes per view / no more extra prompts on import
 
-- 文件页与 `Download/GenePocket` 实时对齐：每次进入文件页或切换文件夹都会重新读取磁盘，磁盘新增的序列自动登记、已删除的文件与文件夹从列表移除，缺失的文件夹按磁盘结构补建（回收站内容不受影响）。
-- 序列页、环形图谱、线形图谱统一改为**当前视图内最多显示 8 个酶名**：序列滚到哪 / 图谱缩放到哪，就显示那一屏位点最多的 8 个酶，其余位点只保留刻度，不再固定为全序列前 8 个。
-- 「仅保存在应用内」导入不再询问删除原位置文件：该模式按字面含义保留原文件，只有导入 `GenePocket` 时才会询问是否删除源文件。
-- 添加引物时只写入引物本身，不再同时生成一条 `primer_bind` 标注：序列页 / 图谱直接按引物绘制，特征列表不再出现重复条目；历史文档中已存在的成对标注在删除引物时一并清理。
-- 酶库数据管理恢复「归档隐藏」：在酶详情里归档后，该酶从选酶、图谱与酶切分析列表消失（数据保留），列表中以「已归档」标记并可随时取消归档。
-- 修复酶库数据管理调用键盘后画面异常：键盘收起时强制把 WebView 容器高度还原为全屏，避免停留在被键盘顶起的半屏状态。
-- 酶库数据管理翻到中间后进入酶详情再返回，列表恢复到原来的滚动位置，不再跳回 A 开头。
-- 环形图谱酶名改为按当前屏幕视图挑选：放大/平移后，屏幕内可见的酶位点优先显示名字（仍最多 8 个），不再固定取全序列前 8 个导致当前视图内的酶「只有刻度没有名字」。
-- 暂时移除「所有文件访问」兜底权限：删除源文件只走 URI / 真实路径 / 已授权 SAF 目录三条通路，失败时如实提示原因。
+- The Files page is aligned in real time with `Download/GenePocket`: every time you enter the Files page or switch folders, the disk is re-read, sequences newly added on disk are registered automatically, deleted files and folders are removed from the list, and missing folders are recreated according to the disk structure (recycle bin contents are unaffected).
+- The sequence page, circular map, and linear map are uniformly changed to **show at most 8 enzyme names in the current view**: wherever the sequence scrolls / the map zooms, the 8 enzymes with the most sites on that screen are shown, while other sites keep only ticks, no longer fixed to the first 8 of the whole sequence.
+- Importing with "Keep in app only" no longer asks about deleting the original file: this mode keeps the original file as its name implies, and only importing into `GenePocket` asks whether to delete the source file.
+- Adding a primer now writes only the primer itself and no longer generates a `primer_bind` annotation at the same time: the sequence page / map draw directly from primers, and the feature list no longer has duplicate entries; paired annotations already present in older documents are also cleaned up when the primer is deleted.
+- Enzyme library data management restores "Archive and hide": after archiving in enzyme details, the enzyme disappears from enzyme selection, the map, and the enzyme digestion analysis list (data is retained), and the list marks it as "Archived" with the option to unarchive at any time.
+- Fixed the abnormal screen after using the keyboard in enzyme library data management: when the keyboard is dismissed, the WebView container height is forcibly restored to full screen, avoiding staying in a half-screen state pushed up by the keyboard.
+- After scrolling to the middle in enzyme library data management and then entering enzyme details and going back, the list returns to its original scroll position instead of jumping back to the start at A.
+- Circular map enzyme names are now chosen based on the current screen view: after zooming / panning, enzyme sites visible on screen are prioritized for showing names (still at most 8), no longer fixed to the first 8 of the whole sequence, which caused enzymes in the current view to have "only ticks but no names".
+- The "All files access" fallback permission has been temporarily removed: deleting the source file now only goes through the three paths of URI / real path / authorized SAF directory, and the reason is reported honestly on failure.
 
 ---
 
 ## 1.6.2
 
-### 源文件删除真正生效（修复「导入后没有询问删除」）
+### Source file deletion actually works (fix for "no prompt to delete after import")
 
-- 修复导入流程在弹出「是否删除原文件」之前就切到序列页、文件页被卸载导致弹窗永远不出现的问题：现在先留在文件页询问，回答后再进入序列页。
-- 「仅保存在应用内」也会询问是否删除原位置文件（此前只有「导入 GenePocket」才问，选择仅保存应用内时原文件必然残留）。
-- 从系统「打开方式 / 分享」进入 GenePocket 的导入，删除时改用**源文件名**并带上真实路径（此前误用应用内去重后的文档名、且未传路径）。
-- 删除失败提示细分：无权限 / 多个同名 / 无法定位，分别给出对应处理建议。
+- Fixed the issue where the import flow switched to the sequence page before the "Delete original file?" prompt appeared, causing the file page to be unmounted and the dialog never to show: it now stays on the Files page to ask first and enters the sequence page after an answer.
+- "Keep in app only" also asks whether to delete the original file (previously only "Import into GenePocket" asked, so choosing keep in app always left the original file behind).
+- For imports entered from the system "Open with / Share", deletion now uses the **source file name** and includes the real path (previously the app's deduplicated document name was used by mistake, and no path was passed).
+- Delete failure messages are now more specific: no permission / multiple files with the same name / cannot locate, each with corresponding suggestions.
 
 ---
 
 ## 1.6.1
 
-### 批量分享 / 回收站文件夹 / 源文件删除修复
+### Batch sharing / recycle bin folders / source file deletion fixes
 
-- 批量分享改为一次完成：文件页多选后点「分享」只弹一次系统分享面板，所有选中文件一起分享，不再逐个弹窗。
-- 回收站支持文件夹：删除文件夹时文件夹与其中的文件/子文件夹一起进入回收站；在回收站里可以点进文件夹查看内容，面包屑与返回键可回到上级。
-- 修复回收站恢复后文件错位（散落到根目录）：恢复时按删除时的文件夹名字路径逐级重建，文件夹与文件回到原来的层级；磁盘副本丢失时自动把内容写回原文件夹。
-- 回收站「全部恢复 / 全部永久删除」作用于当前所在层级；永久删除文件夹会连同其中所有内容一起清理。
-- 修复导入后「删除源文件」仍不生效（例如导入微信 `Download/Weixin` 中的 pUC19.dna）：
-  - 删除时改用源文件名与真实路径（此前误用了应用内去重后的文档名，按名称搜索必然失败）；
-  - 原生删除新增「授权树内按路径精确定位」，不再依赖文件名/大小，可直接删除 `Download/Weixin` 等目录中的原文件；
-  - 只授权了 GenePocket 时会重新提示选择 `Download`（选择 Download 本身，不要进入 GenePocket）；
-  - Android 11+ 系统不允许授权 Download 根目录时，可用「所有文件访问」兜底直接删除；
-  - 删除失败会明确提示原因（无权限 / 多个同名 / 未找到），不再静默失败。
+- Batch sharing is now done in one go: after multi-selecting on the Files page and tapping "Share", the system share sheet appears only once and all selected files are shared together, no longer one dialog per file.
+- The recycle bin supports folders: deleting a folder moves the folder together with the files / subfolders inside it into the recycle bin; in the recycle bin you can tap into a folder to view its contents, and the breadcrumb and back button return to the parent.
+- Fixed files being misplaced after restoring from the recycle bin (scattered into the root directory): on restore, folders are recreated level by level according to the folder name path at deletion time, and folders and files return to their original hierarchy; when the disk copy is missing, the content is automatically written back to the original folder.
+- "Restore all / Permanently delete all" in the recycle bin applies to the current level; permanently deleting a folder also cleans up all its contents.
+- Fixed "Delete source file" still not working after import (e.g. importing pUC19.dna from WeChat `Download/Weixin`):
+  - Deletion now uses the source file name and real path (previously the app's deduplicated document name was used by mistake, so searching by name always failed);
+  - Native deletion adds "precise location by path within the authorized tree", no longer relying on file name / size, and can directly delete original files in directories such as `Download/Weixin`;
+  - If only GenePocket is authorized, it prompts again to select `Download` (select Download itself, do not enter GenePocket);
+  - When Android 11+ does not allow authorizing the Download root directory, "All files access" can be used as a fallback to delete directly;
+  - Deletion failures explicitly report the reason (no permission / multiple files with the same name / not found), no longer failing silently.
 
 ---
 
 ## 1.6.0
 
-### 回收站批量操作 / 多选工具栏 / 源文件删除
+### Recycle bin batch operations / multi-select toolbar / source file deletion
 
-- 回收站新增「全部恢复」「全部永久删除」两个按钮：全部恢复逐条还原到文件库并汇总结果；全部永久删除需二次确认，磁盘文件一并清理。
-- 修复文件页多选工具栏被手机状态栏 / 通知栏遮住、按钮点不到的问题：工具栏增加安全区，与顶栏对齐。
-- 修复多选模式下按手机返回键无法退出多选、反而触发「再按一次退出应用」的问题：返回键现在优先退出多选。
-- 修复导入后「是否保留源文件」不弹出、源文件无法删除的问题：
-  - 外部导入（含微信 `Download/Weixin`）一律弹询问，不再依赖是否能解析出真实路径；
-  - 选「删除源文件」时如缺少 `Download` 授权，会强制弹出系统授权窗口；
-  - 微信 `content://` 只读时，改为在 `Download` 树内按「文件名 + 大小」定位删除；多个同名文件不误删；私有目录文件明确提示手动删除。
-- 修复 pCDFDuet 等质粒的负链 CDS 翻译错误：负链密码子改为逐碱基取互补后再翻译，aadA 不再得到反向氨基酸。
-- 修复跨原点特征在线性视图（序列注释条、总览条）只显示末端、开头缺失的问题：`end > 序列长度` 的特征自动拆成「末尾 + 开头」两段绘制，标注标签两端都可见。
-- 修复环状序列 ORF 预测把「0 号位 / 序列末端」当作边界的问题：环状拓扑改为按双份序列扫描，跨原点的 ORF 会接上另一端继续读，不再误报「末端缺终止子」（如 5–472 这类跨原点 ORF）；确实整圈无终止子时只读一圈。跨原点 ORF 在列表与详情标记「跨原点」，序列轨道按「末尾 + 开头」两段绘制。
+- The recycle bin adds two buttons, "Restore all" and "Permanently delete all": restore all restores items one by one to the file library and summarizes the results; permanently delete all requires a second confirmation and also cleans up the disk files.
+- Fixed the multi-select toolbar on the Files page being covered by the phone status bar / notification bar so buttons could not be tapped: the toolbar now has a safe area and aligns with the top bar.
+- Fixed the issue where pressing the phone back button in multi-select mode could not exit multi-select but instead triggered "Press again to exit the app": the back button now exits multi-select first.
+- Fixed the issue where "Keep source file?" did not appear after import and the source file could not be deleted:
+  - External imports (including WeChat `Download/Weixin`) always show the prompt, no longer depending on whether a real path can be resolved;
+  - If "Delete source file" is chosen and the `Download` permission is missing, the system permission window is forcibly shown;
+  - When WeChat `content://` is read-only, deletion is instead located within the `Download` tree by "file name + size"; multiple files with the same name are not deleted by mistake; files in private directories are explicitly prompted to be deleted manually.
+- Fixed incorrect translation of the negative-strand CDS of plasmids such as pCDFDuet: negative-strand codons are now complemented base by base before translation, and aadA no longer yields reversed amino acids.
+- Fixed cross-origin features showing only the end and missing the beginning in the linear view (sequence annotation bar, overview bar): features with `end > sequence length` are automatically split into "end + beginning" segments for drawing, and annotation labels are visible at both ends.
+- Fixed circular sequence ORF prediction treating "position 0 / sequence end" as a boundary: circular topology now scans a doubled sequence, and ORFs crossing the origin continue reading from the other end instead of falsely reporting "missing stop codon at the end" (e.g. cross-origin ORFs such as 5-472); when there really is no stop codon in a full circle, it reads only one circle. Cross-origin ORFs are marked "cross-origin" in the list and details, and the sequence track is drawn as two segments, "end + beginning".
 
 ---
 
 ## 1.5.9
 
-### 引物长按 / 文件多选 / 删除与导入修复
+### Primer long-press / file multi-select / deletion and import fixes
 
-- 序列页长按引物箭头（约 0.5 秒）打开引物表并直接进入该引物详情，可查看 Tm / GC / 序列并「删除引物」，与图谱里的引物表一致。
-- 文件页任意文件长按（约 0.5 秒）进入多选模式：可勾选多个文件，批量复制、剪切、删除、分享；复制/剪切后进入目标文件夹点「粘贴」即可批量落位。
-- 修复删除文件后又被自动重新登记（表现为删不掉、文件数量不断增多）：磁盘同步会跳过回收站中仍保留真实路径的文件；从回收站恢复时优先复用原文件，不再误删。
-- 修复系统「打开方式 / 分享」导入后不询问是否保留源文件：无法取得原路径（常见于系统文件管理器）时也会按外部文件处理并弹出确认；删除失败会明确提示已保留。
-- 升级即生效：打开旧版本导入的文档时，会自动用原始文件按新的解析规则重新解析注释（无需删除再重新导入）；手动编辑过的文档不会被覆盖。跨原点区间（如 `90..10`）升级后打开即显示为正确长度。
+- Long-pressing a primer arrow on the sequence page (about 0.5 seconds) opens the primer table and goes directly to that primer's details, where you can view Tm / GC / sequence and "Delete primer", consistent with the primer table on the map.
+- Long-pressing any file on the Files page (about 0.5 seconds) enters multi-select mode: you can check multiple files and batch copy, cut, delete, and share; after copy / cut, enter the target folder and tap "Paste" to place them in batch.
+- Fixed files being automatically re-registered after deletion (manifesting as unable to delete and the file count continually increasing): disk sync now skips files in the recycle bin that still retain a real path; restoring from the recycle bin prioritizes reusing the original file and no longer deletes by mistake.
+- Fixed the system "Open with / Share" import not asking whether to keep the source file: when the original path cannot be obtained (common in system file managers), it is also treated as an external file and a confirmation is shown; if deletion fails, it explicitly reports that the file has been kept.
+- Effective immediately after upgrade: opening documents imported by older versions automatically re-parses annotations from the original file using the new parsing rules (no need to delete and re-import); manually edited documents are not overwritten. Cross-origin ranges (e.g. `90..10`) display the correct length immediately after upgrading.
 
 ---
 
 ## 1.5.8
 
-### 引物管理 / 导入 / 跨原点区间修复
+### Primer management / import / cross-origin range fixes
 
-- 引物可删除：引物表详情新增「删除引物」，图谱中选中引物也可直接删除（删除成对的 primer_bind 标注，可撤销）；选中条新增「详情」入口查看 Tm / GC / 序列。
-- 系统「打开方式 / 分享」导入序列后弹出「是否保留源文件？」，可直接删除原位置文件；删除失败时保留并提示。
-- 修复跨原点特征被展开成整圈的问题：
-  - GenBank 环状 `10503..2` 正确解析为 20 bp，显示 `10,503–2`（此前显示 2–10503）。
-  - SnapGene 倒序 `Segment range="3465-472"` 按环状跨原点负链解析为 789 bp，aadA 翻译为正确的 263 aa，显示 `3,465–472`（此前显示 473–3466）。
-- 校正 SnapGene range 语义为 1-based 闭区间，特征/引物坐标整体与文件精确对齐。
+- Primers can be deleted: primer table details add "Delete primer", and a selected primer on the map can also be deleted directly (deletes the paired primer_bind annotation, undoable); the selection bar adds a "Details" entry to view Tm / GC / sequence.
+- Importing a sequence from the system "Open with / Share" now shows "Keep source file?" and can directly delete the original file; on deletion failure the file is kept and a prompt is shown.
+- Fixed cross-origin features being expanded into a full circle:
+  - GenBank circular `10503..2` is correctly parsed as 20 bp and displays `10,503–2` (previously 2–10503).
+  - SnapGene reversed `Segment range="3465-472"` is parsed as 789 bp as a circular cross-origin negative strand, aadA translates to the correct 263 aa, and it displays `3,465–472` (previously 473–3466).
+- Corrected SnapGene range semantics to 1-based closed intervals, so feature / primer coordinates align precisely with the file as a whole.
 
 ---
 
 ## 1.5.7
 
-### 图谱页 UI 精简
+### Map page UI simplification
 
-- 底部控制面板移除「REBASE 酶池 / 全部筛选方案」两个下拉及其勾选弹层（含「手动显示」开关），酶池与筛选方案统一在顶部「限制酶」页设置。
-- 同步移除用于收放该行的「≡」按钮，面板由三行减为两行，更贴近图谱。
-- 线性视图的水平滑块位置随面板高度自动下移，横向拖动条紧贴新面板上沿。
+- The bottom control panel removes the two dropdowns "REBASE enzyme pool / All filter presets" and their check sheets (including the "Show manually" switch); the enzyme pool and filter presets are now set uniformly on the top "Restriction enzymes" page.
+- The "≡" button used to expand / collapse that row is removed as well, reducing the panel from three rows to two and bringing it closer to the map.
+- The horizontal slider in the linear view automatically moves down with the panel height, with the horizontal drag bar flush against the top edge of the new panel.
 
 ---
 
 ## 1.5.6
 
-### 线性图谱刻度精度
+### Linear map tick precision
 
-- 刻度标签按当前缩放自适应：主刻度间隔 ≥ 1000 bp 时沿用 k 简写（3.6k），放大到间隔小于 1000 bp 后改为完整数字并带千分位（3,600 / 3,650），不再出现整排重复的「3.6k」。
+- Tick labels adapt to the current zoom: when the major tick interval is ≥ 1000 bp, the k shorthand is retained (3.6k); after zooming in to an interval below 1000 bp, full numbers with thousands separators are used (3,600 / 3,650), no longer producing a row of repeated "3.6k".
 
 ---
 
 ## 1.5.5
 
-### 线性图谱放大跟随修复
+### Linear map zoom-follow fix
 
-- 双指捏合缩放改为以视口中心为锚点，选中的标签不会在放大过程中被推向视图边缘（此前捏合时内容以序列左端为基准缩放，ori 等标签会越放越靠右）。
-- 修复捏合抬手被误判为点击的问题：此前捏合结束会触发一次点选，导致选中项切换成手指落点处的其他特征。
-- 点标签聚焦改为按条的视觉中心计算，短标签被最小宽度撑宽后仍能精确居中。
-- 横屏等矮视口下，图谱内容可在垂直方向上下拖动查看，底部特征与引物标签不再被裁切（不显示竖向滑块）。
+- Pinch zoom now anchors at the viewport center, so the selected label is not pushed toward the edge of the view during zooming (previously content zoomed relative to the left end of the sequence, so labels such as ori moved further right as you zoomed in).
+- Fixed pinch release being misjudged as a tap: previously ending a pinch triggered a tap selection, switching the selection to another feature at the finger position.
+- Focusing by tapping a label now uses the visual center of the bar, so short labels still center precisely after being widened by the minimum width.
+- In short viewports such as landscape, map content can be dragged vertically, so feature and primer labels at the bottom are no longer clipped (no vertical slider is shown).
 
 ---
 
 ## 1.5.4
 
-### 线性图谱交互修复
+### Linear map interaction fixes
 
-- 底部横滑块上移到控制面板上方，不再被面板遮挡。
-- 修复短标签点不中：点击命中改为按视觉条判断（如 His-tag 这类仅十几 bp 的短特征，在低缩放下也能点中并放大）。
-- 点中标签后以该标签为中心放大，连续放大时标签始终停留在视图中心。
+- The bottom horizontal slider has moved above the control panel and is no longer obscured by the panel.
+- Fixed short labels not being tappable: tap hit-testing now uses the visual bar (features such as His-tag that are only a dozen bp long can be tapped and zoomed at low zoom levels).
+- After tapping a label, the view zooms centered on that label, and the label stays at the center of the view during consecutive zooms.
 
 ---
 
 ## 1.5.3
 
-### 线性图谱视图操作 + 氨基酸结构式微调
+### Linear map view operations + amino acid structural formula tweaks
 
-- 线性图谱底部新增横滑块：缩放后显示，拖动可快速平移查看整条序列；点击轨道任意位置，滑块与视图直接跳到该处。
-- 点中特征条或引物标签后，视图以该标签为中心放大一档（2×，到达最大缩放后仅居中），方便就近查看。
-- 线性显示时，底部面板的两个旋转按钮自动变为 ← / → 平移按钮：点一下平移一段，按住连续平移。
-- 氨基酸 α-氨基的 N 落到楔形键端，与侧链羰基 O 到键端的距离一致，不再比 O 低一截。
+- A horizontal slider is added at the bottom of the linear map: it appears after zooming, and dragging it quickly pans through the whole sequence; tapping anywhere on the track makes the slider and the view jump directly there.
+- After tapping a feature bar or primer label, the view zooms in one step centered on that label (2×; once maximum zoom is reached it only centers), making nearby regions easy to inspect.
+- In linear display, the two rotation buttons in the bottom panel automatically become ← / → pan buttons: tap once to pan one segment, hold to pan continuously.
+- The N of the amino acid α-amino group now lands at the end of the wedge bond, at the same distance as the side-chain carbonyl O to the bond end, and is no longer a bit lower than O.
 
 ---
 
 ## 1.5.2
 
-### 结构式细节修正
+### Structural formula detail fixes
 
-- 天冬氨酸 / 天冬酰胺等所有羰基 C=O：O 统一落在键端，双键一律缩进到字母边缘，主链与侧链的碳氧双键画法一致。
-- 异亮氨酸 β-甲基虚楔形略微缩短，顶端不再高过羧基的 C=O 键。
+- For all carbonyl C=O groups such as aspartic acid / asparagine, O now lands uniformly at the bond end and double bonds are always indented to the letter edge, making the carbon-oxygen double bond drawn consistently on the backbone and side chains.
+- The dashed wedge of the isoleucine β-methyl group is slightly shortened, and its tip no longer rises above the carboxyl C=O bond.
 
 ---
 
 ## 1.5.1
 
-### 氨基酸结构式重排
+### Amino acid structural formula rearrangement
 
-- α-氨基：N 单独落在楔形键轴上，H₂ 排在 N 右侧，不再整体偏移。
-- 末端氨基统一写成左侧的 H₂N：N 对准 C–N 键，H₂ 紧排在 N 左边（Gly / Lys / Arg / Asn / Gln）。
-- 胍基 C=N：N 对准双键轴，H 在 N 右侧。
-- 连两根 C–N 键的仲胺 N（Arg 胍基内部、His 咪唑环、Trp 吲哚环、Pro 吡咯烷环）：N 落在键顶点，H 放在 N 正下方。
+- α-amino group: N now lands alone on the axis of the wedge bond, and H₂ is placed to the right of N, no longer offset as a whole.
+- Terminal amino groups are uniformly written as H₂N on the left: N aligns with the C–N bond and H₂ follows immediately to the left of N (Gly / Lys / Arg / Asn / Gln).
+- Guanidino C=N: N aligns with the double bond axis and H is to the right of N.
+- Secondary amine N connected to two C–N bonds (inside the Arg guanidino group, the His imidazole ring, the Trp indole ring, the Pro pyrrolidine ring): N lands at the bond vertex and H is placed directly below N.
 
 ---
 
 ## 1.5.0
 
-### 酶库数据管理 · 删除停产归档
+### Enzyme library data management - Remove discontinued archiving
 
-- 去掉「停产归档」开关、已归档标记及相关提示；归档状态不再影响酶列表，图谱 / 序列 / 酶切设置始终使用完整酶库。
-- 解析到「已停产」时仍会提示，但只作为供应商数据保存，不再自动隐藏该酶。
+- Removed the "Discontinued archiving" switch, archived markers, and related prompts; archive status no longer affects the enzyme list, and the map / sequence / enzyme digestion settings always use the complete enzyme library.
+- "Discontinued" is still detected and prompted, but is saved only as supplier data and no longer automatically hides the enzyme.
 
-### 图谱 · 酶显示列表只列命中的酶
+### Map - Enzyme display list lists only matched enzymes
 
-- 之前会把当前序列所有有位点的酶都列出来（不符合的灰显）；现在不符合「酶池 ∩ 筛选方案」的酶直接不显示。例如勾「NEB」+「所有酶」时，只列 NEB 命中的酶。
-- 标题右侧计数改为「共 N 个候选酶」；手动显示时显示「已选 n / N 个候选酶」。
-- 酶池 / 筛选方案没有匹配结果时给出对应的空状态提示，不再误报「没有匹配的酶」。
-- 「图谱区 / 序列区显示」去掉「全部显示 / 全部隐藏」两个按钮，只保留两个独立开关。
+- Previously all enzymes with a site in the current sequence were listed (non-matching ones greyed out); now enzymes not matching "enzyme pool ∩ filter preset" are simply not displayed. For example, when "NEB" + "All enzymes" are checked, only NEB-matched enzymes are listed.
+- The count on the right of the title is now "N candidate enzymes in total"; in manual display it shows "n / N candidate enzymes selected".
+- When the enzyme pool / filter preset has no matches, a corresponding empty-state prompt is given, no longer falsely reporting "No matching enzymes".
+- "Show in map area / sequence area" removes the "Show all / Hide all" buttons, keeping only the two independent switches.
 
 ---
 
 ## 1.4.9
 
-### 氨基酸编码表 · CAS 号、密码子标注与化学结构
+### Amino acid codon table - CAS numbers, codon annotation, and chemical structure
 
-- 化学结构弹窗新增 CAS 号；密码子改为「密码子 Codons」标签 + 逐项 chip，标注更清楚。
-- 楔形键的 α-氨基整体右移，氮原子对准键轴；赖氨酸末端改为 H₂N（与精氨酸一致）；精氨酸末端胍基改为 N 在键端、H₂ 在 N 下方。
+- The chemical structure dialog adds CAS numbers; codons are changed to a "Codons" label + individual chips, making the annotation clearer.
+- The α-amino group of the wedge bond has been shifted right as a whole so the nitrogen atom aligns with the bond axis; the lysine terminus has been changed to H₂N (consistent with arginine); the arginine terminal guanidino group has been changed so N is at the bond end and H₂ is below N.
 
-### 竖屏 · 从其他应用切回时重新判定方向
+### Portrait orientation - Re-determine orientation when switching back from other apps
 
-- 从后台（例如在别的应用打字）切回时，先按物理屏幕重算 `data-orientation` 再派发 resize，320ms 后补刷一次，修复竖屏布局停留在旧状态。
+- When switching back from the background (e.g. typing in another app), `data-orientation` is recalculated from the physical screen first, then resize is dispatched, and a refresh follows after 320 ms, fixing the portrait layout staying in the old state.
 
-### 图谱 · 酶切显示设置面板精简
+### Map - Enzyme digestion display settings panel simplification
 
-- 「当前酶池」勾「全部」= 所有内切酶，其余选项灰度；删除全选 / 全不选。
-- 「筛选方案」移到酶池下方，删除 NEB 酶 / Thermo 酶 / 愚公酶 / 所有商业化酶四项；勾「所有酶」时其余选项灰度；删除全选 / 全不选。
-- 「手动显示」移到筛选方案下方；自动模式下酶显示列表整体灰度只读，开启后可自由勾选。
-- 「手动显示」与「酶显示列表」的说明长文改为 i 图标，点击展开。
+- Checking "All" in "Current enzyme pool" means all endonucleases, with the other options greyed out; select all / deselect all are removed.
+- "Filter presets" has moved below the enzyme pool, and the four items NEB enzymes / Thermo enzymes / Yugong enzymes / All commercial enzymes are removed; when "All enzymes" is checked the other options are greyed out; select all / deselect all are removed.
+- "Show manually" has moved below the filter presets; in automatic mode the enzyme display list is entirely greyed out and read-only, and after enabling it you can check freely.
+- The long explanatory text for "Show manually" and "Enzyme display list" has been changed to an i icon that expands when tapped.
 
 ---
 
 ## 1.4.8
 
-### 图谱 · 标签按特征长度分配位置
+### Map - Labels positioned by feature length
 
-- 外置标签改为长特征优先：Express protein、CDD3、stvACP3 等先占标签位，start/stop codon 这类极短注释排最后，放不下时进 `+N` 折叠，不再抢占长特征的标签。
+- External labels now prioritize long features: Express protein, CDD3, stvACP3, etc. take label slots first, and extremely short annotations such as start/stop codon are placed last, folding into `+N` when there is no room, no longer taking label slots from long features.
 
 ---
 
 ## 1.4.7
 
-### 线性图谱 · 最小缩放固定为整条序列
+### Linear map - Minimum zoom fixed to the whole sequence
 
-- 横向（线性）视图不能再缩小到整条序列以外：最小缩放 = 整条序列刚好铺满可视宽度（如 7603 bp 最多看到 7603），双指继续缩小会被限制在该比例。
+- The horizontal (linear) view can no longer zoom out beyond the whole sequence: minimum zoom = the whole sequence exactly filling the visible width (e.g. 7603 bp shows at most 7603), and further pinch-zoom-out is clamped at that ratio.
 
 ---
 
 ## 1.4.6
 
-### 图谱 · 功能栏恢复竖分隔线
+### Map - Vertical divider restored in the function bar
 
-- 底部第二行恢复原有竖线：左侧 5 个图层按钮 / 右侧旋转与复位按钮分组显示。
+- The original vertical line is restored on the bottom second row: the 5 layer buttons on the left and the rotation and reset buttons on the right are displayed as separate groups.
 
 ---
 
 ## 1.4.5
 
-### 图谱 · 旋转/复位按钮并入底部功能栏
+### Map - Rotation / reset buttons merged into the bottom function bar
 
-- 右侧浮动的逆时针 / 顺时针 / 恢复默认视图三个按钮移入底部第二行，与图层按钮统一外观，第二行由 5 个变为 8 个，间隙收紧。
-- 旋转按钮仍支持按住连续旋转（按下即转一步，长按 360ms 后连发）。
-- 窄屏下按钮可等比收窄，不会挤出面板。
+- The three floating buttons on the right, counterclockwise / clockwise / restore default view, have been moved into the bottom second row with a unified appearance matching the layer buttons; the second row goes from 5 to 8 buttons with tighter spacing.
+- Rotation buttons still support holding for continuous rotation (pressing rotates one step, and holding for 360 ms starts repeating).
+- On narrow screens the buttons can shrink proportionally and will not overflow the panel.
 
 ---
 
 ## 1.4.4
 
-### 图谱 · 单一复位按钮 + 图标长按提示
+### Map - Single reset button + long-press hints for icons
 
-- 移除底部控制行里重复的复位按钮，只保留右侧浮动的「恢复默认视图」。
-- 「导出图片」「导出图谱（SVG）」改为与图层按钮一致的样式，长按弹出说明气泡。
+- Removed the duplicate reset button in the bottom control row, keeping only the floating "Restore default view" on the right.
+- "Export image" and "Export map (SVG)" now use the same style as the layer buttons, with a hint bubble shown on long-press.
 
 ---
 
 ## 1.4.3
 
-### 图谱 · 导出修复与色带间距
+### Map - Export fix and color band spacing
 
-- SVG 导出改为与 GenBank 导出相同的系统分享面板（此前在安卓 WebView 里点击下载无反应，文件实际没有保存）。
-- 分享面板点「取消」时提示「已取消分享」，不再误报导出成功。
-- 特征色带离骨架圆环 32px、色带之间间距 6px（屏幕上恒定），Express protein 与 stvACP3 等不再挨得太近。
+- SVG export now uses the same system share sheet as GenBank export (previously tapping download in the Android WebView did nothing, and the file was not actually saved).
+- When "Cancel" is tapped in the share sheet, it now shows "Sharing canceled" instead of falsely reporting a successful export.
+- Feature color bands are 32 px from the backbone ring, with 6 px spacing between bands (constant on screen), so Express protein and stvACP3, etc. are no longer too close together.
 
 ---
 
 ## 1.4.2
 
-### 图谱 · 导出图片 + 放大后标签排到环内
+### Map - Export image + labels move inside the ring after zooming
 
-- 图谱底部新增「导出图片」按钮：把当前视图（含缩放 / 平移 / 旋转）渲染成 2 倍 PNG，走与 GenBank 导出相同的系统分享面板。
-- 放大后标签优先排在环内侧、紧贴色带：M13 rev 附近的小特征标签不再消失，引线也不再横穿骨架。
-- 标签与圆环、标签与标签的间距加大（环外 20px、圈间距 26px），放大后不会挤在一起。
+- A new "Export image" button is added at the bottom of the map: it renders the current view (including zoom / pan / rotation) to a 2× PNG and goes through the same system share sheet as GenBank export.
+- After zooming in, labels are preferentially placed inside the ring, close to the color bands: small feature labels near M13 rev no longer disappear, and leader lines no longer cross the backbone.
+- The spacing between labels and the ring and between labels has been increased (20 px outside the ring, 26 px between rings), so they do not crowd together after zooming.
 
 ---
 
 ## 1.4.1
 
-### 图谱 · 放大后色带贴环、长特征名写进色带
+### Map - Color bands hug the ring after zooming, long feature names written into bands
 
-- 修复放大后特征色带向环心漂移、引线被拉长的问题：色带离环距离同样按缩放补偿，屏幕上始终紧贴骨架约 24px。
-- 放大后弧长够放的特征名（如 stvACP3、CDD3）直接写进色带，与 Express protein 一致，不再出现「外置灰框 + 长引线」。
-- 截断后不足六成字符的名字（如「st…」）不再写进色带，改走环外标签，避免色块里出现无意义文字。
-- 「+N」折叠徽标固定屏幕尺寸：放大时不会变成巨大圆圈遮挡图谱。
+- Fixed feature color bands drifting toward the ring center and leader lines being stretched after zooming: the distance of color bands from the ring is likewise compensated by zoom, staying about 24 px from the backbone on screen.
+- After zooming in, feature names that fit within the arc length (such as stvACP3, CDD3) are written directly into the color band, consistent with Express protein, no longer appearing as "external gray box + long leader line".
+- Names truncated below 60% of the characters (such as "st…") are no longer written into the color band and instead use external labels, avoiding meaningless text inside color blocks.
+- The "+N" fold badge now has a fixed screen size: it no longer becomes a huge circle covering the map when zooming in.
 
 ---
 
 ## 1.4.0
 
-### 图谱 · 标签贴环、顺/逆时针旋转、恢复默认视图
+### Map - Labels hug the ring, clockwise / counterclockwise rotation, restore default view
 
-- 引物名称在放大后弧长放得下时，直接写进引物色带（如 StvACP3），不再引到环外。
-- 外置标签紧贴圆环：特征引线从环边起画、标签圈距与横向间隙按缩放补偿，极短特征（如 start codon）不再拖出长箭头。
-- 去掉放大 / 缩小按钮（与双指捏合重复），改为顺时针 + 逆时针两个旋转按钮：点一下转 5°，长按 360ms 后每 70ms 连续旋转。
-- 旋转改为只改显示角度：标签、刻度编号、带内文字始终正立；旋转中心始终是质粒圆环中心。
-- 新增「恢复默认视图」按钮：回到默认大小与角度；默认大小横竖屏一致（以设备短边为基准）。
+- Primer names are written directly into the primer color band when the arc length fits after zooming (e.g. StvACP3), no longer led outside the ring.
+- External labels hug the ring: feature leader lines are drawn from the ring edge, and the label ring distance and lateral gaps are compensated by zoom, so extremely short features (such as start codon) no longer drag out long arrows.
+- The zoom in / zoom out buttons have been removed (duplicating pinch zoom) and replaced with two rotation buttons, clockwise and counterclockwise: tap once to rotate 5°, and after holding for 360 ms, rotate continuously every 70 ms.
+- Rotation now only changes the display angle: labels, tick numbers, and in-band text always stay upright; the rotation center is always the center of the plasmid ring.
+- A new "Restore default view" button returns to the default size and angle; the default size is the same in portrait and landscape (based on the device's short side).
 
 ---
 
 ## 1.3.9
 
-### 图谱 · 刻度贴线、标签贴环、可旋转查看
+### Map - Ticks hugging the line, labels hugging the ring, rotatable viewing
 
-- 碱基编号紧贴刻度线：刻度长度与编号偏移都按缩放补偿，放大后不再飘到环心。
-- 标签圈紧贴圆环：标签引线与圈间距按缩放补偿，放大后标签就贴在环外一点点；能放进色块的特征名直接写在色块里。
-- 色块内名称基线下移半个字高，文字在色块里上下居中。
-- 右侧新增「旋转质谱」按钮，每点一次顺时针转 45°，点选命中会跟随旋转；复位/切横竖屏时角度归零。
+- Base numbers now hug the tick lines: tick lengths and number offsets are compensated by zoom, so they no longer drift to the ring center after zooming in.
+- The label ring now hugs the ring: label leader lines and ring spacing are compensated by zoom, so after zooming in the labels sit just outside the ring; feature names that fit in the color block are written directly in it.
+- The baseline of names inside color blocks is shifted down by half a character height, centering the text vertically in the block.
+- A new "Rotate map" button is added on the right; each tap rotates clockwise by 45°, tap hit-testing follows the rotation, and the angle resets to zero on reset / switching orientation.
 
-### 线性视图 · 按序列长度决定最大缩放
+### Linear view - Maximum zoom determined by sequence length
 
-- 线性视图最大缩放不再是固定 4×，改为放到单碱基约 10px 宽为止：短片段不会放大过度，长质粒可以一路放大到看清单个碱基。
-- 刻度步长候选扩展到 1 / 2 / 5 / 10 / 20 / 50 bp，放大后刻度自动落到单碱基级。
+- The maximum zoom of the linear view is no longer a fixed 4× but instead zooms until a single base is about 10 px wide: short fragments are not over-magnified, and long plasmids can be zoomed all the way in to see individual bases.
+- Tick step candidates have been extended to 1 / 2 / 5 / 10 / 20 / 50 bp, and after zooming in, ticks automatically fall to the single-base level.
 
 ---
 
 ## 1.3.8
 
-### 图谱 · 放大后色块变窄、线条变细
+### Map - Narrower color blocks and thinner lines after zooming
 
-- 特征色块的径向厚度按 1/scale 补偿，屏幕上恒定约 11px（与带内 9px 名称接近），箭头形状同步变窄；角度跨度（弧长）保持不变。
-- 双链骨架、主刻度、酶切刻线、引物弧描边、标签引线、选中高亮统一按 1/scale 补偿，放大后不再变成粗黑线。
+- The radial thickness of feature color blocks is compensated by 1/scale, staying constant at about 11 px on screen (close to the 9 px names in the band), and the arrow shape narrows accordingly; the angular span (arc length) remains unchanged.
+- The double-strand backbone, major ticks, restriction enzyme tick marks, primer arc strokes, label leader lines, and selection highlights are all compensated by 1/scale, so they no longer become thick black lines after zooming in.
 
 ---
 
+
 ## 1.3.7
 
-### 图谱 · 色块内的特征名不再随放大变成巨字
+### Map · Feature names inside blocks no longer balloon into huge text when zooming in
 
-- 特征色块内沿弧线写的名称改为屏幕恒定 9px 字号（描边同步补偿），放大后保持纤细，不会又粗又宽。
-- 放大后可用弧长变长，色块内会显示更完整的特征名，而不是一律截断成 `Expres…`。
+- Names written along the arc inside feature blocks now use a screen-constant 9 px font size (with matching stroke compensation), staying thin after zooming in instead of becoming thick and wide.
+- After zooming in, the available arc length grows, so more complete feature names are shown inside blocks rather than everything being truncated to `Expres...`.
 
 ---
 
 ## 1.3.6
 
-### 图谱 · 放大后标签保持原样、折叠标签自动展开
+### Map · Labels stay as-is after zooming in, collapsed labels expand automatically
 
-- 环外特征 / 引物标签恢复屏幕恒定字号：放大后不再变粗、变大。
-- 标签碰撞检测改为按屏幕实际间距计算：放大后间距变大，原本被折叠进 `+N` 的标签会自动展开更多；放大到看不见的标签不参与 `+N` 统计。
+- Feature / primer labels outside the ring return to a screen-constant font size: no longer becoming thicker or larger when zoomed in.
+- Label collision detection now uses actual on-screen spacing: spacing grows when zoomed in, so labels previously collapsed into `+N` automatically expand further; labels too small to see no longer count toward `+N`.
 
 ---
 
 ## 1.3.5
 
-### 图谱 · 放大的是细节，不只是视图
+### Map · Zooming in reveals detail, not just the view
 
-- 放大上限从 5× 提到 12×，点放大镜可以逐档继续放大。
-- 环上碱基刻度随放大自动加密（12 → 24 → 36 → 48 个），编号尺寸保持清晰不粘连。
-- 中心 bp 文字按 1/scale 补偿，不会撑满屏幕。
-- 横屏下点击特征/引物后，选中信息条改为浮在图谱左下角的浮层，不再作为独立行挤占高度，图谱尺寸保持不变。
-- 缩放按钮在信息条出现时自动上移让位，避免被遮挡。
+- The zoom limit increases from 5× to 12×; tapping the magnifier steps through each level.
+- Base ticks on the ring automatically densify with zoom (12 → 24 → 36 → 48), and numbering stays clear without crowding.
+- The central bp text is compensated by 1/scale so it does not fill the screen.
+- In landscape, tapping a feature / primer now shows the selection info bar as an overlay in the lower-left corner of the map instead of as a separate row taking up height, so the map size stays unchanged.
+- Zoom buttons automatically move up to make room when the info bar appears, avoiding occlusion.
 
 ---
 
 ## 1.3.4
 
-### 返回键 · 逐层退出
+### Back button · Exit layer by layer
 
-- 页面内弹窗、底部弹层、菜单（如使用说明、语言选择、导入确认等）现在都会先被返回键关闭，不再出现「在任意位置连按两次返回键就退出」。
-- 只有在文件 / 序列 / 图谱 / 分析 / 设置五个主页面、且没有任何弹层时，才进入双击退出流程。
+- In-page dialogs, bottom sheets, and menus (such as instructions, language selection, import confirmation) are now closed by the back button first, so pressing back twice anywhere no longer exits the app.
+- The double-tap-to-exit flow is entered only on the five main pages (Files / Sequence / Map / Analysis / Settings) and only when no overlay is open.
 
 ---
 
 ## 1.3.3
 
-### 文件页 · 删除也同步
+### Files page · Deletions stay in sync
 
-- 在系统文件管理器中删除 `Download/GenePocket` 里的文件后，应用内对应记录会自动移除，磁盘与文件页完全一致。
-- 同步时机：进入文件页、应用回到前台；逐条确认文件确实不存在后才移除，权限不足或查询失败时不会误删记录。
+- After files in `Download/GenePocket` are deleted in the system file manager, the corresponding in-app records are removed automatically, so disk and Files page stay fully consistent.
+- Sync timing: when entering the Files page and when the app returns to the foreground; records are removed only after each file is confirmed to be gone, so missing permissions or failed queries never cause accidental deletion.
 
 ---
 
 ## 1.3.2
 
-### 文件页 · 自动识别与磁盘完全一致
+### Files page · Auto-detection fully matches disk
 
-- 去掉「`(2)` 副本跳过」规则：`Download/GenePocket` 里有几个序列文件，文件页就登记几条，磁盘与应用内数量一致。
-- 自动识别仍然只读取内容、绑定真实路径，不复制、不改写磁盘文件；已登记过路径的条目跳过，避免重复导入。
+- Removed the "skip `(2)` copies" rule: as many sequence files as there are in `Download/GenePocket`, that many entries are registered in the Files page, so counts on disk and in the app match.
+- Auto-detection still only reads contents and binds the real path, without copying or rewriting files on disk; entries whose path is already registered are skipped to avoid duplicate imports.
 
 ---
 
 ## 1.3.1
 
-### 导入 · 避免重复复制
+### Import · Avoid duplicate copies
 
-- 导入的文件本来就在 `Download/GenePocket` 时直接登记真实路径，不再复制出 `xxx (2).gb`，也不再询问「是否复制到 GenePocket」。
-- 目标位置已有同名且内容完全一致的文件时直接复用，不重复写入；同名但内容不同时仍按原规则加序号，不覆盖。
-- 从其他应用「用其他应用打开 / 分享」进入的文件也走同一套规则。
+- When an imported file is already in `Download/GenePocket`, its real path is registered directly; no more `xxx (2).gb` copies are produced, and the "Copy to GenePocket?" prompt no longer appears.
+- If a file with the same name and identical content already exists at the target location, it is reused without writing again; files with the same name but different content still get a sequence number as before and are never overwritten.
+- Files opened via "Open with / Share" from other apps follow the same rules.
 
 ---
 
 ## 1.3.0
 
-### 序列页 · 滚动热区微调
+### Sequence page · Fine-tuning of scroll hot zones
 
-- 上/下边缘热区略缩：约 1/5 屏（80–144 px），中部只延选区的范围稍微变大。
+- Top/bottom edge hot zones slightly reduced: about 1/5 of the screen (80–144 px), and the mid-screen zone that only extends the selection is slightly enlarged.
 
-### 启动 · Download 授权检查
+### Startup · Download permission check
 
-- 初次安装与覆盖安装后进入应用时都会检查 Download 目录的持久授权；未授权（或已被系统回收）会弹窗询问是否现在授权，可选「稍后」。
-- 授权后文件页的「自动识别 GenePocket 序列」即可正常工作；应用从后台回到前台时会再检查一次，本次启动已询问过就不再打扰。
+- On first install and after an overlay install, the app checks for persistent permission on the Download directory when entering; if not granted (or revoked by the system), a dialog asks whether to grant it now, with a "Later" option.
+- Once granted, "Auto-detect GenePocket sequences" on the Files page works; the check runs again when the app returns from the background, but is not shown again if it was already asked during this launch.
 
 ---
 
 ## 1.2.9
 
-### 序列页 · 框选滚动可连续
+### Sequence page · Marquee scrolling now continuous
 
-- 修复「拖一下能滚、按住不放就不滚了」：选区每次提交都会触发父组件重渲染，注册指针监听的 effect 重跑时把自动滚动的 rAF 循环清掉了。现在循环只在抬手（`end`）或组件卸载时停止。
-- `commit` 改为直接读最新的回调与序列长度，选区提交不再导致手势相关 effect 反复重建。
-- 上下边缘热区维持约 1/5 屏（88–160 px），手指停在热区内会持续滚动，越贴边越快。
+- Fixed "it scrolls if you drag once, but stops when you hold still": every selection commit triggered a re-render of the parent component, and rerunning the effect that registers pointer listeners cleared the auto-scroll rAF loop. The loop now stops only on release (`end`) or component unmount.
+- `commit` now reads the latest callback and sequence length directly, so selection commits no longer cause the gesture-related effect to be rebuilt repeatedly.
+- Top and bottom edge hot zones remain about 1/5 of the screen (88–160 px); holding a finger in a hot zone keeps scrolling, faster the closer to the edge.
 
 ---
 
 ## 1.2.8
 
-### 序列页 · 框选滚动热区加宽
+### Sequence page · Wider marquee scroll hot zones
 
-- 上/下边缘热区从约 1/6 屏放大到约 1/5 屏（88–160 px）：拖到靠近上边或下边就能起滚，不用再往最边上顶。
-- 热区内跟手滚动 + 持续加速不变，手指回到中部立即停止。
+- Top/bottom edge hot zones increased from about 1/6 to about 1/5 of the screen (88–160 px): drag near the top or bottom edge to start scrolling, no need to push against the very edge.
+- In-hot-zone finger-following scroll plus continuous acceleration is unchanged, and scrolling stops immediately when the finger returns to the middle.
 
-### 文件页 · 自动识别 GenePocket 中的序列
+### Files page · Auto-detect sequences in GenePocket
 
-- 进入文件页时自动扫描 `Download/GenePocket`（含子文件夹）：磁盘上已有、应用内还没登记的 `.gb/.gbk/.gbff/.genbank/.fa/.fasta/.fna/.fas/.dna` 会直接读取并算作已导入。
-- 已登记过真实路径的文件、以及应用自身复制出来的 `文件名 (2).gb`（与基础文件大小相同）会跳过，不再出现重复导入 / 越导越多。
-- 未授权 Download 时静默跳过，不会弹出系统选择器。
+- Entering the Files page automatically scans `Download/GenePocket` (including subfolders): `.gb/.gbk/.gbff/.genbank/.fa/.fasta/.fna/.fas/.dna` files present on disk but not yet registered in the app are read directly and counted as imported.
+- Files whose real path is already registered, and the app's own copies such as `filename (2).gb` (same size as the base file), are skipped, so duplicate imports / steadily growing counts no longer occur.
+- If Download is not authorized, the scan is skipped silently without showing a system picker.
 
 ---
 
 ## 1.2.7
 
-### 序列页 · 框选滚动（改为边缘热区，真机可用）
+### Sequence page · Marquee scrolling (switched to edge hot zones, works on real devices)
 
-- 1.2.6 要求把手指拖出列表才滚，但列表几乎铺满屏幕、底部又被系统手势区抢走触摸，实际拖不出去、列表也就不滚。现在改为**列表内的上下边缘热区**（约 1/6 屏）：
-  - 手指在列表中部：只延长选区，列表不动；
-  - 手指进入底部/顶部热区：列表立刻跟手滚动，并随停留持续加速（越贴边越快，3～34 px/帧）；
-  - 手指回到中部：立刻停止滚动，选区端点回到手指下的碱基。
-- 热区内跟手滚动 + 自动滚动叠加，手指往下拉时视图一定跟着走，不会出现「选区在变、视图不动」。
+- 1.2.6 required dragging the finger out of the list to scroll, but the list nearly fills the screen and the bottom is taken by the system gesture area, so in practice you cannot drag out and the list does not scroll. This is now changed to **top and bottom edge hot zones inside the list** (about 1/6 of the screen):
+  - Finger in the middle of the list: only the selection is extended, the list does not move;
+  - Finger entering the bottom/top hot zone: the list immediately scrolls with the finger and keeps accelerating the longer it stays (faster closer to the edge, 3–34 px/frame);
+  - Finger returning to the middle: scrolling stops immediately and the selection end returns to the base under the finger.
+- Finger-following scroll plus auto-scroll stack inside the hot zone, so when you pull down the view always follows, and "selection changes but the view does not" cannot happen.
 
 ---
 
 ## 1.2.6
 
-### 序列页 · 框选滚动（按真机反馈重做）
+### Sequence page · Marquee scrolling (redone based on real-device feedback)
 
-- 框选拖动加阈值：手指还在序列列表内时**只延长选区、列表不动**；把手指拖出列表上下边界后才开始自动滚动。
-- 自动滚动分档变速：越往外拖滚得越快（最小 4 px/帧，最多 34 px/帧），适合精确定位和大范围翻页。
-- 手指收回到列表内立即停止滚动，端点回到手指下的碱基 —— 与桌面端用鼠标拖选文本的体验一致。
-- 滚动期间端点固定在边缘行并随滚动逐行前进，可以一口气框到任意位置。
+- Threshold added for marquee dragging: while the finger is still inside the sequence list, **only the selection is extended and the list does not move**; auto-scrolling starts only after the finger is dragged past the top or bottom boundary of the list.
+- Auto-scroll has speed tiers: the farther you drag out, the faster it scrolls (minimum 4 px/frame, maximum 34 px/frame), suitable for both precise positioning and large jumps.
+- Bringing the finger back into the list stops scrolling immediately and the endpoint returns to the base under the finger, matching the experience of drag-selecting text with a mouse on desktop.
+- While scrolling, the endpoint stays on the edge row and advances row by row with the scroll, so you can select all the way to any position in one go.
 
 ---
 
 ## 1.2.5
 
-### 序列页 · 选区手势
+### Sequence page · Selection gestures
 
-- 框选拖动（含从碱基起手、按住选区、拖蓝色分界线）时，列表改为**跟着手指纵向滚动**：内容随手走、选区端点始终停在手指下方，一次手势就能边滚边把选区延长到下一屏，不再只有拖到屏幕边缘才滚。
-- 按在选区里的任意位置（碱基、刻度之间的缝隙，不再限于碱基热区）都能抓住选区继续上下拖。
-- 拖出列表边界时端点夹在最近可见行，配合边缘自动滚动接力。
+- During marquee dragging (including starting from a base, pressing a selection, dragging the blue boundary line), the list now **scrolls vertically with the finger**: content follows the finger, the selection endpoint stays under the finger, and a single gesture scrolls and extends the selection to the next screen, instead of scrolling only when dragging to the screen edge.
+- Pressing anywhere inside the selection (bases, or the gaps between tick marks, no longer limited to base hot zones) grabs the selection and lets you keep dragging up or down.
+- When dragged outside the list boundary, the endpoint is clamped to the nearest visible row, with edge auto-scroll taking over.
 
 ---
 
 ## 1.2.4
 
-### 序列页 · 选区手势
+### Sequence page · Selection gestures
 
-- 修复「长按一下开始框选、手指不松继续上下拉」时列表被 WebView 抢走滚动的问题：框选判定后，触摸移动会被拦截并同步驱动选区，即使浏览器已经发起滚动（`pointercancel`）也不再中断；拖出列表上下边界时命中点夹在边缘行，靠边缘自动滚动接力，可以一路框到下屏。
-- 边缘自动滚动触发区从固定 60 px 改为按视口高度自适应（约 1/5 屏），最大滚动速度提高。
-- 选区内拖拽热区按下即捕获指针：长按菜单弹出后手指继续拖动，会关掉菜单接着「边滚边延长选区」，不必重新开始。
+- Fixed the problem where, when you "long-press to start a marquee selection and keep dragging without lifting your finger", scrolling was captured by the WebView: after the marquee decision is made, touch movement is intercepted and drives the selection directly, and it is no longer interrupted even if the browser has already started scrolling (`pointercancel`); when dragging outside the top or bottom boundary of the list, the hit point is clamped to the edge row and edge auto-scroll takes over, so you can select all the way to the next screen.
+- The edge auto-scroll trigger zone changed from a fixed 60 px to adaptive to viewport height (about 1/5 of the screen), and the maximum scroll speed is higher.
+- The drag hot zone inside the selection captures the pointer on press: if you keep dragging after the long-press menu appears, the menu closes and you continue "scrolling while extending the selection" without starting over.
 
-### 序列页 · 长按菜单
+### Sequence page · Long-press menu
 
-- 新增「保存为选区 N」：把当前选区（自动统计碱基数）存档，供计算器取用。
+- Added "Save as selection N": archives the current selection (with automatic base counting) for use in the calculator.
 
-### 分析页 · 连接反应计算器
+### Analysis page · Ligation reaction calculator
 
-- 移除输入自动记忆与「清除记忆」入口，删掉说明里的缓存路径文案；填好的体系改为显式保存。
-- 「反应体系」卡片下新增「应用」按钮：弹窗命名（不填默认「新建反应 N」）后保存为一套反应体系。
-- 新增「历史记录」：勾选批量删除、重命名，点条目载入到表单修改，再次「应用」覆盖原记录（条目标注「编辑中」）。
-- 各组分碱基数下方新增已保存选区的一键填入，以及「清除选中」（清空序列页选区高亮）。
+- Removed automatic input memory and the "Clear memory" entry, and deleted the cache path text from the description; filled-in systems are now saved explicitly.
+- Added an "Apply" button under the "Reaction system" card: after naming it in a dialog (defaults to "New reaction N"), it is saved as a reaction system.
+- Added "History": batch deletion via checkboxes, renaming, tapping an entry to load it into the form for editing, and "Apply" again to overwrite the original record (the entry is marked "Editing").
+- Below the base counts of each component, added one-tap filling from saved selections and "Clear selection" (clears the selection highlight on the Sequence page).
 
 ---
 
 ## 1.2.3
 
-### 分析页 · 连接反应计算器
+### Analysis page · Ligation reaction calculator
 
-- 默认值调整：载体 : 片段摩尔比默认 **1:3**，反应总体积默认 **10 μL**，DNA 合计体积默认 **5 μL**（等于预留 5 μL 给 Master Mix）。已有记忆的机器仍沿用上次输入，点「清除记忆」后回到新默认值。
+- Default values adjusted: vector : insert molar ratio now defaults to **1:3**, total reaction volume to **10 μL**, and total DNA volume to **5 μL** (leaving 5 μL for Master Mix). Machines with existing memory still use the last input; after "Clear memory" the new defaults apply.
 
-### 设置 · Tm 计算参数
+### Settings · Tm calculation parameters
 
-- 默认值改为常见 PCR 体系：引物 **0.5 µM**、Mg²⁺ **2 mM**、dNTP **0.2 mM**；Na⁺ 保持 **50 mM**（Vazyme 等 2× Master Mix 按 1× 使用的一价盐当量）。弹窗底部新增说明文字，四项参数仍可手动调整，「恢复默认」也回到这套值。
+- Defaults changed to a common PCR system: primers **0.5 µM**, Mg²⁺ **2 mM**, dNTP **0.2 mM**; Na⁺ stays at **50 mM** (the monovalent salt equivalent when 2× Master Mixes such as Vazyme are used at 1×). Explanatory text added at the bottom of the dialog; all four parameters can still be adjusted manually, and "Restore defaults" also returns to these values.
 
-### 序列页 · 选区
+### Sequence page · Selection
 
-- 修复：框选过程中手指上下移动会被 WebView 当成滚动，触发 `pointercancel`，选区断在半路、只能选到当前屏幕。现在一旦横向拖动进入框选状态，纵向手指移动不再滚动列表，而是持续把选区延长到手指所在的碱基；拖到屏幕上下边缘仍会自动滚动，可以一次框到大段序列。
+- Fixed: during a marquee selection, vertical finger movement was treated as scrolling by the WebView, triggering `pointercancel`, so the selection broke off halfway and could only cover the current screen. Now, once a horizontal drag enters marquee mode, vertical finger movement no longer scrolls the list but keeps extending the selection to the base under the finger; dragging to the top or bottom screen edge still auto-scrolls, so a long stretch of sequence can be selected in one go.
 
 ---
 
 ## 1.2.2
 
-### 序列页 · 选区
+### Sequence page · Selection
 
-- 修复：点酶名弹出「就近信息卡」后，两端的蓝色分界线**拖不动**（卡片的全屏遮罩吃掉了触摸）。信息卡的遮罩改为不拦触摸：手指可以直接拖蓝线或重新框选，卡片在外部按下时自动关闭；卡片内的按钮仍照常可点。
+- Fixed: after tapping an enzyme name to pop up the "nearby info card", the blue boundary lines at both ends **could not be dragged** (the card's full-screen scrim swallowed touches). The info card's scrim no longer intercepts touches: you can drag the blue lines or start a new marquee directly, the card closes automatically when pressing outside, and buttons inside the card remain tappable.
 
-### 分析页 · 连接反应计算器
+### Analysis page · Ligation reaction calculator
 
-- 改名：原「Gibson 反应计算器」→「连接反应计算器」。同一套摩尔比算法同样适用于 T4 DNA 连接酶等按片段 : 载体摩尔比加样的反应，页面说明与卡片副标题已注明适用范围。
-- 碱基数可取自导入的质粒：在序列页框选一段后，各组分下方出现「用当前选区 N bp」，点一下就把选区长度填进该行；载体行另外提供「用质粒全长 N bp」。不用再手抄长度。
-- 新增记忆功能：载体 / 各片段的质量浓度、碱基数、摩尔比与反应总体积、DNA 合计体积自动保存为 `reaction-config.json`，放在应用缓存目录 `Android/data/cn.genepocket.app/cache/`，退出应用再进来仍沿用上次的配置；说明卡里新增「清除记忆」按钮，一键删掉记录并回到默认值（也可以在系统文件管理里直接删这个文件）。
+- Renamed: "Gibson reaction calculator" → "Ligation reaction calculator". The same molar-ratio algorithm also applies to reactions such as T4 DNA ligase where insert : vector molar ratios are used, as noted in the page description and card subtitle.
+- Base counts can be taken from an imported plasmid: after selecting a stretch on the Sequence page, "Use current selection N bp" appears under each component; tapping it fills the selection length into that row; the vector row additionally offers "Use plasmid full length N bp". No more copying lengths by hand.
+- Added memory: the mass concentrations, base counts, molar ratios, total reaction volume, and total DNA volume of the vector / inserts are saved automatically as `reaction-config.json` in the app cache directory `Android/data/cn.genepocket.app/cache/`, and the last configuration is reused after restarting the app; the description card gains a "Clear memory" button that deletes the record in one tap and restores defaults (you can also delete the file directly in the system file manager).
 
 ---
 
 ## 1.2.1
 
-### 序列页 · 选区
+### Sequence page · Selection
 
-- 修复：点选标签 / 引物后**拉不动两端蓝色分界线**。旧版把 44 dp 命中区按「蓝线高度」居中摆放，而行高（含各泳道）远大于 44 dp 时命中区整体偏到行的下半部分，按在蓝线上半段（碱基旁边）完全没反应；现在命中区从行顶开始、覆盖整条蓝线，按下蓝线任意位置都能拖。
-- 修复：按住「信息泡」区域时无法操作下面的序列。信息泡本体改为不拦指针（只有「复制」按钮与酶名可点），蓝色手柄与选区热区不再被浮在行上方的气泡挡住。
-- 新增：**选中一段后，手指按在选区上直接上下拉 = 边滚动边延长选区**（下拉延长终点、上拉延长起点，拖到屏幕边缘继续自动滚动），可以一路框选到下方行里的引物，不必再「先滚动、后重新框选」。选区内热区与引物 / 酶名泳道分离，不影响点引物。
+- Fixed: after tapping a label / primer, **the blue boundary lines at both ends could not be dragged**. The old version centered the 44 dp hit area on the "blue line height", but when the row height (including all lanes) is much larger than 44 dp, the hit area was shifted to the lower half of the row, so pressing the upper half of the blue line (next to the bases) did nothing; now the hit area starts at the top of the row and covers the whole blue line, so pressing anywhere on the line allows dragging.
+- Fixed: pressing the "info bubble" area prevented interacting with the sequence underneath. The bubble itself no longer intercepts pointers (only the "Copy" button and the enzyme name are tappable), and the blue handles and selection hot zones are no longer blocked by the bubble floating above the row.
+- Added: **after selecting a stretch, pressing on the selection and dragging up or down = scrolling while extending the selection** (dragging down extends the end, dragging up extends the start, and dragging to the screen edge continues auto-scrolling), so you can marquee all the way to a primer in a row below without "scroll first, then re-select". The hot zone inside the selection is separate from the primer / enzyme-name lanes and does not interfere with tapping primers.
 
-### 分析页 · Gibson 反应计算器
+### Analysis page · Gibson reaction calculator
 
-- 新增 Gibson 组装加样体积计算器：输入载体 + 各片段的质量浓度（ng/μL）、碱基数（bp）、摩尔比和反应总体积，输出每个组分该加多少 μL。
-- 算法：碱基数按摩尔质量单位近似（1 bp ≈ 660 g/mol）→ 摩尔浓度 = 质量浓度 ÷ 碱基数；体积 ∝ 摩尔比 ÷ 摩尔浓度，等价于按 `摩尔比 × 碱基数 ÷ 质量浓度` 归一分配。支持多片段，实时显示实际摩尔比与各组分摩尔浓度，可预留 Master Mix / 水体积并一键复制配方。
+- Added a Gibson assembly volume calculator: input the mass concentration (ng/μL), base count (bp), molar ratio, and total reaction volume for the vector and each insert, and it outputs how many μL of each component to add.
+- Algorithm: base count approximates molar mass (1 bp ≈ 660 g/mol) → molar concentration = mass concentration ÷ base count; volume ∝ molar ratio ÷ molar concentration, equivalent to normalizing by `molar ratio × base count ÷ mass concentration`. Supports multiple inserts, shows actual molar ratios and component molar concentrations in real time, allows reserving Master Mix / water volume, and copies the recipe in one tap.
 
 ---
 
 ## 1.2.0
 
-### 序列页 · 标注翻译
+### Sequence page · Annotation translation
 
-- 「第一个密码子一律翻译为 M」改为**按标注**设置：在添加 / 编辑标注时勾选「显示氨基酸」后，才会出现该选项；勾选后只影响当前这条标注（序列页翻译行与编辑器内的翻译预览同时生效）。
-- 移除 v1.1.9 放在「显示设置 / 序列页设置」里的全局开关，避免影响所有标注。
+- "Always translate the first codon as M" changed to an **annotation-based** setting: the option appears only after checking "Show amino acids" when adding / editing an annotation; when checked it affects only that annotation (both the translation row on the Sequence page and the translation preview in the editor).
+- Removed the global switch that v1.1.9 placed in "Display settings / Sequence page settings", so it no longer affects all annotations.
 
 ---
 
 ## 1.1.9
 
-### 序列页 · 翻译
+### Sequence page · Translation
 
-- 新增「起始密码子翻译为甲硫氨酸」勾选项（设置 → 显示设置 / 序列页设置面板），默认关闭。
-- 开启后，每条 CDS 翻译行的第一个密码子一律显示 **M**，不管实际是 ATG、GTG、TTG、ATT、CTG 等；关闭时按遗传密码表直译。
+- Added an "Translate start codon as methionine" checkbox (Settings → Display settings / Sequence page settings panel), off by default.
+- When enabled, the first codon of every CDS translation row is always shown as **M**, regardless of whether it is actually ATG, GTG, TTG, ATT, CTG, etc.; when disabled, translation follows the genetic code table literally.
 
 ---
 
 ## 1.1.8
 
-### 分析页 · 内切酶价格
+### Analysis page · Restriction enzyme prices
 
-- 修正 Thermo FastDigest 的「单次反应价格」：FastDigest 每次反应只用 1 μL 酶，此前误按 10 μL/反应折算，导致全部 176 个 FastDigest 产品的单次反应价格被放大 10 倍。
-  - 例：PvuII（FD0634，400 μL，目录价 ¥745.00）由 `¥18.62/反应` 修正为 `¥1.86/反应`。
-  - 例：BamHI（800 μL，¥557.00）由 `¥6.96/反应` 修正为 `¥0.70/反应`。
-- 其余供应商核对无误、未改动：NEB / Takara / Thermo 常规均为 10 U/反应，愚公按 rxns 折算。
+- Corrected the "per-reaction price" of Thermo FastDigest: FastDigest uses only 1 μL of enzyme per reaction, but it had been calculated at 10 μL/reaction, inflating the per-reaction price of all 176 FastDigest products by 10×.
+  - Example: PvuII (FD0634, 400 μL, list price ¥745.00) corrected from `¥18.62/reaction` to `¥1.86/reaction`.
+  - Example: BamHI (800 μL, ¥557.00) corrected from `¥6.96/reaction` to `¥0.70/reaction`.
+- Other suppliers verified with no changes: NEB / Takara / Thermo all use 10 U/reaction as usual, and YuGong is converted per rxns.
 
-### 序列页 · 更多菜单
+### Sequence page · More menu
 
-- 移除「导出为 SnapGene (.dna)」「导出为 SnapGene RNA (.rna)」两个灰显项：`.dna` / `.rna` 都是私有二进制格式，没有写入器，不再在菜单中占位。
-- 导出项只保留「导出为 GenBank (.gb) 文件」与「导出为 FASTA (.fasta) 文件」。
+- Removed the two greyed-out items "Export as SnapGene (.dna)" and "Export as SnapGene RNA (.rna)": both `.dna` and `.rna` are proprietary binary formats without a writer, so they no longer occupy space in the menu.
+- Export items now only keep "Export as GenBank (.gb) file" and "Export as FASTA (.fasta) file".
 
 ---
 
 ## 1.1.7
 
-### 分析页 · 氨基酸化学结构
+### Analysis page · Amino acid chemical structures
 
-- 按 120° 键角重画受影响的侧链：
-  - 谷氨酸：羧基的 C=O 与 C–OH 原先只成 60°，改为标准 120°；
-  - 苯丙氨酸 / 酪氨酸：苯环与 Cβ 的连接键由 150° 修正为 120°（苯环整体旋转 30°）；
-  - 脯氨酸：羧基由 96° / 156° 改为 120° / 120°，水平朝右伸出；
-  - 组氨酸：咪唑环原先与连接键几乎重叠，改为标准五边形，连接键 126°；
-  - 色氨酸：吲哚改为正六边形 + 正五边形稠合，连接键 126°，环内 108° / 120°。
-- 天冬氨酸 / 谷氨酸侧链改为中性游离形式（–OH），不再画成羧基负离子。
-- 五元环保留 108° 内角（几何极限），其余可调键角统一为 120°。
+- Redrew affected side chains with 120° bond angles:
+  - Glutamate: the C=O and C–OH of the carboxyl group were only at 60°, changed to the standard 120°;
+  - Phenylalanine / tyrosine: the bond connecting the benzene ring to Cβ corrected from 150° to 120° (the ring is rotated 30° as a whole);
+  - Proline: the carboxyl group changed from 96° / 156° to 120° / 120°, extending horizontally to the right;
+  - Histidine: the imidazole ring previously almost overlapped the connecting bond, changed to a standard pentagon with a 126° connecting bond;
+  - Tryptophan: the indole changed to a fused regular hexagon + regular pentagon, with a 126° connecting bond and 108° / 120° inside the rings.
+- Aspartate / glutamate side chains changed to the neutral free form (–OH) instead of being drawn as carboxylate anions.
+- Five-membered rings keep 108° interior angles (a geometric limit); all other adjustable bond angles are unified at 120°.
 
 ---
 
 ## 1.1.6
 
-### 序列页 · 给 DNA 上色
+### Sequence page · Coloring DNA
 
-- 长按选区 → 菜单新增「给 DNA 上色」：调色板分三行（上下链 / 上链 / 下链），每行 8 种颜色，点色块即给选中的碱基上色；浮层保持打开，可连续换色 / 给另一条链上色。
-- 每行右侧的清除按钮只清除该行（该链）在当前区间的颜色。
-- **重置无色**：一次清除整个序列的所有着色，无论之前上过什么颜色都立即恢复原样；该操作可撤销。
-- 着色随插入 / 删除 / 替换同步位移，撤销重做与着色保持一致；着色随文档保存在应用内。
+- Long-press a selection → menu gains "Color DNA": the palette has three rows (both strands / top strand / bottom strand), with 8 colors per row; tapping a swatch colors the selected bases, and the overlay stays open so you can switch colors or color the other strand repeatedly.
+- The clear button at the right of each row clears only that row (that strand) within the current range.
+- **Reset to uncolored**: clears all coloring of the entire sequence at once, restoring the original appearance immediately regardless of what was colored before; the operation is undoable.
+- Coloring shifts along with insertions / deletions / replacements, and undo/redo stay consistent with coloring; coloring is saved with the document inside the app.
 
-### 返回键与退出
+### Back button and exit
 
-- 底部五个主页面（文件 / 序列 / 图谱 / 分析 / 设置）都可以直接按返回键退出，不再先跳回序列页。
-- 退出改为双击返回键：第一次提示「再按一次返回键退出」，2 秒内再按一次才真正退出。
-- 浮层、弹窗、搜索、二级页、选区仍由返回键优先关闭，只有回到主页面后才触发退出。
+- The five main pages at the bottom (Files / Sequence / Map / Analysis / Settings) can all be exited directly with the back button, with no jump back to the Sequence page first.
+- Exit now requires a double press of the back button: the first press shows "Press back again to exit", and a second press within 2 seconds actually exits.
+- Overlays, dialogs, search, secondary pages, and selections are still closed by the back button first; exiting is triggered only after returning to a main page.
 
-### 竖屏显示
+### Portrait display
 
-- 修复软键盘造成的横屏误判：软键盘弹出时 WebView 可视高度会被压小，原先会被判定为横屏（整页左右各收 5%、图谱控制面板跑到右侧、质粒显示异常）。现在横竖屏一律按物理屏幕方向判断，键盘收起后也不再残留错误布局。
+- Fixed landscape misdetection caused by the soft keyboard: when the keyboard appears, the WebView viewport height is squeezed, which used to be detected as landscape (the whole page shrinks 5% on each side, the map control panel moves to the right, and the plasmid displays incorrectly). Orientation is now always determined by the physical screen orientation, and no incorrect layout remains after the keyboard is dismissed.
 
-### 使用说明
+### Instructions
 
-- 使用说明补充「给 DNA 上色」「返回键与退出」「竖屏 / 软键盘」等章节。
+- Added sections on "Coloring DNA", "Back button and exit", and "Portrait / soft keyboard" to the instructions.
 
 ---
 
 ## 1.1.5
 
-### 序列页 · 更多菜单（⋮）
+### Sequence page · More menu (⋮)
 
-- 去掉「打开」「新建」：这两个入口在文件页都有，序列页不再重复。
-- 所有导出项统一加上「导出为 …」前缀：`导出为 GenBank (.gb) 文件`、`导出为 FASTA (.fasta) 文件`。
-- `SnapGene (.dna)` 与 `SnapGene RNA (.rna)` 灰显并标注「暂不支持」（暂无写入器）。
-- 「保存」直接覆盖 GenePocket 目录下的原文件，不再生成 `(1)` 副本（1.1.4 起）。
+- Removed "Open" and "New": both entries exist on the Files page, so the Sequence page no longer duplicates them.
+- All export items now consistently carry an "Export as ..." prefix: `Export as GenBank (.gb) file`, `Export as FASTA (.fasta) file`.
+- `SnapGene (.dna)` and `SnapGene RNA (.rna)` are greyed out and marked "Not supported yet" (no writer yet).
+- "Save" overwrites the original file in the GenePocket directory directly instead of producing a `(1)` copy (since 1.1.4).
 
-### 文件页
+### Files page
 
-- 文件列表每行显示文件大小（B / KB / MB），与长度、拓扑、最后打开时间同一行。
-- 文件右侧 `⋮` 详情中显示「文件大小 · 序列长度」。
-- 旧版本导入的文件在应用启动时自动回填大小，不需要重新导入。
+- Each row in the file list shows the file size (B / KB / MB) on the same row as length, topology, and last opened time.
+- The `⋮` details on the right of each file show "File size · Sequence length".
+- Files imported by older versions have their size backfilled automatically at app startup, with no need to re-import.
 
-### 设置
+### Settings
 
-- 新增「使用说明」：内置完整使用文档，可在应用内直接阅读（含目录跳转）。
-- 新增「更新日志」：按版本查看历史更新，即本文档。
+- Added "Instructions": built-in full documentation that can be read inside the app (with table-of-contents navigation).
+- Added "Changelog": browse historical updates by version, i.e., this document.
 
-### 分析页 · 氨基酸编码表
+### Analysis page · Amino acid codon table
 
-- 化学结构弹窗新增**分子式**（C₃H₇NO₂ 形式，数字为下标），与结构图的中性游离形式（NH₂ / COOH）一致。
+- The chemical structure dialog now includes a **molecular formula** (in the form C₃H₇NO₂, with digits as subscripts), consistent with the neutral free form (NH₂ / COOH) in the structure diagram.
 
 ---
 
 ## 1.1.4
 
-### 图谱页
+### Map page
 
-- 横屏质粒默认尺寸放大约 15%：压缩顶部留白、横屏只排 1 圈标签，把垂直空间留给质粒。
-- 重新加入放大 / 缩小按钮（每档 1.25×，范围 0.5×–5×），横屏时按钮位于质粒与控制面板之间。
-- 横竖屏切换自动复位缩放与平移，修复「横屏放大后转回竖屏，质粒被裁切 / 偏移」的问题。
-- 横屏放大后，顶部标签会自动避开「图谱 / 限制酶 / 标注表 / 引物表」按钮，不再被压住。
-- 支持双指捏合缩放、拖动平移、双击复位，行为的视图变换与标签屏幕字号保持不变。
+- Default plasmid size in landscape increased by about 15%: top padding is compressed, only one ring of labels is laid out in landscape, and the vertical space is given to the plasmid.
+- Re-added zoom in / out buttons (1.25× per step, range 0.5×–5×); in landscape the buttons sit between the plasmid and the control panel.
+- Switching between landscape and portrait now resets zoom and pan automatically, fixing "after zooming in landscape and rotating back to portrait, the plasmid is cropped / offset".
+- After zooming in landscape, top labels automatically avoid the "Map / Restriction enzymes / Feature table / Primer table" buttons instead of being covered.
+- Supports pinch zoom with two fingers, drag panning, and double-tap reset; the view transform and label screen font size behave as before.
 
-### 序列页 · 更多菜单
+### Sequence page · More menu
 
-- 移除「保存为工程文件」「保存为 GJSON 文件」。
-- `SnapGene (.dna)` / `SnapGene RNA (.rna)` 灰显「暂不支持」。
-- 「保存」覆盖 GenePocket 中的原文件，不再叠加 `(1)`。
+- Removed "Save as project file" and "Save as GJSON file".
+- `SnapGene (.dna)` / `SnapGene RNA (.rna)` are greyed out as "Not supported yet".
+- "Save" overwrites the original file in GenePocket instead of adding `(1)`.
 
 ---
 
 ## 1.1.3
 
-- 环状图谱 12 个 bp 编号由径向（垂直圆环）改为切向（贴着圆环），下半圈自动翻正，数字始终正立。
-- 曾加入的放大 / 缩小按钮在本版按验收意见移除（1.1.4 重新加入）。
-- 误改的特征色带端头与环外标签布局全部回退。
+- The 12 bp numbers on the circular map changed from radial (perpendicular to the ring) to tangential (along the ring), flipping upright automatically on the lower half so digits always stand upright.
+- The zoom in / out buttons added earlier were removed in this version per acceptance feedback (re-added in 1.1.4).
+- The mistakenly changed feature band ends and outside-ring label layout were fully reverted.
 
 ---
 
 ## 1.1.2
 
-### 序列页 / 线形图谱
+### Sequence page / Linear map
 
-- 引物方向线沿直角梯形斜边自然延伸：正向引物向左上、反向引物向右下，与斜边同宽同笔，交界无凸起。
-- 跨行引物、特征条、酶标的续行左端与行首碱基对齐（原先会伸进行首留白）。
+- Primer direction lines now extend naturally along the hypotenuse of the right trapezoid: forward primers to the upper left, reverse primers to the lower right, with the same width and stroke as the hypotenuse and no bump at the junction.
+- Wrapped primers, feature bars, and enzyme labels now align their continuation start with the first base of the row (previously they extended into the row's leading whitespace).
 
-### 氨基酸
+### Amino acids
 
-- 修正甘氨酸配色（芳香族绿 → 脂肪族红），7 组分类色统一。
-- 20 种天然氨基酸按 ChemDraw ACS Document 1996 风格绘制化学结构（含手性楔形键）。
-- 氨基酸编码表每行新增「眼睛」入口，弹窗查看大图结构、中英文名、密码子、分子量、等电点。
+- Corrected the glycine color (aromatic green → aliphatic red) so the seven classification colors are consistent.
+- The chemical structures of the 20 natural amino acids are drawn in the ChemDraw ACS Document 1996 style (including chiral wedge bonds).
+- Each row of the amino acid codon table gains an "eye" entry that opens a dialog with a large structure image, Chinese and English names, codons, molecular weight, and isoelectric point.
 
 ---
 
 ## 1.1.1
 
-- 引物表 Tm 始终显示（设计值优先，缺失按序列现算）。
-- 引物新增方向箭头；单击引物只框选其结合的单链序列。
-- 长按菜单新增「复制引物（5′→3′）」。
-- 酶池移除「NEB & Thermo」，筛选方案移除「双 + 单切点酶」（改为多选后不再适用）。
+- Primer table Tm is always shown (designed value preferred; computed from the sequence when missing).
+- Primers gain a direction arrow; tapping a primer selects only the single-strand sequence it binds.
+- The long-press menu gains "Copy primer (5′→3′)".
+- Removed "NEB & Thermo" from the enzyme pool, and removed "Double + single cutter enzymes" from the filter presets (no longer applicable after switching to multi-select).
 
 ---
 
 ## 1.1.0
 
-- 长按选区菜单提供 6 种复制方式，并加入 BLAST 入口。
-- `⋮` 菜单新增项置顶，危险操作二次确认。
-- 修复 `⋮` 菜单第二次点击无响应。
-- 选区信息白卡不再越出屏幕边缘。
+- The long-press selection menu offers 6 copy modes and adds a BLAST entry.
+- New `⋮` menu items are placed at the top, with a second confirmation for dangerous operations.
+- Fixed no response when tapping the `⋮` menu a second time.
+- The white selection info card no longer extends beyond the screen edge.
 
 ---
 
 ## 1.0.9
 
-- 导入改为两步确认，避免误触。
-- 应用内回收站：删除的文件保留 10 天，剩余 ≤3 天红字提示，可恢复。
-- 新增「反转整个序列（反向互补）」，标注与引物坐标同步反转。
-- 新增「将选中碱基设为 0 号」（环状序列旋转原点）。
-- 光标改为落在碱基之间的缝隙，选点更精确。
+- Import changed to two-step confirmation to prevent accidental taps.
+- In-app recycle bin: deleted files are kept for 10 days, with a red warning when 3 days or fewer remain, and can be restored.
+- Added "Reverse entire sequence (reverse complement)", with annotation and primer coordinates reversed in sync.
+- Added "Set selected base as position 0" (rotates the origin of circular sequences).
+- The cursor now sits in the gaps between bases, making point selection more precise.
 
 ---
 
 ## 1.0.8
 
-- 实时框选：拖动过程中即时高亮，松手出结果。
-- 轻点只放光标并删除拖动后的蓝色圆球。
-- 横竖屏切换后的页面留白修正。
-- 跨行氨基酸按密码子拆分到下一行，不再整段错位。
-- 支持 `.gbff` 导入；`*/*` VIEW intent 兜底，更多文件可用 GenePocket 打开。
+- Live marquee selection: highlights immediately while dragging and shows the result on release.
+- A tap only places the cursor and removes the blue ball left after dragging.
+- Fixed page padding after switching between landscape and portrait.
+- Wrapped amino acids are split to the next row by codon instead of being misaligned as a whole.
+- Added `.gbff` import; `*/*` VIEW intents are handled as a fallback so more files can be opened with GenePocket.
 
 ---
 
 ## 1.0.7
 
-- 序列页酶切标记改为实线折线切口。
-- 删除反馈邮箱中的多余行。
-- 设置页名称改为「口袋基因」。
-- 修复初次打开只显示半屏的问题。
-- 补充 `.gb` / `.fasta` 默认打开方式说明与跳转。
+- Restriction site markers on the Sequence page changed to solid polyline cuts.
+- Removed the extra line from the feedback email.
+- The Settings page name changed to "Pocket Gene".
+- Fixed the issue where the first open showed only half a screen.
+- Added notes and links for the default open-with settings for `.gb` / `.fasta`.
 
 ---
 
 ## 1.0.6
 
-- 酶库数据优先使用官网数据，支持检查更新与恢复内置。
-- 设置内可查看 PDF 说明书；支持愚公生物说明书下载与查看。
-- 酶切分析结果支持二次查看。
-- ORF 预测增加确认按钮。
-- 酶名字号与切口痕迹优化。
-- 文件 `⋮` 显示真实文件路径。
-- 复制菜单扩展为 6 种并加入 BLAST。
-- 刻度与碱基对齐、Tm 参数弹窗、意见反馈与关于页面。
+- Enzyme library data now prefers official website data, with support for checking updates and restoring built-in data.
+- PDF manuals can be viewed in Settings; YuGong Bio manuals can be downloaded and viewed.
+- Restriction analysis results can be reviewed a second time.
+- ORF prediction gains a confirm button.
+- Enzyme name font size and cut marks optimized.
+- The file `⋮` shows the real file path.
+- The copy menu expanded to 6 modes and gained BLAST.
+- Tick alignment with bases, Tm parameter dialog, feedback, and About page.
 
 ---
 
 ## 1.0.2 – 1.0.5
 
-- 内部修复与稳定性打磨：导入兼容性、文件管理、横竖屏布局、列表与弹窗细节。
-- 各版本 APK 均保留在交付目录，可回溯安装。
+- Internal fixes and stability polish: import compatibility, file management, landscape/portrait layout, list and dialog details.
+- The APK for each version is kept in the delivery directory for rollback installation.
 
 ---
 
-## 1.0.1（打磨轮）
+## 1.0.1 (polish round)
 
-### 序列页
+### Sequence page
 
-- 空层压缩（酶 18 / 特征 16 / 翻译 22 / 引物 18 / 块间 6 + 细灰分界线）；缩略图不再显示酶切信息；坐标数字与刻度线分区不重叠。
-- 修复放大裁切根因（任意字号 `contentWidth ≤ 视口`）；AA chip 半像素对齐；氨基酸字母 12px 填满 chip。
-- 点击特征条框选范围、点击 AA chip 框选密码子、长按特征条进入编辑器；单击酶名快速卡 / 双击详情可用。
+- Empty layer compression (enzymes 18 / features 16 / translation 22 / primers 18 / inter-block 6 + thin grey separator lines); the thumbnail no longer shows restriction info; coordinate digits and tick marks are separated into non-overlapping zones.
+- Fixed the root cause of zoom cropping (any font size `contentWidth ≤ viewport`); AA chips aligned to half pixels; amino acid letters at 12 px fill the chip.
+- Tapping a feature bar selects its range, tapping an AA chip selects its codon, and long-pressing a feature bar opens the editor; single tap on an enzyme name opens the quick card / double tap opens details.
 
-### 图谱页
+### Map page
 
-- 标签统一贪心布局：实测文字两两相交 0、引线穿字 0；单环 + 细引线端点圆点；12 个 bp 数字环外正立。
-- 酶显示列表支持逐个强制显示 / 隐藏。
+- Unified greedy label layout: measured text-to-text intersections 0, leader lines crossing text 0; single ring + thin leader lines with end dots; 12 bp numbers upright outside the ring.
+- The enzyme display list supports forcing each enzyme to show / hide individually.
 
-### 编辑器与搜索
+### Editor and search
 
-- 添加标注编辑器重做：氨基酸 / 多分段 / 方向三段、16 色调色板 + hex、限定符增删改、图谱序列显示开关。
-- 搜索三模式：DNA IUPAC 简并码、氨基酸 6 读框、标签搜索。
+- Annotation editor redone: amino acids / multi-segment / direction in three sections, a 16-color palette + hex, add/edit/delete qualifiers, and a toggle for showing the sequence on the map.
+- Three search modes: DNA IUPAC degenerate codes, amino acids in 6 reading frames, and label search.
 
-### 酶库数据
+### Enzyme library data
 
-- 酶库 197 → 361（NEB + REBASE + Thermo + 愚公生物）。
-- 酶详情商业数据 25 → 109；抓不到的值保持 `—`，不编造。
-- 设置新增「酶库数据」：数据源 URL、手动 / 每周 / 每月检查、立即检查更新、恢复内置。
+- Enzyme library 197 → 361 (NEB + REBASE + Thermo + YuGong Bio).
+- Commercial data for enzyme details 25 → 109; values that could not be fetched remain `—` and are not fabricated.
+- Settings gains "Enzyme library data": data source URL, manual / weekly / monthly checks, check for updates now, and restore built-in data.
 
 ---
 
 ## 1.0.0
 
-首个公开版本。
+First public release.
 
-### 新增
+### Added
 
-- **文件**：GenBank / FASTA / SnapGene `.dna`（只读）解析；导入即复制进应用私有存储；最近文件列表（20 条）；重命名、删除、分享。
-- **序列页**：多行 / 单行视图、碱基四色、概览条、坐标行首、阅读框翻译。
-- **选区**：点选与横向拖选、两端手柄、选区信息条（长度 / Tm / GC）、边缘自动滚动。
-- **编辑**：插入 / 替换 / 删除、撤销重做 30 步、`*` 修改标记、恢复原始文件。
-- **搜索**：全命中高亮、`3 / 17` 计数、循环跳转、跳转坐标。
-- **图谱**：环形 / 线形切换、特征弧与引物箭头、酶切刻度、标签避让与 `+N` 折叠、缩放旋转平移、点特征跳序列。
-- **酶切分析**：NEB/REBASE 内切酶、单酶 / 双酶、常用筛选、只看单位点、位点详情（切口 / 突出端 / 温度）。
-- **引物设计**：四组参数（长度 / Tm / GC / 产物长度）、候选评分、3′ 端二聚体与发夹警示、一键写入注释、无解一键放宽。
-- **Tm / GC**：SantaLucia 1998 + Owczarzy 2004，参数可调。
-- **测序比对**：本地 k-mer + banded 比对、自动判向、一致度、错配 / 插入 / 缺失逐条定位、图谱覆盖弧。
-- **导出**：GenBank、FASTA（60 / 70 列）、复制序列、系统分享。
-- **设置**：主题三态、中英文、Tm 参数、酶库范围、清空数据。
-- **平台**：Android 8.0+，Capacitor 8，minSdk 26 / targetSdk 36。
+- **Files**: parsing of GenBank / FASTA / SnapGene `.dna` (read-only); imports are copied into the app's private storage; recent files list (20 entries); rename, delete, share.
+- **Sequence page**: multi-line / single-line views, four-color bases, overview bar, coordinates at row start, reading-frame translation.
+- **Selection**: tap and horizontal drag selection, handles at both ends, selection info bar (length / Tm / GC), edge auto-scroll.
+- **Editing**: insert / replace / delete, 30-step undo and redo, `*` modification marks, restore original file.
+- **Search**: highlight all hits, `3 / 17` counter, cyclic navigation, jump-to-coordinate.
+- **Map**: circular / linear switching, feature arcs and primer arrows, restriction ticks, label avoidance and `+N` folding, zoom/rotate/pan, tap a feature to jump to the sequence.
+- **Restriction analysis**: NEB/REBASE restriction enzymes, single / double digests, common filters, single-site only, site details (cut / overhang / temperature).
+- **Primer design**: four parameter groups (length / Tm / GC / product length), candidate scoring, 3′ dimer and hairpin warnings, one-tap write to annotation, one-tap relaxation when no solution exists.
+- **Tm / GC**: SantaLucia 1998 + Owczarzy 2004, adjustable parameters.
+- **Sequencing alignment**: local k-mer + banded alignment, automatic orientation detection, identity, per-item localization of mismatches / insertions / deletions, map coverage arcs.
+- **Export**: GenBank, FASTA (60 / 70 columns), copy sequence, system share.
+- **Settings**: three-state theme, Chinese and English, Tm parameters, enzyme library scope, clear data.
+- **Platform**: Android 8.0+, Capacitor 8, minSdk 26 / targetSdk 36.
 
-### 视觉与交互
+### Visuals and interaction
 
-- 序列页多行模式为块状布局：行内酶切位点标签、特征条、正向链、行间刻度、反向互补链逐列对齐。
-- 碱基默认黑色（可切四色）。
-- 长按选区弹出操作菜单：复制 / 复制反义链 / 添加标注 / 添加引物 / 替换 / 剪切 / 删除。
-- 手动添加引物（粘贴序列实时评估长度 / Tm / GC，写入 `primer_bind` 注释并同步图谱）。
-- ORF 预测：六框扫描、阈值 25/50/100 aa、跳转与一键加注释。
-- 序列页点击行内酶名弹出酶详情卡（识别 / 切割位点图示、突出端、温度、全部位点）。
-- 图谱引物箭头渲染（`primer_bind` 注释与手动引物）。
+- Multi-line mode on the Sequence page uses a block layout: in-row restriction site labels, feature bars, forward strand, inter-row ticks, and reverse complement strand aligned column by column.
+- Bases are black by default (four-color mode can be toggled).
+- Long-pressing a selection pops up an action menu: copy / copy antisense strand / add annotation / add primer / replace / cut / delete.
+- Manual primer addition (pasting a sequence evaluates length / Tm / GC live, writes a `primer_bind` annotation, and syncs the map).
+- ORF prediction: six-frame scan, thresholds 25/50/100 aa, jump and one-tap annotation.
+- Tapping an in-row enzyme name on the Sequence page pops up an enzyme detail card (recognition / cleavage site diagram, overhang, temperature, all sites).
+- Primer arrow rendering on the map (`primer_bind` annotations and manual primers).
 
 ---
 
-## 1.0.0 修订版（序列 / 图谱版式 + 密码子使用频率表）
+## 1.0.0 revision (sequence / map layout + codon usage table)
 
-按版式评审反馈修订。
+Revised per layout review feedback.
 
-### 序列页
+### Sequence page
 
-- 9 层块状排版：行号（每 10 bp）/ 正向链 / 刻度尺 / 反向互补链 / 红色 ▲ 酶名 / 箭头形彩色注释条 / 氨基酸翻译行（残基编号）/ 绿色引物框 / 分隔线。
-- 顶部常驻线性概览轨：刻度 + 彩色特征箭头 + 红色酶名 + 蓝色光标，点击跳转。
-- 橙黄选区高亮覆盖双链 + 蓝色竖线光标；就近浮动信息泡：`3418..3451 / 34 bp / GC: 70.6% / Tm: 75.1 °C / 复制`。
-- 长按就近浮动菜单（6 项），不再是底部抽屉。
-- 移除页内 44px 的「多行 / 单行 / 编辑模式」工具栏。
+- 9-layer block layout: row number (every 10 bp) / forward strand / ruler / reverse complement strand / red ▲ enzyme names / arrow-shaped colored annotation bars / amino acid translation row (residue numbering) / green primer frames / separator lines.
+- Persistent linear overview track at the top: ticks + colored feature arrows + red enzyme names + blue cursor, tap to jump.
+- Orange selection highlight covering both strands + blue vertical cursor; nearby floating info bubble: `3418..3451 / 34 bp / GC: 70.6% / Tm: 75.1 °C / Copy`.
+- Long-press nearby floating menu (6 items) instead of a bottom drawer.
+- Removed the 44 px in-page "multi-line / single-line / edit mode" toolbar.
 
-### 图谱页
+### Map page
 
-- 环形图谱重构：双链骨架、环内泳道特征箭头、环外标签环、酶切短刻线、中心 `N bp` + 拓扑。
-- 支持捏合缩放、拖动平移、双击复位。
+- Circular map rebuilt: double-strand backbone, feature arrows in lanes inside the ring, label ring outside, short restriction tick marks, central `N bp` + topology.
+- Supports pinch zoom, drag panning, and double-tap reset.
 
-### 其它
+### Other
 
-- 新增密码子使用频率表（仅统计 CDS 注释，含 RSCU）。
-- 酶库范围改为「常用 / 全部」。
+- Added a codon usage table (counts CDS annotations only, including RSCU).
+- Enzyme library scope changed to "Common / All".
