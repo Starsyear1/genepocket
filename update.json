@@ -3,7 +3,7 @@
     {
       "version": "2.4.5",
       "tag": "v2.4.5",
-      "body": "### Restriction Digest Calculator\n- Lowered the star-activity warning threshold from 10% to 5% glycerol: a reaction system above 5% glycerol now warns about possible star activity.\n\n### Localization\n- The GitHub README and changelog are now in English; the Chinese versions remain available as `README.zh.md` and `CHANGELOG.zh.md`.",
+      "body": "### 酶切反应计算器\n- 星号活性警告阈值从甘油 10% 下调到 5%：反应体系甘油超过 5% 即提示可能产生星号活性。\n\n### 多语言\n- GitHub 仓库的 README 与更新日志改为英文，中文版本保留为 `README.zh.md` 与 `CHANGELOG.zh.md`。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.5",
       "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.5/GenePocket-2.4.5.apk"
     },
