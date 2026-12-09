@@ -1,6 +1,13 @@
 {
   "releases": [
     {
+      "version": "2.4.6",
+      "tag": "v2.4.6",
+      "body": "### 安全更新\n- Excel 读写库 SheetJS（xlsx）从 0.18.5 升级到官方 0.20.3，修复原型污染（CVE-2023-30533）与正则拒绝服务（CVE-2024-22363）两个已知漏洞。\n- 依赖扫描结果：生产依赖 0 个已知漏洞；Excel 导入、引物库与标签库导出均通过完整测试。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.6",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.6/GenePocket-2.4.6.apk"
+    },
+    {
       "version": "2.4.5",
       "tag": "v2.4.5",
       "body": "### 酶切反应计算器\n- 星号活性警告阈值从甘油 10% 下调到 5%：反应体系甘油超过 5% 即提示可能产生星号活性。\n\n### 多语言\n- GitHub 与华科仓库以中文为主，英文版本见 `docs/en/README.md` 与 `docs/en/CHANGELOG.md`。",
