@@ -3,7 +3,7 @@
 > A molecular-biology pocket tool for your phone: read sequences, find sites, design primers, verify sequencing results.
 > Core features are fully offline, with no account and no ads. Your data stays on your own phone.
 
-[简体中文](README.md) | **English**
+[简体中文](../../README.md) | **English**
 
 GenePocket is a lightweight Android plasmid/sequence viewer and primer-design tool. It does not try to replace desktop tools such as SnapGene or Benchling; instead it covers the 30 seconds when you are standing at the bench with a pipette in hand and only want to confirm one thing: how big this plasmid is, whether it has this restriction site, a pair of primers, or whether the sequencing result is correct.
 
@@ -35,15 +35,15 @@ Molecular-biology tools have long been scarce on phones: desktops have mature so
 
 | Files | Sequence | Map |
 |---|---|---|
-| ![Files](docs/screenshots/mobile/s01.jpg) | ![Sequence](docs/screenshots/mobile/s02.jpg) | ![Map](docs/screenshots/mobile/s03.jpg) |
+| ![Files](../screenshots/mobile/s01.jpg) | ![Sequence](../screenshots/mobile/s02.jpg) | ![Map](../screenshots/mobile/s03.jpg) |
 
 | Tools | Restriction analysis | Restriction-site details |
 |---|---|---|
-| ![Tools](docs/screenshots/mobile/s04.jpg) | ![Restriction analysis](docs/screenshots/mobile/s07.jpg) | ![Restriction-site details](docs/screenshots/mobile/s09.jpg) |
+| ![Tools](../screenshots/mobile/s04.jpg) | ![Restriction analysis](../screenshots/mobile/s07.jpg) | ![Restriction-site details](../screenshots/mobile/s09.jpg) |
 
 | Codon usage table | Amino-acid table | Settings |
 |---|---|---|
-| ![Codon usage table](docs/screenshots/mobile/s06.jpg) | ![Amino-acid table](docs/screenshots/mobile/s08.jpg) | ![Settings](docs/screenshots/mobile/s05.jpg) |
+| ![Codon usage table](../screenshots/mobile/s06.jpg) | ![Amino-acid table](../screenshots/mobile/s08.jpg) | ![Settings](../screenshots/mobile/s05.jpg) |
 
 ## Tech stack
 
@@ -136,8 +136,8 @@ Source code is MIT. Restriction-enzyme data comes from REBASE/Biopython (BSD 3-C
 
 ## Related documents
 
-- [Usage guide](docs/USAGE.en.md)
-- [Chinese README](README.md)
-- [Product requirements](docs/PRD.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Manual acceptance checklist](docs/manual-test.md)
+- [Usage guide](../USAGE.en.md)
+- [Chinese README](../../README.md)
+- [Product requirements](../PRD.md)
+- [Architecture](../ARCHITECTURE.md)
+- [Manual acceptance checklist](../manual-test.md)

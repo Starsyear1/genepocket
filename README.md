@@ -1,6 +1,6 @@
 # GenePocket
 
-**简体中文** | [English](README.en.md)
+**简体中文** | [English](docs/en/README.md)
 
 > 手机上的分子生物学口袋工具：查序列、找位点、设引物、验测序。
 > 核心功能全离线、无账号、无广告，数据只存在你自己的手机里。

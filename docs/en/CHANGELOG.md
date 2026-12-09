@@ -1,6 +1,6 @@
 # GenePocket Changelog
 
-[简体中文](CHANGELOG.md) | **English**
+[简体中文](../../CHANGELOG.md) | **English**
 
 > Versions are listed in reverse chronological order, newest first; only version numbers are given, without dates.
 > Every new feature is also written into the in-app "Usage Guide" (`docs/USAGE.md`).
@@ -15,7 +15,7 @@
 
 ### Localization
 
-- GitHub and HUST repositories are Chinese-first; English versions are available in `README.en.md` and `CHANGELOG.en.md`.
+- GitHub and HUST repositories are Chinese-first; English versions are available in `docs/en/README.md` and `docs/en/CHANGELOG.md`.
 
 ## 2.4.4
 

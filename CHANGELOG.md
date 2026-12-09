@@ -1,6 +1,6 @@
 # GenePocket 更新日志
 
-**简体中文** | [English](CHANGELOG.en.md)
+**简体中文** | [English](docs/en/CHANGELOG.md)
 
 > 版本按时间倒序排列，最新版本在最上面；只写版本号，不标注日期。
 > 每个新增功能都会同步写入应用内的「使用说明」（`docs/USAGE.md`）。
@@ -15,7 +15,7 @@
 
 ### 多语言
 
-- GitHub 与华科仓库以中文为主，英文版本见 `README.en.md` 与 `CHANGELOG.en.md`。
+- GitHub 与华科仓库以中文为主，英文版本见 `docs/en/README.md` 与 `docs/en/CHANGELOG.md`。
 
 ## 2.4.4
 
