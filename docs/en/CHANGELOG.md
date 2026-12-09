@@ -20,10 +20,6 @@
 
 - Lowered the star-activity warning threshold from 10% to 5% glycerol: a reaction system above 5% glycerol now warns about possible star activity.
 
-### Localization
-
-- GitHub and HUST repositories are Chinese-first; English versions are available in `docs/en/README.md` and `docs/en/CHANGELOG.md`.
-
 ## 2.4.4
 
 ### General Calculator
