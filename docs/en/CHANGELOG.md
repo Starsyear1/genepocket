@@ -18,6 +18,10 @@
 
 - Removed the "Actual ratio" hint on the component cards to avoid confusion with the entered molar ratio.
 
+### Storage
+
+- Saved calculator reactions, selections and calculation records now live in the app's persistent directory: system cache cleaning, app updates and killing the app from recents no longer remove them; they are only deleted when the app is uninstalled or its data is cleared. Data from the old cache directory is migrated automatically at startup.
+
 ## 2.4.5
 
 ### Restriction Digest Calculator

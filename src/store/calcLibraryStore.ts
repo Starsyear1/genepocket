@@ -1,9 +1,10 @@
 /**
  * 计算器资料库：序列页保存的选区 + 计算器保存的反应体系。
  *
- * 存储位置与旧版「记忆」一致：外部缓存目录
- * （Android：`Android/data/cn.genepocket.app/cache/`）下的
- * `saved-selections.json` / `saved-reactions.json`，明文保存、可被用户直接看到；
+ * 存储位置：应用私有持久目录 `files/`（Android：`/data/user/0/cn.genepocket.app/files/`）
+ * 下的 `saved-selections.json` / `saved-reactions.json` / `saved-calculations.json`。
+ * 该目录只会在卸载应用或「清除应用数据」时删除，系统清理缓存不会影响。
+ * 2.4.6 之前写在 `cache/` 目录，启动读取时自动迁移到 `files/`；
  * 非原生或不可写时回落 localStorage，功能不丢。
  *
  * 与旧版的区别：不再随输入自动记忆，只有用户点「应用」/「保存为选区」才落盘。
@@ -70,47 +71,84 @@ const CALCULATION_KEY = 'gp.savedCalculations.v1';
 
 const native = (): boolean => Capacitor.isNativePlatform();
 
-/** 读 JSON（外部缓存优先，再回落 localStorage）；失败 → null */
+/** 读取指定目录下的 JSON；文件不存在或损坏 → null */
+async function readNativeJson(file: string, directory: Directory): Promise<unknown | null> {
+  try {
+    const result = await Filesystem.readFile({
+      path: file,
+      directory,
+      encoding: Encoding.UTF8,
+    });
+    if (typeof result.data === 'string') {
+      return JSON.parse(result.data);
+    }
+  } catch {
+    // 文件不存在属于正常情况
+  }
+  return null;
+}
+
+/** 写入应用私有持久目录（仅卸载 / 清除应用数据时删除） */
+async function writeNativeJson(file: string, value: unknown): Promise<void> {
+  await Filesystem.writeFile({
+    path: file,
+    data: JSON.stringify(value),
+    directory: Directory.Data,
+    encoding: Encoding.UTF8,
+    recursive: true,
+  });
+}
+
+/** 读 JSON（持久目录 → 旧 cache 目录 → localStorage），旧位置的数据自动迁移 */
 async function readJson(file: string, key: string): Promise<unknown> {
   if (native()) {
-    try {
-      const result = await Filesystem.readFile({
-        path: file,
-        directory: Directory.ExternalCache,
-        encoding: Encoding.UTF8,
-      });
-      if (typeof result.data === 'string') {
-        return JSON.parse(result.data);
+    const current = await readNativeJson(file, Directory.Data);
+    if (current !== null) {
+      return current;
+    }
+    // 2.4.6 之前的缓存目录：读取一次后迁移到持久目录，避免系统清理缓存丢数据
+    const legacy = await readNativeJson(file, Directory.ExternalCache);
+    if (legacy !== null) {
+      try {
+        await writeNativeJson(file, legacy);
+        await Filesystem.deleteFile({ path: file, directory: Directory.ExternalCache });
+      } catch {
+        // 迁移失败则保留旧文件，下次启动再试
       }
-    } catch {
-      // 文件不存在属于正常情况
+      return legacy;
     }
   }
   try {
     const raw = window.localStorage.getItem(key);
-    return raw === null ? null : JSON.parse(raw);
+    if (raw === null) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    // 原生端顺带迁入持久目录，之后不再依赖 localStorage
+    if (native()) {
+      try {
+        await writeNativeJson(file, parsed);
+      } catch {
+        // 写入失败时继续用 localStorage
+      }
+    }
+    return parsed;
   } catch {
     return null;
   }
 }
 
-/** 写 JSON（外部缓存优先，失败回落 localStorage） */
+/** 写 JSON（持久目录优先，失败回落 localStorage） */
 async function writeJson(file: string, key: string, value: unknown): Promise<void> {
-  const text = JSON.stringify(value);
   if (native()) {
     try {
-      await Filesystem.writeFile({
-        path: file,
-        data: text,
-        directory: Directory.ExternalCache,
-        encoding: Encoding.UTF8,
-        recursive: true,
-      });
+      await writeNativeJson(file, value);
       return;
     } catch {
-      // 外部缓存不可写 → 走 localStorage
+      // 持久目录不可写 → 走 localStorage
     }
   }
+  const text = JSON.stringify(value);
   try {
     window.localStorage.setItem(key, text);
   } catch {
