@@ -507,11 +507,6 @@ export function GibsonPage(): JSX.Element {
             </Box>
           )}
         </Box>
-        {rowResult.actualRatio !== null && (
-          <Typography sx={{ fontSize: 10, color: p.faint, mb: 0.75 }}>
-            {`${T('gp.gibson.actualRatio', '实际摩尔比', 'Actual ratio')} 1 : ${rowResult.actualRatio.toFixed(2)}`}
-          </Typography>
-        )}
         <Box sx={{ display: 'flex', gap: 1 }}>
           <NumField
             label={T('gp.gibson.conc', '质量浓度 ng/μL', 'Concentration ng/μL')}

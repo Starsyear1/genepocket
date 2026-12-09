@@ -14,6 +14,10 @@
 - Upgraded the SheetJS (`xlsx`) Excel library from 0.18.5 to official 0.20.3, fixing two known vulnerabilities: prototype pollution (CVE-2023-30533) and regular-expression denial of service (CVE-2024-22363).
 - Dependency scan: 0 known vulnerabilities in production dependencies; Excel import, primer library and tag library export all pass the full test suite.
 
+### Ligation Calculator
+
+- Removed the "Actual ratio" hint on the component cards to avoid confusion with the entered molar ratio.
+
 ## 2.4.5
 
 ### Restriction Digest Calculator
