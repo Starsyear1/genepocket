@@ -14,6 +14,8 @@ export const RELEASES_API = `https://api.github.com/repos/${UPDATE_OWNER}/${UPDA
 export const RELEASES_PAGE = `https://github.com/${UPDATE_OWNER}/${UPDATE_REPO}/releases`;
 /** 备源：jsDelivr 读取仓库根目录的 update.json，国内通常比 GitHub API 稳定 */
 export const STATIC_UPDATE_URL = `https://cdn.jsdelivr.net/gh/${UPDATE_OWNER}/${UPDATE_REPO}@main/update.json`;
+/** 备源失败时的英文正文兜底：GitHub Raw 上的同一份 update.json */
+export const STATIC_UPDATE_RAW_URL = `https://raw.githubusercontent.com/${UPDATE_OWNER}/${UPDATE_REPO}/main/update.json`;
 
 export interface ReleaseInfo {
   /** 去掉 v 前缀的版本号，如 2.3.5 */
@@ -22,6 +24,8 @@ export interface ReleaseInfo {
   tag: string;
   /** Release 正文（Markdown） */
   body: string;
+  /** 英文正文（update.json 提供；GitHub API 没有这个字段） */
+  bodyEn?: string;
   /** Release 页面地址 */
   htmlUrl: string;
   /** 该版本 APK 直链；没有 APK 附件时为 null */
@@ -181,7 +185,11 @@ function stripDuplicateTitle(body: string): string {
  * 纯函数：根据 Release 列表与当前版本构建更新信息。
  * 返回 null 表示已是最新（或当前版本号无法解析）。
  */
-export function buildUpdateInfo(releases: ReleaseInfo[], currentVersion: string): UpdateInfo | null {
+export function buildUpdateInfo(
+  releases: ReleaseInfo[],
+  currentVersion: string,
+  language: 'zh' | 'en' = 'zh',
+): UpdateInfo | null {
   if (parseVersion(currentVersion) === null) {
     return null;
   }
@@ -191,9 +199,13 @@ export function buildUpdateInfo(releases: ReleaseInfo[], currentVersion: string)
   if (newer.length === 0) {
     return null;
   }
-  const withBody = newer.filter((item) => stripDuplicateTitle(item.body).length > 0);
+  const bodyOf = (item: ReleaseInfo): string => {
+    const english = (item.bodyEn ?? '').trim();
+    return language === 'en' && english.length > 0 ? english : item.body;
+  };
+  const withBody = newer.filter((item) => stripDuplicateTitle(bodyOf(item)).length > 0);
   const markdown = withBody
-    .map((item) => `## v${item.version}\n\n${stripDuplicateTitle(item.body)}`)
+    .map((item) => `## v${item.version}\n\n${stripDuplicateTitle(bodyOf(item))}`)
     .join('\n\n---\n\n');
   const latest = newer[newer.length - 1];
   return {
@@ -214,6 +226,7 @@ export function normalizeStaticRelease(raw: unknown): ReleaseInfo | null {
     version?: unknown;
     tag?: unknown;
     body?: unknown;
+    bodyEn?: unknown;
     htmlUrl?: unknown;
     apkUrl?: unknown;
   };
@@ -227,6 +240,7 @@ export function normalizeStaticRelease(raw: unknown): ReleaseInfo | null {
     version,
     tag: tag || `v${version}`,
     body: asText(item.body),
+    bodyEn: asText(item.bodyEn),
     htmlUrl: asText(item.htmlUrl).trim() || RELEASES_PAGE,
     apkUrl: asText(item.apkUrl).trim() || null,
   };
@@ -244,8 +258,8 @@ export async function fetchGithubReleases(): Promise<ReleaseInfo[]> {
 }
 
 /** 备源：jsDelivr 上的 update.json */
-export async function fetchStaticReleases(): Promise<ReleaseInfo[]> {
-  const payload = await requestJson(STATIC_UPDATE_URL);
+export async function fetchStaticReleases(url: string = STATIC_UPDATE_URL): Promise<ReleaseInfo[]> {
+  const payload = await requestJson(url);
   const list = Array.isArray(payload)
     ? payload
     : (payload as { releases?: unknown } | null)?.releases;
@@ -278,7 +292,35 @@ export async function fetchReleases(): Promise<ReleaseInfo[]> {
 }
 
 /** 检查更新：返回 null = 已是最新；网络/接口异常会抛错，由调用方提示 */
-export async function checkForUpdate(currentVersion: string): Promise<UpdateInfo | null> {
+export async function checkForUpdate(
+  currentVersion: string,
+  language: 'zh' | 'en' = 'zh',
+): Promise<UpdateInfo | null> {
   const releases = await fetchReleases();
-  return buildUpdateInfo(releases, currentVersion);
+  if (language === 'en') {
+    // GitHub API 只有一份中文正文；英文界面再从 update.json 取 bodyEn 覆盖
+    try {
+      let staticReleases: ReleaseInfo[];
+      try {
+        staticReleases = await fetchStaticReleases();
+      } catch {
+        staticReleases = await fetchStaticReleases(STATIC_UPDATE_RAW_URL);
+      }
+      const english = new Map<string, string>();
+      for (const item of staticReleases) {
+        const text = (item.bodyEn ?? '').trim();
+        if (text.length > 0) {
+          english.set(item.version, text);
+        }
+      }
+      for (const item of releases) {
+        if (english.has(item.version)) {
+          item.bodyEn = english.get(item.version);
+        }
+      }
+    } catch {
+      // 英文正文拿不到时保留原文，不阻断更新检查
+    }
+  }
+  return buildUpdateInfo(releases, currentVersion, language);
 }
