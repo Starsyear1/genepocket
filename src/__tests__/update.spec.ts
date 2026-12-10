@@ -147,6 +147,11 @@ describe('normalizeStaticRelease', () => {
     expect(normalizeStaticRelease({ version: 'abc' })).toBeNull();
     expect(normalizeStaticRelease(null)).toBeNull();
   });
+
+  it('读取 update.json 的 bodyEn', () => {
+    const item = normalizeStaticRelease({ version: '2.3.5', body: '- 中文', bodyEn: '- English' });
+    expect(item?.bodyEn).toBe('- English');
+  });
 });
 
 describe('fetchReleases 备源', () => {
@@ -277,5 +282,14 @@ describe('buildUpdateInfo', () => {
     const info = buildUpdateInfo([release('2.3.1', '- 更新', null)], '2.2.8');
     expect(info?.apkUrl).toBeNull();
     expect(info?.latest.htmlUrl).toContain('/tag/v2.3.1');
+  });
+
+  it('英文模式优先使用 bodyEn，缺失时回退 body', () => {
+    const withEn = release('2.3.1', '- 中文正文');
+    withEn.bodyEn = '- English body';
+    const info = buildUpdateInfo([withEn, release('2.3.2', '- 仅中文')], '2.2.8', 'en');
+    expect(info?.markdown).toContain('- English body');
+    expect(info?.markdown).toContain('- 仅中文');
+    expect(info?.markdown).not.toContain('- 中文正文');
   });
 });
