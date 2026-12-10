@@ -14,6 +14,7 @@
 - Added a search box to the user guide: search by feature name or keyword, results keep their section headings, and clearing the query restores the full text.
 - Expanded every feature into step-by-step instructions: Primer Design, Sequencing Alignment, Multiple Sequence Alignment, ORF Prediction, Codon Usage Table and Amino Acid Table now have their own sections; added "Adding, Editing and Deleting Annotations" and "Primers"; the FAQ now covers calculator data persistence and migration.
 - Corrected the storage location of calculator data in the guide (`files/` persistent directory).
+- Release notes now follow the UI language: English mode shows English text, with English release notes added for all historical versions.
 
 ## 2.4.6
 
