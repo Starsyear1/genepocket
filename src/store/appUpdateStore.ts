@@ -8,6 +8,7 @@
 import { create } from 'zustand';
 
 import { checkForUpdate, type UpdateInfo } from '../core/update';
+import { useUiStore } from './uiStore';
 
 const KEY = 'gp.appUpdate.v1';
 
@@ -101,7 +102,8 @@ export async function checkAppUpdate(
   void mode;
   state.markChecking();
   try {
-    const info = await checkForUpdate(currentVersion);
+    const language = useUiStore.getState().settings.language === 'en' ? 'en' : 'zh';
+    const info = await checkForUpdate(currentVersion, language);
     useAppUpdateStore.getState().applyInfo(info);
     return info === null ? { kind: 'latest' } : { kind: 'update', info };
   } catch {
