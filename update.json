@@ -3,107 +3,122 @@
     {
       "version": "2.4.7",
       "tag": "v2.4.7",
-      "body": "### 使用说明\n- 新增搜索栏：可按功能名或关键词检索，结果显示所属章节，清空即恢复全文。\n- 补全全部功能的分步说明：引物设计、测序比对、多序列比对、ORF 预测、密码子使用频率表、氨基酸编码表新增独立小节，并补充标注与引物的添加、编辑、删除流程。\n- 修正计算器数据的存储位置说明（files/ 持久目录）。",
+      "body": "### 使用说明\n- 新增搜索栏：可按功能名或关键词检索，结果显示所属章节，清空即恢复全文。\n- 补全全部功能的分步说明：引物设计、测序比对、多序列比对、ORF 预测、密码子使用频率表、氨基酸编码表新增独立小节，并补充标注与引物的添加、编辑、删除流程。\n- 修正计算器数据的存储位置说明（files/ 持久目录）。\n- 更新说明跟随界面语言：英文模式显示英文正文，并补齐历史版本的英文更新说明。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.7",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.7/GenePocket-2.4.7.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.7/GenePocket-2.4.7.apk",
+      "bodyEn": "### User Guide\n\n- Added a search box to the user guide: search by feature name or keyword, results keep their section headings, and clearing the query restores the full text.\n- Expanded every feature into step-by-step instructions: Primer Design, Sequencing Alignment, Multiple Sequence Alignment, ORF Prediction, Codon Usage Table and Amino Acid Table now have their own sections; added \"Adding, Editing and Deleting Annotations\" and \"Primers\"; the FAQ now covers calculator data persistence and migration.\n- Corrected the storage location of calculator data in the guide (`files/` persistent directory).\n- Release notes now follow the UI language: English mode shows English text, with English release notes added for all historical versions."
     },
     {
       "version": "2.4.6",
       "tag": "v2.4.6",
       "body": "### 安全更新\n- Excel 读写库 SheetJS（xlsx）从 0.18.5 升级到官方 0.20.3，修复原型污染（CVE-2023-30533）与正则拒绝服务（CVE-2024-22363）两个已知漏洞。\n- 依赖扫描结果：生产依赖 0 个已知漏洞；Excel 导入、引物库与标签库导出均通过完整测试。\n\n### 连接反应计算器\n- 移除卡片上的「实际摩尔比」提示，避免与输入的摩尔比混淆。\n\n### 数据存储\n- 计算器保存的反应体系、选区与计算记录改存应用持久目录：系统清理缓存、更新安装、清后台都不会删除，只有卸载应用或清除应用数据时才会消失；旧版本缓存目录中的数据会在启动时自动迁移。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.6",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.6/GenePocket-2.4.6.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.6/GenePocket-2.4.6.apk",
+      "bodyEn": "### Security\n\n- Upgraded the SheetJS (`xlsx`) Excel library from 0.18.5 to official 0.20.3, fixing two known vulnerabilities: prototype pollution (CVE-2023-30533) and regular-expression denial of service (CVE-2024-22363).\n- Dependency scan: 0 known vulnerabilities in production dependencies; Excel import, primer library and tag library export all pass the full test suite.\n\n### Ligation Calculator\n\n- Removed the \"Actual ratio\" hint on the component cards to avoid confusion with the entered molar ratio.\n\n### Storage\n\n- Saved calculator reactions, selections and calculation records now live in the app's persistent directory: system cache cleaning, app updates and killing the app from recents no longer remove them; they are only deleted when the app is uninstalled or its data is cleared. Data from the old cache directory is migrated automatically at startup."
     },
     {
       "version": "2.4.5",
       "tag": "v2.4.5",
       "body": "### 酶切反应计算器\n- 星号活性警告阈值从甘油 10% 下调到 5%：反应体系甘油超过 5% 即提示可能产生星号活性。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.5",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.5/GenePocket-2.4.5.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.5/GenePocket-2.4.5.apk",
+      "bodyEn": "### Restriction Digest Calculator\n\n- Lowered the star-activity warning threshold from 10% to 5% glycerol: a reaction system above 5% glycerol now warns about possible star activity."
     },
     {
       "version": "2.4.4",
       "tag": "v2.4.4",
       "body": "### 通用计算器\n- 修复离开计算器时未弹「有未保存的设置」的问题：二级页之间的直接跳转现在也会经过离开守卫。\n- 连接反应、DpnI、酶切反应三个计算器保存时一律新建历史记录，不再覆盖已有记录。\n- 保存对话框统一提示「不会覆盖已有记录」，默认名称按记录数递增。\n- 计算器历史改为应用启动时从磁盘载入，记录全局保存，不随打开的序列变化。\n- 连接反应计算器的「加样体积」改为显示各组分实际加入的摩尔数（pmol，按 1 bp ≈ 660 g/mol 估算并标注 ≈），原液摩尔浓度移到载体 / 片段卡片上显示，避免误读成配比错误。\n- 历史记录入口统一为顶栏图标：无记录灰色、有记录蓝色；连接反应、DpnI、酶切反应计算器与酶切页移除重复的文字入口。\n\n### 多语言\n- 英文界面完整性：使用说明、更新日志、更新说明全部提供英文版，英文模式下不再出现中文。\n- 内置数据里的中文文案（供应商名、Buffer 说明、氨基酸名称、导出表头等）改为按界面语言显示。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.4",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.4/GenePocket-2.4.4.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.4/GenePocket-2.4.4.apk",
+      "bodyEn": "### General Calculator\n\n- Fixed the missing \"You have unsaved settings\" prompt when leaving the calculator: direct jumps between secondary pages now also pass through the leave guard.\n- When saving in the Ligation, DpnI, and Restriction Digest calculators, a **new history record is always created instead of overwriting** an existing record.\n- The save dialog now uniformly states \"existing records will not be overwritten\", and the default name increments with the record count.\n- Calculator history is now loaded from disk at app startup and stored globally; it no longer changes with the opened sequence.\n- In the Ligation calculator, \"Loading volume\" now shows the actual number of moles (pmol) of each component added (estimated at 1 bp ≈ 660 g/mol, marked with ≈); the stock molar concentration has moved onto the Vector / Fragment cards so it is not misread as a wrong ratio.\n- The history entry point is now a single top-bar icon: gray when there are no records, blue when there are; the Ligation, DpnI, and Restriction Digest calculators and the digestion page had their duplicate text entries removed.\n\n### Localization\n\n- English UI completeness: the Usage Guide, changelog, and release notes now all have English versions; English mode no longer shows Chinese text.\n- Chinese strings in built-in data (supplier names, buffer notes, amino-acid names, export headers, etc.) now follow the UI language."
     },
     {
       "version": "2.4.3",
       "tag": "v2.4.3",
       "body": "### 在线深度注释（pLannotate）\n- 导入 CDS 时，若区间外侧沿基因方向紧邻终止密码子（TAA / TAG / TGA），自动把该密码子纳入注释区间。\n- 导入的 CDS 默认开启氨基酸翻译，包括被显示为「抗性基因」等类型的基因，翻译会在终止处显示 *。\n- 非 CDS 条目（启动子、ori 等）不会被延长区间。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.3",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.3/GenePocket-2.4.3.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.3/GenePocket-2.4.3.apk",
+      "bodyEn": "### Online Deep Annotation (pLannotate)\n\n- When importing a CDS, if a stop codon (TAA / TAG / TGA) lies immediately outside the interval along the gene direction, that codon is automatically included in the annotation interval.\n- Imported CDSs have amino-acid translation enabled by default, including genes displayed as types such as \"resistance gene\"; the translation shows `*` at the stop.\n- Non-CDS entries (promoters, ori, etc.) will not have their intervals extended."
     },
     {
       "version": "2.4.2",
       "tag": "v2.4.2",
       "body": "### 在线深度注释（pLannotate）\n- 导入结果的详情行不再用省略号截断：Match length 精简为 Match，匹配度与数据库自动换行完整显示。\n- 下载链接解码更健壮：自动忽略复制带入的引号/换行，容忍缺失的 = 填充与 URL-safe base64。\n- 链接确实不完整或损坏时，明确提示「链接不完整或已损坏」，不再笼统显示解析失败。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.2",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.2/GenePocket-2.4.2.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.2/GenePocket-2.4.2.apk",
+      "bodyEn": "### Online Deep Annotation (pLannotate)\n\n- The detail rows of the import result are no longer truncated with ellipses: `Match length` is shortened to `Match`, and the match identity and database wrap onto multiple lines to display in full.\n- Download link decoding is more robust: quotes/line breaks brought along by copy-paste are ignored automatically, and missing `=` padding as well as URL-safe base64 are tolerated.\n- When a link really is incomplete or corrupted, the app now clearly reports \"The link is incomplete or corrupted\" instead of a generic parse failure."
     },
     {
       "version": "2.4.1",
       "tag": "v2.4.1",
       "body": "### 在线深度注释（pLannotate）\n- 导入结果以「粘贴下载链接（data:）」为主入口，选择 CSV 文件改为次要入口。\n- 结果预览不再显示 percent identity，只保留 percent match length；非 100% 条目直接显示实际匹配度百分比。\n- 页面只保留右上角一个 i 说明图标，移除卡片内的重复图标与底部说明块。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.1",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.1/GenePocket-2.4.1.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.1/GenePocket-2.4.1.apk",
+      "bodyEn": "### Online Deep Annotation (pLannotate)\n\n- Import results now center on \"Paste download link (data:)\" as the primary entry, with choosing a CSV file as a secondary entry.\n- The result preview no longer shows percent identity, keeping only percent match length; entries that are not 100% show their actual match percentage directly.\n- The page keeps only a single i info icon in the top-right corner; the duplicate icon inside the card and the bottom explanation block have been removed."
     },
     {
       "version": "2.4.0",
       "tag": "v2.4.0",
       "body": "### 在线深度注释（pLannotate）\n- 新增「导入链接」：直接粘贴 pLannotate 的下载链接，无需先保存文件。\n- 支持 data: 链接（CSV 以 base64 内嵌）：本地解码，不联网、不受手机浏览器下载限制。\n- 支持 http(s) 直链：先下载再解析；blob: 链接会提示改用 data: 链接或 Chrome 下载。\n- 链接导入与文件导入共用坐标 / 序列核对、超过 5% 差异跳过、可整体撤销。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.0",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.0/GenePocket-2.4.0.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.0/GenePocket-2.4.0.apk",
+      "bodyEn": "### Online Deep Annotation (pLannotate)\n\n- Added \"Import link\": you can paste a pLannotate download link directly, with no need to save a file first.\n- Supports `data:` links (CSV embedded as base64): decoded locally and taken straight into the import preview, with no network access and no phone browser download limits.\n- Supports direct `http(s)` links: downloaded first, then parsed; for `blob:` links the app suggests using a `data:` link or downloading with Chrome.\n- Link import and file import share the same verification and selection flow (coordinate / sequence verification, skipping entries that differ by more than 5%, and full undo)."
     },
     {
       "version": "2.3.9",
       "tag": "v2.3.9",
       "body": "### 自动注释标签管理\n- 标签库支持整库导出为 Excel（.xlsx）与 FASTA，含名称、类型、分类、检索序列、序列长度、扩展 ORF、来源、启用状态与备注。\n- FASTA 导出按设置中的换行宽度输出（可选不换行）。\n\n### 自动注释\n- 序列页「自动标注全序列」与图谱区「自动注释」统一为同一个候选弹窗：按分类列出候选元件，默认全不选，勾选后一次写入。\n\n### 工具页\n- 「在线深度注释（pLannotate）」卡片移入「序列分析」分组首位。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.9",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.9/GenePocket-2.3.9.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.9/GenePocket-2.3.9.apk",
+      "bodyEn": "### Auto-Annotation Tag Management\n\n- The tag library can be exported in full to Excel (.xlsx) and FASTA; the columns include name, type, category, search sequence, sequence length, extended ORF, source, enabled status, and notes.\n- FASTA export uses the line width from settings (wrapping can optionally be disabled).\n\n### Auto-Annotation\n\n- \"⋯ → Auto-annotate whole sequence\" on the sequence page and \"Auto-annotate\" in the map area are unified into the same candidate dialog: after scanning, candidate elements are listed by category, none are selected by default, and all checked items are written at once.\n\n### Tools Page\n\n- The \"Online deep annotation (pLannotate)\" card has moved to the first position in the \"Sequence analysis\" group for a more intuitive entry point."
     },
     {
       "version": "2.3.8",
       "tag": "v2.3.8",
       "body": "### 在线深度注释（pLannotate）\n- CSV 中与当前序列差异超过 5% 的条目直接跳过，不再进入预览，也不允许手动勾选。\n- 预览只保留可用条目；仍显示 Feature、percent identity、percent match length。\n\n### 自动注释\n- 标签管理移除「加载更多」分页，搜索结果与完整列表直接显示；搜索框仍显示条目总数。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.8",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.8/GenePocket-2.3.8.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.8/GenePocket-2.3.8.apk",
+      "bodyEn": "### Online Deep Annotation (pLannotate)\n\n- CSV entries that differ from the current sequence by more than 5% are skipped outright, no longer enter the preview, and cannot be checked manually, preventing erroneous imports.\n- The preview keeps only usable entries; it still shows Feature, Type, position / strand, percent identity, percent match length, and database.\n\n### Auto-Annotation\n\n- Tag management has removed the \"Load more\" pagination; search results and the full list are shown directly, and the search box still displays the total number of entries."
     },
     {
       "version": "2.3.7",
       "tag": "v2.3.7",
       "body": "### 在线深度注释（pLannotate）\n- 工具页新增入口：i 图标分步说明、导出当前文件 FASTA、打开官网、导入 CSV。\n- 导入 CSV 自动核对坐标与序列；DNA 同长度允许 ≤5% 差异，氨基酸序列优先按六框翻译比对。\n- 预览显示 Feature、percent identity、percent match length；只有全部 100% 的条目才默认勾选。\n- 同名跳过、支持环状跨原点、整次可撤销。\n\n### 自动注释\n- 内置标签库从 106 条扩充到 1,383 条（新增 1,277 条，按序列去重，旧条目不覆盖）。\n- 新增条目的 DNA 序列逐条校验一致；名称 / 类型 / 分类 / 描述重新整理。\n- 六框翻译复用 + 基因片段缓存，扩容后扫描更快；标签管理新增搜索与分页。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.7",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.7/GenePocket-2.3.7.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.7/GenePocket-2.3.7.apk",
+      "bodyEn": "### Online Deep Annotation (pLannotate)\n\n- The Tools page has a new \"Online deep annotation (pLannotate)\" entry with a step-by-step i icon guide: export the current file as FASTA, open the pLannotate website, import the result CSV.\n- Supports importing the CSV exported by pLannotate: coordinates are calculated as `start + length of found feature`, the sequence is verified automatically, and annotations are written after checking items in the preview.\n- Sequence verification: DNA of the same length may differ by ≤5%; amino-acid sequences are compared preferentially via six-frame translation; only entries whose sequence, percent identity, and percent match length are all 100% are checked by default.\n- The preview dialog shows Feature, Type, position / strand, percent identity, percent match length, and database, and tags entries as \"100% / not 100% / sequence mismatch\".\n- Annotations with the same name and heavy overlap are skipped automatically; circular sequences may cross the origin; a whole import can be undone in one step.\n- Upload does not restrict file type (any FASTA / GenBank works); sequences are uploaded only to the pLannotate third-party server and are not stored locally by the app.\n\n### Auto-Annotation\n\n- The built-in tag library has grown from 106 to 1,383 entries: 1,277 new public features were added, deduplicated by sequence, with older entries taking precedence and never overwritten.\n- The DNA sequence of every new entry was verified for consistency one by one (multi-segment features were joined segment by segment); names, types, categories, and descriptions were reorganized according to the general rules.\n- Auto-annotation now reuses the six-frame translation of the target sequence and caches gene segments, so scanning became faster rather than slower after the expansion.\n- Tag management now has search and paginated loading to avoid rendering thousands of entries at once."
     },
     {
       "version": "2.3.6",
       "tag": "v2.3.6",
       "body": "### 氨基酸编码表\n- 新增搜索框，可匹配单字母、三字母、中英文名、DNA / RNA 密码子、类别、分子式、CAS 号、分子量与等电点。\n- 搜索结果点击整行即可打开详情与化学结构；无匹配时显示空状态提示。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.6",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.6/GenePocket-2.3.6.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.6/GenePocket-2.3.6.apk",
+      "bodyEn": "### Amino Acid Codon Table\n\n- Added a search box that can match one-letter codes, three-letter codes, Chinese and English names, DNA / RNA codons, category, molecular formula, CAS number, molecular weight, and isoelectric point.\n- Tapping anywhere on a result row opens its details directly (chemical structure, codons, molecular formula, CAS, molecular weight, residue molecular weight, pI).\n- An empty-state hint is shown when nothing matches; the search box supports one-tap clearing."
     },
     {
       "version": "2.3.3",
       "tag": "v2.3.3",
       "body": "### 引物库\n- 自动收录导入文件的引物，支持 Excel / FASTA 导出。\n\n### 通用引物库\n- 按测序公司导入通用引物 Excel，注释不写入 GenBank。\n\n### 其他\n- 测序比对页改为「保存测序记录」。\n- Tm 默认参数调整为 0.25 µM / 0 Mg²⁺ / 0 dNTP / 50 mM Na⁺。\n- 修复引物重叠时点击命中错误。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.3",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.3/GenePocket-2.3.3.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.3/GenePocket-2.3.3.apk",
+      "bodyEn": "### Primer Library\n\n- Settings → Molecular Biology has a new \"Primer library\": it automatically reads all primers from the sequences imported on the Files page, deduplicated by \"name + sequence\"; each entry shows the index, primer name, primer sequence (5'-3'), primer length, creation date (year/month/day hour:minute:second), and source sequence.\n- When the same primer comes from multiple files, the sources are stacked; the creation date is taken from the earliest of all sources, and when the earliest source is deleted it switches automatically to the next earliest.\n- Supports editing the name / sequence per entry, creating primers, batch renaming, and batch deletion; after manual modification the creation date is updated to the current time.\n- Supports exporting to Excel (index, primer name, primer sequence, primer length, creation date, source sequence) and FASTA (primer name + sequence only).\n- The primer table has a new \"Auto-annotation\": it searches the primer library for exact matches on the forward strand and the reverse-complement strand, and writes the primers in one go once checked.\n- When a manually added primer hits the primer library, you can choose whether to use the library entry; if you do not, its name must not duplicate a name in the primer library.\n- Deleting a primer from a sequence syncs the primer library sources; entries that point only to that file are removed from the primer library automatically.\n\n### Universal Primer Library\n\n- Settings → Molecular Biology has a new \"Universal primer library\": universal primer Excel files from several sequencing companies can be imported, each library can have a custom name (e.g. Tsingke, Sangon), and entries can be edited manually or renamed / deleted in batch inside the library.\n- Excel import automatically identifies the worksheet and columns containing \"primer name / primer sequence\", and skips tables that only contain primer names, such as \"vector primer correspondence tables\".\n- The primer table has a new \"Universal primer\" annotation: it shows a \"Universal\" marker and is only used for viewing inside the app; it is not written to GenBank and does not automatically enter the primer library.\n- Universal primer details show the source library and can be saved to the primer library with one tap; after saving, the universal primer capability is retained.\n- Renaming / deleting a universal primer syncs all annotations in all files; renaming a universal primer library syncs the source library name shown in all annotations.\n\n### Sequencing Alignment\n\n- Alignment is now completed when the sequencing file is imported, and the bottom button has changed to \"Save sequencing record\"; a history record is written only after tapping it, and switching templates no longer generates records automatically.\n\n### Tm and Sequence View\n\n- The default Tm parameters are now: primer concentration 0.25 µM, Na⁺/K⁺ 50 mM, Mg²⁺ 0, dNTP 0 (SantaLucia 1998); on upgrade, the old default values migrate automatically while manually changed parameters are kept.\n- Fixed wrong hit detection when primers or annotations overlap: only the actual primer bar, primer name, or annotation bar responds to taps, and whatever you tap is what gets selected.\n\n---"
     },
     {
       "version": "2.3.4",
       "tag": "v2.3.4",
       "body": "### 引物库\n- 引物库改为只读，新增「查看位置」，支持多文件 / 多位点选择跳转。\n\n### 自动注释\n- 已注释引物不再重复出现；默认全不选，新增全选 / 全不选 / 反选。\n- 通用引物跨库合并来源，名称冲突可选择。\n\n### 基因注释\n- 基因标签按氨基酸匹配：同义密码子、非 ATG 起始、任意终止密码子，中间氨基酸完全一致。\n\n### 导出\n- 标注表支持 Excel / FASTA；换行宽度可选。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.4",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.4/GenePocket-2.3.4.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.4/GenePocket-2.3.4.apk",
+      "bodyEn": "### Primer Library\n\n- The primer library is now read-only: the create, edit, rename, and delete entries have been removed, and names and sequences are collected automatically from imported files.\n- Added \"View location\": tapping the source file or View location jumps to that file's sequence view and selects the primer position; when the same sequence appears in multiple files or at multiple sites, a dialog lists all positions to choose from.\n\n### Auto-Annotation\n\n- Primers that have already been annotated (determined by sequence + binding site, without comparing names) no longer appear among the auto-annotation candidates.\n- When universal primers duplicate sequences in the custom primer library, they are treated as already annotated and no longer prompted.\n- Auto-annotation (tags and primers) now has nothing selected by default, with new Select all / Deselect all / Invert selection; other operations that offer select-all also gained invert selection.\n- Duplicate sequences of universal primers across libraries are merged into a single candidate: source libraries are stacked; when names conflict, the user chooses the annotation name, and the detail page can toggle which source name is shown.\n\n### Universal Primers\n\n- Universal primers can only be edited in Settings → Universal primer library; the edit and delete entries are hidden in the sequence view.\n- The import hint no longer includes examples of specific sequencing companies.\n\n### Gene Annotation\n\n- Gene-type tags support amino-acid matching: synonymous codons can hit, the first amino acid is not compared, the type of stop codon is not restricted, and internal amino acids must match exactly.\n- Automatic gene detection: the length is a multiple of 3, there is a start codon (ATG/GTG/TTG), there is a stop codon, there is no internal stop, and the length is not too short.\n- The annotation table supports export to Excel and FASTA.\n\n### Export\n\n- The line width for FASTA / GenBank / annotation table / primer library exports can be chosen by the user: 50 / 60 / 70 / 80 / 100 / 120."
     },
     {
       "version": "2.3.5",
       "tag": "v2.3.5",
       "body": "### 设置\n- 导出换行宽度改为手动输入数字，范围 30–120，默认 60；新增「不换行」开关。\n\n### 检查更新\n- 每次进入 App 都静默检查一次。\n- GitHub API 失败时自动切换到 jsDelivr 备源；两个源都失败时不提示。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.3.5",
-      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.5/GenePocket-2.3.5.apk"
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.3.5/GenePocket-2.3.5.apk",
+      "bodyEn": "### Settings\n\n- The export line width is now entered manually as a number, ranging from 30–120, default 60; a new \"No wrapping\" switch was added, and when enabled the FASTA / GenBank / annotation table / primer library exports are all output on a single line.\n\n### Check for Updates\n\n- A silent check now runs every time the app starts, no longer limited to once every 24 hours.\n- When the GitHub API fails, the app automatically switches to the `update.json` backup source on jsDelivr; when both sources fail it stays completely silent with no prompt.\n- The per-request timeout has been raised to 15 seconds, and the GitHub primary source is tried up to 2 times."
     }
   ]
 }
