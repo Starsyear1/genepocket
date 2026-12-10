@@ -3,10 +3,10 @@
     {
       "version": "2.4.7",
       "tag": "v2.4.7",
-      "body": "### 使用说明\n- 新增搜索栏：可按功能名或关键词检索，结果显示所属章节，清空即恢复全文。\n- 补全全部功能的分步说明：引物设计、测序比对、多序列比对、ORF 预测、密码子使用频率表、氨基酸编码表新增独立小节，并补充标注与引物的添加、编辑、删除流程。\n- 修正计算器数据的存储位置说明（files/ 持久目录）。\n- 更新说明跟随界面语言：英文模式显示英文正文，并补齐历史版本的英文更新说明。",
+      "body": "### 使用说明\n- 新增搜索栏：可按功能名或关键词检索，结果显示所属章节，清空即恢复全文。\n- 补全全部功能的分步说明：引物设计、测序比对、多序列比对、ORF 预测、密码子使用频率表、氨基酸编码表新增独立小节，并补充标注与引物的添加、编辑、删除流程。\n- 修正计算器数据的存储位置说明（files/ 持久目录）。\n- 更新说明跟随界面语言：英文模式显示英文正文，并补齐历史版本的英文更新说明。\n- 修复从更新日志返回设置页时短暂闪现使用说明的问题。",
       "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.7",
       "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.7/GenePocket-2.4.7.apk",
-      "bodyEn": "### User Guide\n\n- Added a search box to the user guide: search by feature name or keyword, results keep their section headings, and clearing the query restores the full text.\n- Expanded every feature into step-by-step instructions: Primer Design, Sequencing Alignment, Multiple Sequence Alignment, ORF Prediction, Codon Usage Table and Amino Acid Table now have their own sections; added \"Adding, Editing and Deleting Annotations\" and \"Primers\"; the FAQ now covers calculator data persistence and migration.\n- Corrected the storage location of calculator data in the guide (`files/` persistent directory).\n- Release notes now follow the UI language: English mode shows English text, with English release notes added for all historical versions."
+      "bodyEn": "### User Guide\n\n- Added a search box to the user guide: search by feature name or keyword, results keep their section headings, and clearing the query restores the full text.\n- Expanded every feature into step-by-step instructions: Primer Design, Sequencing Alignment, Multiple Sequence Alignment, ORF Prediction, Codon Usage Table and Amino Acid Table now have their own sections; added \"Adding, Editing and Deleting Annotations\" and \"Primers\"; the FAQ now covers calculator data persistence and migration.\n- Corrected the storage location of calculator data in the guide (`files/` persistent directory).\n- Release notes now follow the UI language: English mode shows English text, with English release notes added for all historical versions.\n- Fixed a brief flash of the user guide when closing the changelog and returning to Settings."
     },
     {
       "version": "2.4.6",

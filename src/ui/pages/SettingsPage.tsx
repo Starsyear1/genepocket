@@ -278,6 +278,8 @@ export function SettingsPage(): JSX.Element {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [docView, setDocView] = useState<'help' | 'changelog' | null>(null);
+  // 关闭动画期间保持当前文档，避免 docView 归空后内容切回使用说明造成闪现
+  const [docOpen, setDocOpen] = useState(false);
   const [enzymeMgrOpen, setEnzymeMgrOpen] = useState(false);
   const [manualsOpen, setManualsOpen] = useState(false);
   const [markerOpen, setMarkerOpen] = useState(false);
@@ -586,12 +588,16 @@ export function SettingsPage(): JSX.Element {
             {linkRow(
               T('settings.help', '使用说明', 'User guide'),
               '',
-              () => setDocView('help'),
+              () => {
+                setDocView('help');
+                setDocOpen(true);
+              },
             )}
             <Divider />
-            {linkRow(T('settings.changelog', '更新日志', 'Changelog'), '', () =>
-              setDocView('changelog'),
-            )}
+            {linkRow(T('settings.changelog', '更新日志', 'Changelog'), '', () => {
+              setDocView('changelog');
+              setDocOpen(true);
+            })}
             <Divider />
             <ButtonBase
               onClick={() => void handleCheckUpdate()}
@@ -650,7 +656,7 @@ export function SettingsPage(): JSX.Element {
 
       {/* 使用说明 / 更新日志（内置 Markdown 全屏阅读） */}
       <MarkdownPage
-        open={docView !== null}
+        open={docOpen}
         title={
           docView === 'changelog'
             ? T('settings.changelog', '更新日志', 'Changelog')
@@ -672,7 +678,7 @@ export function SettingsPage(): JSX.Element {
             ? T('gp.changelog.search', '搜索更新日志', 'Search changelog')
             : T('gp.usage.search', '搜索使用说明', 'Search user guide')
         }
-        onClose={() => setDocView(null)}
+        onClose={() => setDocOpen(false)}
       />
 
       {/* 检查更新：跨版本更新说明 */}
