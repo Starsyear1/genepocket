@@ -302,9 +302,10 @@ export async function checkForUpdate(
     try {
       let staticReleases: ReleaseInfo[];
       try {
-        staticReleases = await fetchStaticReleases();
-      } catch {
+        // GitHub Raw 更新最及时；jsDelivr 缓存可能滞后，作为兜底
         staticReleases = await fetchStaticReleases(STATIC_UPDATE_RAW_URL);
+      } catch {
+        staticReleases = await fetchStaticReleases();
       }
       const english = new Map<string, string>();
       for (const item of staticReleases) {
