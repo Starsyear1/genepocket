@@ -666,7 +666,12 @@ export function SettingsPage(): JSX.Element {
               ? USAGE_EN_MD
               : USAGE_MD
         }
-        searchable={docView === 'changelog'}
+        searchable
+        searchPlaceholder={
+          docView === 'changelog'
+            ? T('gp.changelog.search', '搜索更新日志', 'Search changelog')
+            : T('gp.usage.search', '搜索使用说明', 'Search user guide')
+        }
         onClose={() => setDocView(null)}
       />
 

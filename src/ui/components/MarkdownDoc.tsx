@@ -435,43 +435,73 @@ export interface MarkdownPageProps {
   subtitle?: string;
   markdown: string;
   onClose: () => void;
-  /** 显示搜索框（更新日志条目较多时使用） */
+  /** 显示搜索框（更新日志 / 使用说明条目较多时使用） */
   searchable?: boolean;
+  /** 搜索框占位文字；不传时用通用「搜索文档」 */
+  searchPlaceholder?: string;
 }
 
 /**
- * 按关键词过滤 Markdown：以空行分段，整段命中才保留；
- * 命中的段落会带上所属的 `##` 小节标题，便于定位版本。
+ * 把 Markdown 拆成「小节 → 内容块」，只按 `##` / `###` 分层；
+ * 文档标题（`# `）不参与检索。
+ */
+function splitSections(markdown: string): Array<{ h2: string | null; h3: string | null; blocks: string[] }> {
+  const blocks = markdown.replace(/\r\n/g, '\n').split(/\n{2,}/);
+  const sections: Array<{ h2: string | null; h3: string | null; blocks: string[] }> = [];
+  let current: { h2: string | null; h3: string | null; blocks: string[] } | null = null;
+  for (const raw of blocks) {
+    const trimmed = raw.trim();
+    if (trimmed.length === 0 || trimmed.startsWith('# ')) {
+      continue;
+    }
+    if (trimmed.startsWith('## ')) {
+      current = { h2: trimmed, h3: null, blocks: [] };
+      sections.push(current);
+      continue;
+    }
+    if (trimmed.startsWith('### ')) {
+      current = { h2: current?.h2 ?? null, h3: trimmed, blocks: [] };
+      sections.push(current);
+      continue;
+    }
+    if (current === null) {
+      current = { h2: null, h3: null, blocks: [] };
+      sections.push(current);
+    }
+    current.blocks.push(trimmed);
+  }
+  return sections;
+}
+
+/**
+ * 按关键词过滤 Markdown：标题命中保留整节，正文命中只保留命中段落；
+ * 结果带上所属的 `##` / `###` 标题，便于定位。
  */
 function filterMarkdown(markdown: string, query: string): { text: string; matches: number } {
   const q = query.trim().toLowerCase();
   if (q.length === 0) {
     return { text: markdown, matches: 0 };
   }
-  const blocks = markdown.replace(/\r\n/g, '\n').split(/\n{2,}/);
   const out: string[] = [];
-  let section: string | null = null;
-  let sectionEmitted = false;
+  let lastH2: string | null = null;
   let matches = 0;
-  for (const block of blocks) {
-    const trimmed = block.trim();
-    if (trimmed.startsWith('## ')) {
-      section = trimmed;
-      sectionEmitted = false;
+  for (const section of splitSections(markdown)) {
+    const headingHit =
+      (section.h2 ?? '').toLowerCase().includes(q) || (section.h3 ?? '').toLowerCase().includes(q);
+    const body = section.blocks.filter((block) => block.toLowerCase().includes(q));
+    if (!headingHit && body.length === 0) {
       continue;
     }
-    if (trimmed.startsWith('# ')) {
-      continue;
+    if (section.h2 !== null && section.h2 !== lastH2) {
+      out.push(section.h2);
+      lastH2 = section.h2;
     }
-    if (!trimmed.toLowerCase().includes(q)) {
-      continue;
+    if (section.h3 !== null) {
+      out.push(section.h3);
     }
-    if (section !== null && !sectionEmitted) {
-      out.push(section);
-      sectionEmitted = true;
-    }
-    out.push(trimmed);
-    matches += 1;
+    const emitted = headingHit ? section.blocks : body;
+    out.push(...emitted);
+    matches += headingHit ? Math.max(1, emitted.length) : emitted.length;
   }
   return { text: out.join('\n\n'), matches };
 }
@@ -536,8 +566,13 @@ export function MarkdownPage(props: MarkdownPageProps): JSX.Element {
               size="small"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={gpT('gp.changelog.search', '搜索更新日志', 'Search changelog')}
-              inputProps={{ 'aria-label': gpT('gp.changelog.search', '搜索更新日志', 'Search changelog') }}
+              placeholder={
+                props.searchPlaceholder ?? gpT('gp.doc.search', '搜索文档', 'Search document')
+              }
+              inputProps={{
+                'aria-label':
+                  props.searchPlaceholder ?? gpT('gp.doc.search', '搜索文档', 'Search document'),
+              }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">

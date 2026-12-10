@@ -1,6 +1,6 @@
 # GenePocket User Guide
 
-**Version 2.4.6 | Android 8.0+ | Offline-first | Chinese / English**
+**Version 2.4.7 | Android 8.0+ | Offline-first | Chinese / English**
 
 GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.gb` / `.fasta` / `.dna` files, view sequences, view maps, find restriction sites, design primers, and compare sequencing results against a reference plasmid. It is designed for the "standing at the bench with a pipette in hand" scenario: one-handed portrait use, large buttons, usable without a network.
 
@@ -34,7 +34,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 1.2 Installation and Upgrade
 
-1. Download `GenePocket-2.4.6.apk` and tap to install;
+1. Download `GenePocket-2.4.7.apk` and tap to install;
 2. On first install you must allow "Install unknown apps" (the normal prompt for a self-signed APK);
 3. Installing over an existing version upgrades it, keeping your files and settings; downgrading requires uninstalling first;
 4. After that you can get new versions directly in the app under "Settings → Check for updates" (see 1.4).
@@ -43,13 +43,14 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 - Imported files are **copied** into the app's private storage, so deleting the original file or having a WeChat file expire later does not affect use.
 - You can also put files into `Download/GenePocket` (real files): after import, the real path is visible in the files page `⋮`, and saving overwrites that file.
+- Saved calculator reactions, selections and calculation records live in the app's persistent directory `Android/data/cn.genepocket.app/files/`: system cache cleaning, app updates and killing the app from recents do not remove them; they are only deleted when the app is uninstalled or its data is cleared. Data from the old `cache/` directory is migrated automatically on first launch.
 - Uninstalling the app deletes all data; export or share important plasmids as a backup first.
 
 ### 1.4 Check for Updates
 
 - **Automatic check**: each time you enter the app, one silent query runs in the background. When a new version is found, only a red dot appears on the top-right corner of the bottom "Settings" icon, without interrupting what you are doing; a failed check shows nothing.
 - **Manual check**: Settings → Help & About → Check for updates. If you are already up to date, the current version is shown; if the check fails, a network problem message is shown with a one-tap link to GitHub Releases.
-- **Release notes**: the dialog lists all release notes in ascending version order, covering "everything after the current version up to and including the latest version". For example, going from 2.3.0 to 2.4.6 lists the release notes of 2.3.1, 2.3.2 ... 2.4.6 all at once.
+- **Release notes**: the dialog lists all release notes in ascending version order, covering "everything after the current version up to and including the latest version". For example, going from 2.3.0 to 2.4.7 lists the release notes of 2.3.1, 2.3.2 ... 2.4.7 all at once.
 - **Download**: tapping "Download APK" prefers the direct APK link of the latest version; if that version has no APK asset, it falls back to the Release page.
 - **Data and fallback source**: update checks only read the public GitHub Release API; when GitHub is unavailable, it automatically switches to `update.json` on jsDelivr. No local files or sequences are ever sent.
 
@@ -184,6 +185,22 @@ Notes:
 - Select a sequence range before opening search: the input hint becomes the selection coordinates (such as `101~200`), meaning the search is limited to that range; highlighting, counting and navigation still use whole-sequence coordinates.
 - Mismatched bases in near hits are marked with a **light-red background + dark-red text**; deletions / insertions are reported at the bottom with positions and counts.
 
+### 4.6 Adding, Editing and Deleting Annotations
+
+- **Add annotation**: long-press a selection → "Add annotation", or `⋮ → Annotations → Add annotation`. The sheet lets you set name, type, category, start / end (1-based, cross-origin supported, e.g. `10503..2`), strand, color (15-color palette or hex), qualifiers and "Show amino acids".
+- **Edit**: tap a feature bar to select it, then tap "Edit" in the info bar; or long-press the annotation for about 0.5 s on the sequence page or in the circular / linear map to open the same editor. A normal tap only selects it and never opens the editor by mistake.
+- **Delete**: use "Delete" at the bottom of the editor, or check items in the map annotation table to delete in bulk. Both editing and deletion can be undone.
+- **Segmented annotations**: "+ Add segment" lets one annotation hold several start / end pairs, useful for split CDSs or intron-spanning genes; length, translation and sequence extraction use the actual bases of each segment.
+- **Auto annotation**: `⋮ → Annotations → Auto-annotate whole sequence` or "Auto annotate" on the map annotation table lists candidates by category, all unchecked by default, with select all / none / invert; existing annotations with the same name or same region and type are skipped, and the whole batch can be undone.
+- **Undo / Redo**: `⋮ → Undo / Redo` covers adding, editing, deleting, coloring, sequence editing and auto annotation.
+
+### 4.7 Primers
+
+- Add a primer: long-press a selection → "Add primer", or `⋮ → Annotations → Add primer`; enter name, binding position (1-based start / end), strand and color. Length / Tm / GC are calculated automatically.
+- Tap a primer box or long-press it for about 0.5 s to open primer details: view Tm / GC / sequence, run a mismatch check, edit or delete.
+- Legacy paired `primer_bind` annotations are updated together when a primer is edited or deleted; manually added primers also appear in the map primer table and in Settings → Primer Library.
+- When primers overlap, only the actual primer bar, primer name or annotation bar responds to taps — whichever you tap is selected.
+
 ---
 
 ## 5. Map Page
@@ -300,7 +317,7 @@ Enter the mass concentration (ng/µL), number of bases (bp) and molar ratio of e
 - You do not have to copy base counts by hand: select a range on the sequence page → long-press → tap "Save as selection N" in the menu, and the app counts and stores the number of bases automatically. Back in the calculator, these selections are listed below each component; tap one to fill that row's base count; the vector row also offers "Use full plasmid length N bp", and the current selection can be used with "Use current selection N bp".
 - Clearing selections: when you no longer need the selection, tap "Clear selection" in the calculator to clear both the highlight on the sequence page and the selection.
 - Saving a reaction system: after filling it in, tap "Apply" below the "Reaction system" card, give the system a name (empty means "New reaction N"), and it is archived; tap the history icon at top right to view saved systems (gray when there are none, blue when there are records). **Long-press for 500 ms** on a history record to enter multi-select: tap to check, select all / deselect all, batch delete and rename a single record; when not in multi-select, tapping an entry still loads it.
-- History: check items in the list to batch delete, or rename them; tapping a record loads it into the form for editing, and tapping "Apply" again after changes creates a **new record while keeping the original** (it is never overwritten). History is saved globally and does not change with the opened sequence; the data is stored in the app cache directory at `Android/data/cn.genepocket.app/cache/saved-reactions.json`.
+- History: check items in the list to batch delete, or rename them; tapping a record loads it into the form for editing, and tapping "Apply" again after changes creates a **new record while keeping the original** (it is never overwritten). History is saved globally and does not change with the opened sequence; the data is stored in the app's persistent directory at `Android/data/cn.genepocket.app/files/saved-reactions.json`, which system cache cleaning does not touch.
 
 ### 6.3 DpnI Amount Calculator
 
@@ -311,7 +328,7 @@ Enter the template DNA concentration (ng/µL) and volume (µL), then choose an e
 - Formulas:
   - Method one: `template mass (µg) = concentration (ng/µL) × volume (µL) ÷ 1000`; `enzyme amount needed (U) = template mass × enzyme-to-DNA ratio (U/µg)`; `added volume (µL) = enzyme amount needed ÷ enzyme concentration (U/µL)`.
   - Method two: `added volume (µL) = template mass (µg) × addition ratio (µL/µg)`.
-- "Apply" saves to history; every save creates a new record and never overwrites an existing one. History records can be loaded for editing, renamed and batch deleted. Data is stored in `Android/data/cn.genepocket.app/cache/saved-calculations.json`, and records are saved globally and do not change with the opened sequence.
+- "Apply" saves to history; every save creates a new record and never overwrites an existing one. History records can be loaded for editing, renamed and batch deleted. Data is stored in `Android/data/cn.genepocket.app/files/saved-calculations.json`, and records are saved globally, do not change with the opened sequence, and are not removed by system cache cleaning.
 - In all three calculators (ligation, DpnI, restriction digest), switching sections, tapping back or pressing the Android back key with unsaved changes first shows a confirmation dialog and only leaves after you confirm.
 
 ### 6.4 Restriction Digest Calculator
@@ -355,6 +372,58 @@ Import rules:
 - The whole import is a single undoable operation.
 
 Privacy: sequences are uploaded to pLannotate's third-party servers, so do not upload sensitive or unpublished sequences.
+
+### 6.7 Primer Design
+
+1. Tools Page → "Primer Design". The template defaults to the currently opened sequence; you can also paste any template sequence, or select a region on the sequence page first and enter from there (the selection is carried over).
+2. Parameters: primer length (bp), Tm (℃) and GC% (0–100); all three apply at once and every candidate must satisfy them.
+3. Product mode: "Amplify full length" uses the template ends; "Internal fixed-length fragment" takes an explicit product length, minimum 40 bp and at most the full template length.
+4. Tap "Design" to generate candidates. Each row shows the forward / reverse primer sequence, position, length, Tm, GC and the minimum mismatch count against other sites (`F n / R n`; a missing or extra base each counts as 1).
+5. The 3′ end prefers C/G; conditions are relaxed only when no candidate satisfies them. If nothing is found, tap "Relax all" to widen Tm → GC → length → product in that order.
+6. "View mismatch positions" jumps to the most similar site and highlights mismatched bases in light red; view them one by one or check several candidates to view in bulk.
+7. Check the candidates you need → name them → save to "Primer design history"; records can be loaded, renamed and batch deleted.
+8. "Copy" in the results copies name + sequence, one per line separated by tabs, ready to paste into Excel for ordering.
+
+### 6.8 Sequencing Alignment (1-to-1)
+
+1. Tools Page → "Sequencing Alignment". The template defaults to the current file; use "Pick from recent files" or "Choose template file" to switch, and all reads are recalculated automatically.
+2. "Choose sequencing files" supports multi-select of `.fasta / .fa / .fna / .fas / .txt / .ab1 / .abi`; multiple records in one FASTA become separate reads.
+3. Reads are aligned automatically after import; tap "Start alignment" to recalculate everything. The read list shows file name, length, AB1 badge and identity.
+4. Results are stacked vertically: template track (mismatch / insertion / deletion coloring) → variant marker track (`×` mismatch, `+` insertion, `−` deletion) → AB1 chromatogram track (A green / T red / G amber / C blue) → read track → quality / difference bar; the top marks reference coordinates every 50 bp.
+5. Drag horizontally to browse; the left track names stay fixed. Use `−` / `+` at the top right to zoom (60%–260%).
+6. The summary shows identity, mismatch / insertion / deletion counts, covered range and strand; when the template is the current file you can "Locate in map".
+7. The whole alignment is saved as one "sequencing record"; the history icon at the top right reopens, rechecks or deletes it. Records are isolated per opened file.
+8. Remove a single read from its right side; "Clear" removes all reads from this run.
+
+### 6.9 Multiple Sequence Alignment
+
+1. Tools Page → "Multiple Sequence Alignment". The template can be the current file, or a "Custom sequence" pasted as FASTA with a title line.
+2. Import multiple FASTA sequences at once (up to 24), or paste sequences directly; each sequence is aligned to the template, never to each other.
+3. Nucleic acid / protein is detected automatically, and short peptides can be set manually. Nucleic templates check both strands and keep the better hit; proteins are scored with BLOSUM62. Nucleic and protein sequences cannot be mixed, and a clear message is shown when types differ.
+4. The result list shows identity, strand, covered range and mismatch / insertion / deletion counts; open an entry for the side-by-side view, where each difference shows ±30 bp of template / symbols / read.
+5. Switching the template clears old results and recalculates; all sequences in the run are saved as one history record, reopenable or deletable from the top right.
+
+### 6.10 ORF Prediction
+
+1. Tools Page → "ORF Prediction"; a sequence file must be open first.
+2. Scans all six frames (three forward, three reverse); the threshold can be 25 / 50 / 100 aa.
+3. The list shows start, end, length, strand and start / stop codons; tap an entry to jump to and highlight that region.
+4. Check the ORFs you need and use "Annotate selected" to write them as CDS annotations in one batch; the whole batch can be undone.
+5. Circular sequences are scanned as a doubled sequence, so an origin-spanning ORF is not wrongly reported as missing a stop codon.
+
+### 6.11 Codon Usage Table
+
+- Only codons in the current document's CDS annotations are counted, not the whole sequence.
+- The top lists candidate CDSs, all selected by default, with select all / none / invert; filter by forward / reverse, or count only CDSs that have amino-acid annotations.
+- Columns: index, codon, amino acid, count, frequency % and RSCU; sort by frequency descending or codon dictionary order.
+- Codons containing N / degenerate bases are skipped, and the skipped count is shown at the bottom without being included in the total.
+- "Export" offers CSV or Excel (.xlsx) and exports the current filter and sort order.
+
+### 6.12 Amino Acid Table
+
+- Lists the 20 natural amino acids and stop codons; tap a row for details: one-letter / three-letter code, Chinese / English names, category, codons (DNA / RNA), molecular formula, CAS number, molecular weight, residue weight, isoelectric point and chemical structure.
+- The search box matches one-letter / three-letter codes, Chinese / English names, codons, category, formula, CAS number, molecular weight and pI, with a one-tap clear button.
+- An empty state is shown when nothing matches; tapping a search result row opens the same details.
 
 ---
 
@@ -437,7 +506,7 @@ A: `.dna` is SnapGene's proprietary binary format (segment table, features, prim
 A: Yes. The content was copied into the app's private storage at import time and is independent of the original file afterwards.
 
 **Q5: Where exactly are files stored on the phone?**
-A: By default in the app's private directory, which file managers cannot see; you can also write into `Download/GenePocket`, where the real path is visible in the files page `⋮`.
+A: By default in the app's private directory, which file managers cannot see; you can also write into `Download/GenePocket`, where the real path is visible in the files page `⋮`. Saved calculator reactions, selections and calculation records live in `Android/data/cn.genepocket.app/files/` (the persistent directory).
 
 **Q6: Will uninstalling lose data? How do I back up?**
 A: Yes. To back up, export each plasmid with "Export as GenBank" to a cloud drive or computer.
@@ -453,6 +522,9 @@ A: Core features work fully offline, need no network, and never upload sequences
 
 **Q10: Can it design sgRNA / simulate cloning / show AB1 chromatograms?**
 A: Sequencing alignment supports .ab1 / .abi chromatograms; for cloning simulation, CRISPR and NGS please use professional desktop software.
+
+**Q11: Will updating, killing the app from recents or system cache cleaning lose calculator records?**
+A: No. Saved calculator reactions, selections and calculation records live in the persistent directory `Android/data/cn.genepocket.app/files/` and are only deleted when the app is uninstalled or its data is cleared; data left in `cache/` by versions before 2.4.6 is migrated automatically on first launch. App updates, swiping the app away from recents and system cache cleaning do not affect them.
 
 ---
 
