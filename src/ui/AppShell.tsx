@@ -33,7 +33,7 @@ import { flushHistory } from '../store/historyCache';
 import { useFolderStore } from '../store/folderStore';
 import { usePrimerLibraryStore } from '../store/primerLibraryStore';
 import { loadDocument } from '../store/persist';
-import { useUiStore } from '../store/uiStore';
+import { useUiStore, type SubPageId } from '../store/uiStore';
 import { useThemeMode } from '../theme/ThemeProvider';
 import { tokensFor } from '../theme/tokens';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -130,6 +130,26 @@ export function AppShell(): JSX.Element {
 
   const tab = useUiStore((state) => state.tab);
   const subPage = useUiStore((state) => state.subPage);
+  const currentDocId = useDocStore((state) => state.current?.id ?? null);
+  /** 已经打开过的工具子页：保持挂载，返回工具列表 / 切换 Tab 后再进入不重置 */
+  const [mountedSubPages, setMountedSubPages] = useState<SubPageId[]>([]);
+
+  useEffect(() => {
+    if (subPage === null) {
+      return;
+    }
+    setMountedSubPages((prev) => (prev.includes(subPage) ? prev : [...prev, subPage]));
+  }, [subPage]);
+
+  // 查看新序列后所有工具页重新初始化
+  const lastDocIdRef = useRef<string | null>(currentDocId);
+  useEffect(() => {
+    if (lastDocIdRef.current === currentDocId) {
+      return;
+    }
+    lastDocIdRef.current = currentDocId;
+    setMountedSubPages(subPage === null ? [] : [subPage]);
+  }, [currentDocId, subPage]);
   const setTab = useUiStore((state) => state.setTab);
   const toast = useUiStore((state) => state.toast);
   const dismissToast = useUiStore((state) => state.dismissToast);
@@ -341,46 +361,39 @@ export function AppShell(): JSX.Element {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  const renderSubPage = (id: SubPageId): JSX.Element => {
+    switch (id) {
+      case 'enzyme':
+        return <EnzymePage />;
+      case 'primer':
+        return <PrimerPage />;
+      case 'align':
+        return <AlignPage />;
+      case 'multialign':
+        return <MultiAlignPage />;
+      case 'orf':
+        return <OrfPage />;
+      case 'codon':
+        return <CodonUsagePage />;
+      case 'aacode':
+        return <AminoAcidTablePage />;
+      case 'gibson':
+        return <GibsonPage />;
+      case 'dpni':
+        return <DpniPage />;
+      case 'digest':
+        return <DigestReactionPage />;
+      case 'methyl':
+        return <MethylationPage />;
+      case 'plannotate':
+        return <PlannotatePage />;
+      case 'settings':
+      default:
+        return <SettingsPage />;
+    }
+  };
+
   const page = ((): JSX.Element => {
-    if (subPage === 'enzyme') {
-      return <EnzymePage />;
-    }
-    if (subPage === 'primer') {
-      return <PrimerPage />;
-    }
-    if (subPage === 'align') {
-      return <AlignPage />;
-    }
-    if (subPage === 'multialign') {
-      return <MultiAlignPage />;
-    }
-    if (subPage === 'orf') {
-      return <OrfPage />;
-    }
-    if (subPage === 'codon') {
-      return <CodonUsagePage />;
-    }
-    if (subPage === 'aacode') {
-      return <AminoAcidTablePage />;
-    }
-    if (subPage === 'gibson') {
-      return <GibsonPage />;
-    }
-    if (subPage === 'dpni') {
-      return <DpniPage />;
-    }
-    if (subPage === 'digest') {
-      return <DigestReactionPage />;
-    }
-    if (subPage === 'methyl') {
-      return <MethylationPage />;
-    }
-    if (subPage === 'plannotate') {
-      return <PlannotatePage />;
-    }
-    if (subPage === 'settings') {
-      return <SettingsPage />;
-    }
     switch (tab) {
       case 'files':
         return <FilesPage />;
@@ -413,7 +426,20 @@ export function AppShell(): JSX.Element {
       }}
     >
       <Box sx={{ flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        {page}
+        {subPage === null && page}
+        {mountedSubPages.map((id) => (
+          <Box
+            key={id}
+            sx={{
+              flex: '1 1 auto',
+              minHeight: 0,
+              display: subPage === id ? 'flex' : 'none',
+              flexDirection: 'column',
+            }}
+          >
+            {renderSubPage(id)}
+          </Box>
+        ))}
       </Box>
 
       <TabBar value={tab} onChange={setTab} dots={{ more: updateDot }} />

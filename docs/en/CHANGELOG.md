@@ -7,6 +7,21 @@
 
 ---
 
+## 2.5.1
+
+### Calculators
+
+- The bottom bar is now "New / Save / Save as": Save overwrites the current history record (or creates one), Save as is only available after loading a history record, and New asks for confirmation first when the setup has never been saved.
+- Leaving and returning restores your last inputs and the record being edited; the unsaved-changes prompt is gone.
+
+### Tools
+
+- Enzyme analysis and every other tool keep their last browsing state when you switch pages and come back; they only reset when a new sequence is opened.
+
+### Files Page
+
+- The page now opens with a "View all files" entry plus the 20 most recently opened files; tapping the entry browses folders under `Download/GenePocket`, and the breadcrumb returns to the recent list.
+
 ## 2.5.0
 
 ### Files Page

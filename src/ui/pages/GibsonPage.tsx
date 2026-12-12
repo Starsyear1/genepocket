@@ -29,12 +29,13 @@ import { computeGibson, formatVolume, type GibsonComponent } from '../../core/gi
 import { gpT } from '../../i18n/gp';
 import { writeClipboard } from '../../native/clipboard';
 import { useCalcLibraryStore, type SavedReaction } from '../../store/calcLibraryStore';
+import { loadCalcDraft, saveCalcDraft } from '../../store/calcDraftStore';
 import { useDocStore } from '../../store/docStore';
 import { useUiStore } from '../../store/uiStore';
-import { useCalcLeaveGuard } from '../hooks/useCalcLeaveGuard';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { gpPalette, type GpPalette } from '../gp/gp';
 import TopBar from '../components/TopBar';
+import { CalcActionBar } from '../components/CalcActionBar';
 
 /** 一行输入（数值用字符串保存，允许用户输入 "0." 这类中间态） */
 interface RowState {
@@ -76,6 +77,38 @@ function freshDefaultConfig(): GibsonConfig {
     fragments: DEFAULT_CONFIG.fragments.map((row) => ({ ...row })),
     totalVolume: DEFAULT_CONFIG.totalVolume,
     dnaVolume: DEFAULT_CONFIG.dnaVolume,
+  };
+}
+
+function isRowState(value: unknown): value is RowState {
+  if (value === null || typeof value !== 'object') {
+    return false;
+  }
+  const row = value as Record<string, unknown>;
+  return (
+    typeof row.id === 'string' &&
+    typeof row.concentration === 'string' &&
+    typeof row.length === 'string' &&
+    typeof row.ratio === 'string'
+  );
+}
+
+/** 把草稿 payload 还原成合法配置；不合法返回 null */
+function parseDraftConfig(payload: unknown): GibsonConfig | null {
+  if (payload === null || typeof payload !== 'object') {
+    return null;
+  }
+  const item = payload as Record<string, unknown>;
+  const fragments = item.fragments;
+  if (!isRowState(item.vector) || !Array.isArray(fragments) || !fragments.every(isRowState)) {
+    return null;
+  }
+  return {
+    vector: { ...item.vector },
+    fragments: fragments.map((row) => ({ ...row })),
+    totalVolume:
+      typeof item.totalVolume === 'string' ? item.totalVolume : DEFAULT_CONFIG.totalVolume,
+    dnaVolume: typeof item.dnaVolume === 'string' ? item.dnaVolume : DEFAULT_CONFIG.dnaVolume,
   };
 }
 
@@ -183,26 +216,25 @@ export function GibsonPage(): JSX.Element {
   /** 当前质粒全长，用作载体碱基数的快捷填法 */
   const docBp = currentDoc === null ? 0 : currentDoc.sequence.length;
 
-  const [initialConfig] = useState(freshDefaultConfig);
-  const [vector, setVector] = useState<RowState>(initialConfig.vector);
-  const [fragments, setFragments] = useState<RowState[]>(initialConfig.fragments);
-  const [totalVolume, setTotalVolume] = useState(initialConfig.totalVolume);
-  const [dnaVolume, setDnaVolume] = useState(initialConfig.dnaVolume);
-  const [baseline, setBaseline] = useState(() => ({
-    vector: initialConfig.vector,
-    fragments: initialConfig.fragments,
-    totalVolume: initialConfig.totalVolume,
-    dnaVolume: initialConfig.dnaVolume,
-  }));
-  const dirty = useMemo(
-    () =>
-      JSON.stringify({ vector, fragments, totalVolume, dnaVolume }) !== JSON.stringify(baseline),
-    [baseline, dnaVolume, fragments, totalVolume, vector],
-  );
-  useCalcLeaveGuard(dirty);
+  const [initial] = useState(() => {
+    const draft = loadCalcDraft<GibsonConfig>('gibson');
+    return {
+      config: draft === null ? freshDefaultConfig() : (parseDraftConfig(draft.payload) ?? freshDefaultConfig()),
+      editingId: draft?.editingId ?? null,
+    };
+  });
+  const [vector, setVector] = useState<RowState>(initial.config.vector);
+  const [fragments, setFragments] = useState<RowState[]>(initial.config.fragments);
+  const [totalVolume, setTotalVolume] = useState(initial.config.totalVolume);
+  const [dnaVolume, setDnaVolume] = useState(initial.config.dnaVolume);
+  /** 当前正在编辑的历史记录 id（null = 新反应） */
+  const [editingId, setEditingId] = useState<string | null>(initial.editingId);
 
-  /** 当前正在编辑的历史记录 id（null = 新反应；应用时覆盖 / 新建由此决定） */
-  const [editingId, setEditingId] = useState<string | null>(null);
+  // 离开页面再回来时恢复上一次填写的内容
+  useEffect(() => {
+    saveCalcDraft('gibson', { vector, fragments, totalVolume, dnaVolume }, editingId);
+  }, [vector, fragments, totalVolume, dnaVolume, editingId]);
+
   const editingName =
     editingId === null ? null : (savedReactions.find((item) => item.id === editingId)?.name ?? null);
 
@@ -301,13 +333,55 @@ export function GibsonPage(): JSX.Element {
 
   // ---- 保存 / 历史记录 ----
 
-  /** 打开「应用」：始终按新记录命名 */
+  /** 另存为：仅当当前内容来自一条历史记录时可用 */
   const openApply = (): void => {
-    setNameInput(defaultReactionName);
+    if (editingId === null) {
+      return;
+    }
+    const current = savedReactions.find((item) => item.id === editingId);
+    setNameInput(
+      `${current?.name ?? defaultReactionName}${T('gp.calc.copySuffix', ' 副本', ' copy')}`,
+    );
     setDialog('apply');
   };
 
-  /** 保存一律新建记录，绝不覆盖已有历史 */
+  /** 保存：有当前历史记录时覆盖，否则新建一条 */
+  const saveCurrent = (): void => {
+    if (!result.valid) {
+      showToast({
+        message: T('gp.gibson.fillFirst', '请先填写完整的浓度、碱基数与摩尔比', 'Fill in concentration, length and ratio first'),
+      });
+      return;
+    }
+    const existing = useCalcLibraryStore
+      .getState()
+      .reactions.find((item) => item.id === editingId);
+    if (existing !== undefined) {
+      useCalcLibraryStore.getState().saveReaction({
+        id: existing.id,
+        name: existing.name,
+        vector,
+        fragments,
+        totalVolume,
+        dnaVolume,
+      });
+      showToast({
+        message: T('gp.calc.saved', `已保存「${existing.name}」`, `Saved “${existing.name}”`),
+      });
+      return;
+    }
+    const saved = useCalcLibraryStore.getState().saveReaction({
+      name: defaultReactionName,
+      vector,
+      fragments,
+      totalVolume,
+      dnaVolume,
+    });
+    setEditingId(saved.id);
+    showToast({ message: T('gp.calc.saved', `已保存「${saved.name}」`, `Saved “${saved.name}”`) });
+  };
+
+  /** 另存为：始终新建一条记录 */
   const confirmApply = (): void => {
     const name = nameInput.trim() === '' ? defaultReactionName : nameInput.trim();
     const saved = useCalcLibraryStore.getState().saveReaction({
@@ -318,31 +392,48 @@ export function GibsonPage(): JSX.Element {
       dnaVolume,
     });
     setEditingId(saved.id);
-    setBaseline({
-      vector: { ...vector },
-      fragments: fragments.map((row) => ({ ...row })),
-      totalVolume,
-      dnaVolume,
-    });
     setDialog('none');
     showToast({
       message: T('gp.calc.savedAsNew', `已另存为新记录「${saved.name}」`, `Saved as a new record “${saved.name}”`),
     });
   };
 
-  /** 载入一条历史记录到表单（保存时仍会新建，不覆盖） */
+  /** 新建：从未保存过历史记录时二次确认 */
+  const startNew = (): void => {
+    const reset = (): void => {
+      const fresh = freshDefaultConfig();
+      setVector(fresh.vector);
+      setFragments(fresh.fragments);
+      setTotalVolume(fresh.totalVolume);
+      setDnaVolume(fresh.dnaVolume);
+      setEditingId(null);
+      setDialog('none');
+      setNameInput('');
+    };
+    if (editingId === null) {
+      openConfirm({
+        title: T('gp.calc.newTitle', '新建体系', 'New setup'),
+        body: T(
+          'gp.calc.newBody',
+          '当前体系还没有保存到历史记录，新建后已填写的内容会清空。确定要新建吗？',
+          'This setup has not been saved yet. Creating a new one will clear your inputs. Continue?',
+        ),
+        confirmLabel: T('gp.calc.newConfirm', '新建', 'New'),
+        destructive: true,
+        onConfirm: reset,
+      });
+      return;
+    }
+    reset();
+  };
+
+  /** 载入一条历史记录到表单（保存会覆盖该记录，另存为会新建） */
   const loadReaction = (record: SavedReaction): void => {
     setVector({ ...record.vector });
     setFragments(record.fragments.map((row) => ({ ...row })));
     setTotalVolume(record.totalVolume);
     setDnaVolume(record.dnaVolume);
     setEditingId(record.id);
-    setBaseline({
-      vector: { ...record.vector },
-      fragments: record.fragments.map((row) => ({ ...row })),
-      totalVolume: record.totalVolume,
-      dnaVolume: record.dnaVolume,
-    });
     setDialog('none');
     showToast({
       message: T('gp.gibson.loaded', `已载入「${record.name}」`, `Loaded “${record.name}”`),
@@ -658,17 +749,21 @@ export function GibsonPage(): JSX.Element {
             )}
           </Typography>
 
-          <Box sx={{ display: 'flex', gap: 1, mt: 1.25 }}>
-            <Button variant="contained" disableElevation onClick={openApply} sx={{ flex: '1 1 auto' }}>
-              {T('gp.gibson.apply', '应用', 'Apply')}
-            </Button>
+          <Box sx={{ mt: 1.25 }}>
+            <CalcActionBar
+              canSave={result.valid}
+              canSaveAs={editingId !== null}
+              onNew={startNew}
+              onSave={saveCurrent}
+              onSaveAs={openApply}
+            />
           </Box>
           {editingName !== null && (
             <Typography sx={{ fontSize: 10.5, color: p.sub, mt: 0.75, lineHeight: 1.5 }}>
               {T(
                 'gp.gibson.editingHint',
-                `已载入「${editingName}」；保存会新建一条记录，不会覆盖原记录。`,
-                `Loaded “${editingName}”; saving creates a new record and never overwrites it.`,
+                `已载入「${editingName}」；保存会覆盖该记录，另存为会新建记录。`,
+                `Loaded “${editingName}”; Save overwrites it, Save as creates a new record.`,
               )}
             </Typography>
           )}
@@ -765,9 +860,9 @@ export function GibsonPage(): JSX.Element {
         </Box>
       </Box>
 
-      {/* 应用：命名后存档（覆盖 / 新建） */}
+      {/* 另存为：命名后新建一条记录 */}
       <Dialog open={dialog === 'apply'} onClose={() => setDialog('none')} fullWidth maxWidth="xs">
-        <DialogTitle>{T('gp.gibson.applyTitle', '应用反应体系', 'Apply reaction')}</DialogTitle>
+        <DialogTitle>{T('gp.calc.saveAsTitle', '另存为新记录', 'Save as new record')}</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus

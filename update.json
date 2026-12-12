@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.5.1",
+      "tag": "v2.5.1",
+      "body": "### 计算器\n- 底部按钮统一为「新建 / 保存 / 另存为」：保存覆盖当前历史记录（没有则新建），另存为仅在载入历史记录后可用，全新体系点新建会先二次确认。\n- 离开计算器再回来会恢复上次填写的内容与正在编辑的记录，不再弹出未保存确认。\n\n### 工具页\n- 酶切分析等所有工具切换到其他页面再回来时保持上次浏览状态；只有打开新序列时才重新初始化。\n\n### 文件页\n- 默认显示「查看所有文件」入口与最近打开的 20 个文件；点入口进入 Download/GenePocket 的文件夹浏览，面包屑可返回最近列表。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.5.1",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.5.1/GenePocket-2.5.1.apk",
+      "bodyEn": "### Calculators\n\n- The bottom bar is now \"New / Save / Save as\": Save overwrites the current history record (or creates one), Save as is only available after loading a history record, and New asks for confirmation first when the setup has never been saved.\n- Leaving and returning restores your last inputs and the record being edited; the unsaved-changes prompt is gone.\n\n### Tools\n\n- Enzyme analysis and every other tool keep their last browsing state when you switch pages and come back; they only reset when a new sequence is opened.\n\n### Files Page\n\n- The page now opens with a \"View all files\" entry plus the 20 most recently opened files; tapping the entry browses folders under `Download/GenePocket`, and the breadcrumb returns to the recent list."
+    },
+    {
       "version": "2.5.0",
       "tag": "v2.5.0",
       "body": "### 文件页\n- 修复刷新一直转圈、同步很慢的问题：磁盘同步被重复触发（每次界面重绘都会重新开始扫描），现在只在进入文件页、回到前台和点刷新时执行一次。\n- 读取文件列表时不再顺带把所有序列原文件从数据库里读一遍；导入、重命名、删除后直接用内存中的列表更新，文件多时明显更快。",

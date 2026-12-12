@@ -1,6 +1,6 @@
 # GenePocket User Guide
 
-**Version 2.5.0 | Android 8.0+ | Offline-first | Chinese / English**
+**Version 2.5.1 | Android 8.0+ | Offline-first | Chinese / English**
 
 GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.gb` / `.fasta` / `.dna` files, view sequences, view maps, find restriction sites, design primers, and compare sequencing results against a reference plasmid. It is designed for the "standing at the bench with a pipette in hand" scenario: one-handed portrait use, large buttons, usable without a network.
 
@@ -34,7 +34,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 1.2 Installation and Upgrade
 
-1. Download `GenePocket-2.5.0.apk` and tap to install;
+1. Download `GenePocket-2.5.1.apk` and tap to install;
 2. On first install you must allow "Install unknown apps" (the normal prompt for a self-signed APK);
 3. Installing over an existing version upgrades it, keeping your files and settings; downgrading requires uninstalling first;
 4. After that you can get new versions directly in the app under "Settings → Check for updates" (see 1.4).
@@ -50,7 +50,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 - **Automatic check**: each time you enter the app, one silent query runs in the background. When a new version is found, only a red dot appears on the top-right corner of the bottom "Settings" icon, without interrupting what you are doing; a failed check shows nothing.
 - **Manual check**: Settings → Help & About → Check for updates. If you are already up to date, the current version is shown; if the check fails, a network problem message is shown with a one-tap link to GitHub Releases.
-- **Release notes**: the dialog lists all release notes in ascending version order, covering "everything after the current version up to and including the latest version". For example, going from 2.3.0 to 2.5.0 lists the release notes of 2.3.1, 2.3.2 ... 2.5.0 all at once.
+- **Release notes**: the dialog lists all release notes in ascending version order, covering "everything after the current version up to and including the latest version". For example, going from 2.3.0 to 2.5.1 lists the release notes of 2.3.1, 2.3.2 ... 2.5.1 all at once.
 - **Download**: tapping "Download APK" prefers the direct APK link of the latest version; if that version has no APK asset, it falls back to the Release page.
 - **Data and fallback source**: update checks only read the public GitHub Release API; when GitHub is unavailable, it automatically switches to `update.json` on jsDelivr. No local files or sequences are ever sent.
 
@@ -99,6 +99,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 3.3 File List
 
+- By default the page shows a "View all files" entry and the 20 most recently opened files; tap "View all files" to browse the folders under `Download/GenePocket`, and tap "Recent" on the left of the breadcrumb to return.
 - Each row shows: file name, length, topology (circular / linear), **file size** (B / KB / MB), last opened time, real path.
 - You can search file names at top right; you can also create folders and copy / cut (move) files.
 - The "Sort" button at top right sorts by **name, type (extension), modified time or size**; tapping the same field again flips between ascending and descending (name and type default to A→Z, modified time to newest first and size to largest first); the active field is checked and shows ↑ / ↓, and the choice is remembered for next time. Folders always stay on top, sorted by name.
@@ -313,6 +314,7 @@ Card descriptions:
 - You can customize which enzymes count as "common enzymes": Settings → Enzyme library data management → open an enzyme, and the star to the right of its name is the common-enzyme marker; marked enzymes show a star in the library list, and "Restore defaults" is available above the list. "Import / Export" is available to the right of the common-enzyme hint line: the CSV has one enzyme name per line (the default export is the current list, and importing replaces it entirely); "Export" goes through the system share sheet (file name `common_enzymes.csv`), which file managers, WeChat, cloud drives and other recipients can save; the "current enzyme pool" filter also offers "Common enzymes" to list only the starred names.
 
 - The Golden Gate list only affects the Golden Gate filter preset and never changes the IIS filter; marks are only available for type IIS enzymes, and users who have not customized the list automatically follow built-in updates.
+- Leaving enzyme analysis (switching tabs or going back to the tools list) and returning keeps the previous filters, search and scroll position; only opening a new sequence resets it. Other tools on the tools page keep their last state the same way.
 
 ### 6.2 Ligation Calculator (Gibson / T4 DNA Ligase)
 
@@ -325,8 +327,8 @@ Enter the mass concentration (ng/µL), number of bases (bp) and molar ratio of e
 - "Copy" copies the whole pipetting recipe (components + volumes + Master Mix / water) as plain text that can be pasted straight into your lab notes.
 - You do not have to copy base counts by hand: select a range on the sequence page → long-press → tap "Save as selection N" in the menu, and the app counts and stores the number of bases automatically. Back in the calculator, these selections are listed below each component; tap one to fill that row's base count; the vector row also offers "Use full plasmid length N bp", and the current selection can be used with "Use current selection N bp".
 - Clearing selections: when you no longer need the selection, tap "Clear selection" in the calculator to clear both the highlight on the sequence page and the selection.
-- Saving a reaction system: after filling it in, tap "Apply" below the "Reaction system" card, give the system a name (empty means "New reaction N"), and it is archived; tap the history icon at top right to view saved systems (gray when there are none, blue when there are records). **Long-press for 500 ms** on a history record to enter multi-select: tap to check, select all / deselect all, batch delete and rename a single record; when not in multi-select, tapping an entry still loads it.
-- History: check items in the list to batch delete, or rename them; tapping a record loads it into the form for editing, and tapping "Apply" again after changes creates a **new record while keeping the original** (it is never overwritten). History is saved globally and does not change with the opened sequence; the data is stored in the app's persistent directory at `Android/data/cn.genepocket.app/files/saved-reactions.json`, which system cache cleaning does not touch.
+- The bottom bar has three buttons, "New / Save / Save as": **Save** overwrites the history record currently being edited, or creates one if there is none; **Save as** is only enabled after loading a history record (grayed out for a brand-new setup) and creates a new record while keeping the original; **New** clears the form and asks for confirmation first when the current setup has never been saved.
+- **Long-press for 500 ms** on a history record to enter multi-select: tap to check, select all / deselect all, batch delete and rename a single record; when not in multi-select, tapping an entry still loads it. After loading a record, **Save** overwrites it and **Save as** creates a new one. History is saved globally and does not change with the opened sequence; the data is stored in the app's persistent directory at `Android/data/cn.genepocket.app/files/saved-reactions.json`, which system cache cleaning does not touch.
 
 ### 6.3 DpnI Amount Calculator
 
@@ -337,8 +339,8 @@ Enter the template DNA concentration (ng/µL) and volume (µL), then choose an e
 - Formulas:
   - Method one: `template mass (µg) = concentration (ng/µL) × volume (µL) ÷ 1000`; `enzyme amount needed (U) = template mass × enzyme-to-DNA ratio (U/µg)`; `added volume (µL) = enzyme amount needed ÷ enzyme concentration (U/µL)`.
   - Method two: `added volume (µL) = template mass (µg) × addition ratio (µL/µg)`.
-- "Apply" saves to history; every save creates a new record and never overwrites an existing one. History records can be loaded for editing, renamed and batch deleted. Data is stored in `Android/data/cn.genepocket.app/files/saved-calculations.json`, and records are saved globally, do not change with the opened sequence, and are not removed by system cache cleaning.
-- In all three calculators (ligation, DpnI, restriction digest), switching sections, tapping back or pressing the Android back key with unsaved changes first shows a confirmation dialog and only leaves after you confirm.
+- The bottom "New / Save / Save as" buttons work the same as in the ligation calculator: Save overwrites the current record (or creates one), Save as is only enabled after loading a history record, and New asks for confirmation for a never-saved setup. History records can be loaded for editing, renamed and batch deleted. Data is stored in `Android/data/cn.genepocket.app/files/saved-calculations.json`, and records are saved globally, do not change with the opened sequence, and are not removed by system cache cleaning.
+- Leaving and returning restores your last inputs; the old "unsaved settings" confirmation no longer appears.
 
 ### 6.4 Restriction Digest Calculator
 
@@ -351,7 +353,7 @@ Results are listed as "template DNA + 10× Buffer + each enzyme + ddH2O to top u
 
 - Commercial enzyme storage buffers contain 50% glycerol, and the glycerol percentage is shown in the results; above 5% a star-activity risk warning appears, which you can use to reduce enzyme amounts or scale up the system.
 - If DNA / Buffer / enzymes together exceed the total volume, an adjustment hint appears, and water is never shown as a negative number.
-- Like the DpnI calculator, it supports "Apply" (a new record each time, never overwriting), loading history for editing, renaming and batch deletion; the save file is also `saved-calculations.json`.
+- Like the DpnI calculator, it uses the "New / Save / Save as" buttons plus history loading, renaming and batch deletion; the save file is also `saved-calculations.json`.
 
 ### 6.5 Methylation Site Prediction
 

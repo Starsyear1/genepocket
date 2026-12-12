@@ -20,6 +20,7 @@ import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutli
 import FolderIcon from '@mui/icons-material/Folder';
 import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import HomeIcon from '@mui/icons-material/Home';
+import HistoryIcon from '@mui/icons-material/History';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -229,6 +230,8 @@ export function FilesPage(): JSX.Element {
   /** 手动刷新计数：+1 触发一次磁盘重扫 */
   const [refreshTick, setRefreshTick] = useState(0);
   const [syncing, setSyncing] = useState(false);
+  /** 'recent' = 最近打开（默认）；'all' = Download/GenePocket 全部文件 */
+  const [view, setView] = useState<'recent' | 'all'>('recent');
   const [addOpen, setAddOpen] = useState(false);
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null);
   const [renameTarget, setRenameTarget] = useState<ActionTarget | null>(null);
@@ -275,6 +278,9 @@ export function FilesPage(): JSX.Element {
       q.length === 0 ? allFiles : allFiles.filter((item) => item.entry.name.toLowerCase().includes(q));
     return [...list].sort((a, b) => factor * compareFileEntries(a.entry, b.entry, fileSort.key));
   }, [allFiles, query, fileSort]);
+
+  /** 最近打开的 20 个文件（不受所在文件夹影响） */
+  const recentFiles = useMemo(() => allFiles.slice(0, 20), [allFiles]);
 
   // 排序偏好写回本地，重启后保持
   useEffect(() => {
@@ -1319,6 +1325,16 @@ export function FilesPage(): JSX.Element {
       }}
     >
       <ButtonBase
+        onClick={() => setView('recent')}
+        sx={{ minHeight: 32, px: 0.75, borderRadius: '8px', gap: 0.5 }}
+      >
+        <HistoryIcon sx={{ fontSize: 16, color: tokens.text.secondary }} />
+        <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
+          {T('files.recent', '最近打开', 'Recent')}
+        </Typography>
+      </ButtonBase>
+      <ChevronRightIcon sx={{ fontSize: 14, color: tokens.text.secondary }} />
+      <ButtonBase
         onClick={() => setCurrentFolder(null)}
         sx={{ minHeight: 32, px: 0.75, borderRadius: '8px', gap: 0.5 }}
       >
@@ -1676,7 +1692,7 @@ export function FilesPage(): JSX.Element {
         })}
       </Menu>
 
-      {breadcrumb()}
+      {view === 'all' && breadcrumb()}
 
       <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', pb: `${clipboard === null ? 8 : 72}px` }}>
         {query.trim().length > 0 ? (
@@ -1687,6 +1703,62 @@ export function FilesPage(): JSX.Element {
           ) : (
             searchResults.map((item) => renderFileRow(item))
           )
+        ) : view === 'recent' ? (
+          <>
+            <Box
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setCurrentFolder(null);
+                setView('all');
+              }}
+              sx={rowSx}
+            >
+              <FolderOpenIcon sx={{ color: tokens.primary }} />
+              <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                <Typography sx={{ fontSize: 15, fontWeight: 700 }}>
+                  {T('files.viewAll', '查看所有文件', 'View all files')}
+                </Typography>
+                <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary }}>
+                  {T(
+                    'files.viewAllMeta',
+                    `${allFiles.length} 个文件 · ${folders.length} 个文件夹`,
+                    `${allFiles.length} files · ${folders.length} folders`,
+                  )}
+                </Typography>
+              </Box>
+              <ChevronRightIcon sx={{ color: tokens.text.secondary, mr: 1 }} />
+            </Box>
+            <Typography
+              sx={{
+                px: 1.5,
+                pt: 2,
+                pb: 0.75,
+                fontSize: 12,
+                fontWeight: 700,
+                color: tokens.text.secondary,
+              }}
+            >
+              {T('files.recentTitle', '最近打开', 'Recently opened')}
+            </Typography>
+            {recentFiles.length === 0 ? (
+              <Box sx={{ pt: 2 }}>
+                <EmptyState
+                  icon={<HistoryIcon />}
+                  title={T('files.recentEmpty', '还没有打开过文件', 'No recently opened files')}
+                  message={T(
+                    'files.recentEmptyBody',
+                    '点击上方「查看所有文件」浏览 Download/GenePocket，或直接导入序列。',
+                    'Tap “View all files” to browse Download/GenePocket, or import a sequence.',
+                  )}
+                  actionLabel={T('files.import', '导入序列', 'Import sequence')}
+                  onAction={() => void pickFile()}
+                />
+              </Box>
+            ) : (
+              recentFiles.map((item) => renderFileRow(item))
+            )}
+          </>
         ) : currentFolders.length === 0 && currentFiles.length === 0 ? (
           <Box sx={{ pt: 4 }}>
             <EmptyState

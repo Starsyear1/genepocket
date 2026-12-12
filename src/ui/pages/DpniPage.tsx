@@ -28,11 +28,12 @@ import {
 } from '../../core/dpni';
 import { gpT } from '../../i18n/gp';
 import { useCalcLibraryStore, type SavedCalculation } from '../../store/calcLibraryStore';
+import { loadCalcDraft, saveCalcDraft } from '../../store/calcDraftStore';
 import { useUiStore } from '../../store/uiStore';
-import { useCalcLeaveGuard } from '../hooks/useCalcLeaveGuard';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { gpPalette, type GpPalette } from '../gp/gp';
 import TopBar from '../components/TopBar';
+import { CalcActionBar } from '../components/CalcActionBar';
 import { CalcHistoryDialog } from '../dialogs/CalcHistoryDialog';
 
 interface DpniForm {
@@ -191,6 +192,7 @@ export function DpniPage(): JSX.Element {
   useUiStore((s) => s.language);
   const back = useUiStore((s) => s.back);
   const showToast = useUiStore((s) => s.showToast);
+  const openConfirm = useUiStore((s) => s.openConfirm);
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const calculations = useCalcLibraryStore((s) => s.calculations);
@@ -200,18 +202,21 @@ export function DpniPage(): JSX.Element {
     [calculations],
   );
 
-  const [form, setForm] = useState<DpniForm>({ ...DEFAULT_FORM });
-  const [baseline, setBaseline] = useState<DpniForm>({ ...DEFAULT_FORM });
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<DpniForm>(() => {
+    const draft = loadCalcDraft<Record<string, unknown>>('dpni');
+    return draft === null ? { ...DEFAULT_FORM } : parseForm(draft.payload);
+  });
+  const [editingId, setEditingId] = useState<string | null>(
+    () => loadCalcDraft<Record<string, unknown>>('dpni')?.editingId ?? null,
+  );
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [applyOpen, setApplyOpen] = useState(false);
+  const [saveAsOpen, setSaveAsOpen] = useState(false);
   const [nameInput, setNameInput] = useState('');
 
-  const dirty = useMemo(
-    () => (Object.keys(form) as (keyof DpniForm)[]).some((key) => form[key] !== baseline[key]),
-    [baseline, form],
-  );
-  useCalcLeaveGuard(dirty);
+  // 离开页面再回来时恢复上一次填写的内容
+  useEffect(() => {
+    saveCalcDraft('dpni', form, editingId);
+  }, [form, editingId]);
 
   useEffect(() => {
     void ensureLoaded();
@@ -232,19 +237,57 @@ export function DpniPage(): JSX.Element {
 
   const result = useMemo(() => computeDpni(formToInput(form)), [form]);
 
-  const openApply = (): void => {
+  const openSaveAs = (): void => {
     if (!result.valid) {
       showToast({
         message: T('gp.dpni.fillFirst', '请先填写完整的模板与酶量参数', 'Fill in template and enzyme parameters first'),
       });
       return;
     }
-    setNameInput(`${T('gp.dpni.defaultName', 'DpnI 计算', 'DpnI calc')} ${records.length + 1}`);
-    setApplyOpen(true);
+    if (editingId === null) {
+      return;
+    }
+    const current = records.find((record) => record.id === editingId);
+    setNameInput(
+      current === undefined
+        ? `${T('gp.dpni.defaultName', 'DpnI 计算', 'DpnI calc')} ${records.length + 1}`
+        : `${current.name}${T('gp.calc.copySuffix', ' 副本', ' copy')}`,
+    );
+    setSaveAsOpen(true);
   };
 
-  /** 保存一律新建记录，绝不覆盖已有历史 */
-  const confirmApply = (): void => {
+  /** 保存：有当前历史记录时覆盖，否则新建一条 */
+  const saveCurrent = (): void => {
+    if (!result.valid) {
+      showToast({
+        message: T('gp.dpni.fillFirst', '请先填写完整的模板与酶量参数', 'Fill in template and enzyme parameters first'),
+      });
+      return;
+    }
+    const payload = { ...form };
+    const existing = useCalcLibraryStore
+      .getState()
+      .calculations.find((record) => record.id === editingId && record.kind === 'dpni');
+    if (existing !== undefined) {
+      useCalcLibraryStore.getState().saveCalculation({
+        id: existing.id,
+        kind: 'dpni',
+        name: existing.name,
+        payload,
+      });
+      showToast({
+        message: T('gp.calc.saved', `已保存「${existing.name}」`, `Saved “${existing.name}”`),
+      });
+      return;
+    }
+    const name = `${T('gp.dpni.defaultName', 'DpnI 计算', 'DpnI calc')} ${records.length + 1}`;
+    const saved = useCalcLibraryStore.getState().saveCalculation({ kind: 'dpni', name, payload });
+    setEditingId(saved.id);
+    showToast({ message: T('gp.calc.saved', `已保存「${saved.name}」`, `Saved “${saved.name}”`) });
+  };
+
+  /** 另存为：新建一条历史记录 */
+  const confirmSaveAs = (): void => {
     const name = nameInput.trim();
     if (name === '') {
       return;
@@ -255,17 +298,40 @@ export function DpniPage(): JSX.Element {
       payload: { ...form },
     });
     setEditingId(saved.id);
-    setBaseline({ ...form });
-    setApplyOpen(false);
+    setSaveAsOpen(false);
     showToast({
       message: T('gp.calc.savedAsNew', `已另存为新记录「${saved.name}」`, `Saved as a new record “${saved.name}”`),
     });
   };
 
+  /** 新建：从未保存过历史记录时二次确认 */
+  const startNew = (): void => {
+    const reset = (): void => {
+      setForm({ ...DEFAULT_FORM });
+      setEditingId(null);
+      setSaveAsOpen(false);
+      setNameInput('');
+    };
+    if (editingId === null) {
+      openConfirm({
+        title: T('gp.calc.newTitle', '新建体系', 'New setup'),
+        body: T(
+          'gp.calc.newBody',
+          '当前体系还没有保存到历史记录，新建后已填写的内容会清空。确定要新建吗？',
+          'This setup has not been saved yet. Creating a new one will clear your inputs. Continue?',
+        ),
+        confirmLabel: T('gp.calc.newConfirm', '新建', 'New'),
+        destructive: true,
+        onConfirm: reset,
+      });
+      return;
+    }
+    reset();
+  };
+
   const loadRecord = (record: SavedCalculation): void => {
     const next = parseForm(record.payload);
     setForm(next);
-    setBaseline(next);
     setEditingId(record.id);
     setHistoryOpen(false);
     showToast({ message: T('gp.calc.loaded', `已载入「${record.name}」`, `Loaded "${record.name}"`) });
@@ -442,16 +508,13 @@ export function DpniPage(): JSX.Element {
           </Typography>
         </Box>
 
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button
-            variant="contained"
-            onClick={openApply}
-            disabled={!result.valid}
-            sx={{ flex: '1 1 0', height: 42, borderRadius: '10px', fontWeight: 700 }}
-          >
-            {T('gp.calc.apply', '应用', 'Apply')}
-          </Button>
-        </Box>
+        <CalcActionBar
+          canSave={result.valid}
+          canSaveAs={editingId !== null}
+          onNew={startNew}
+          onSave={saveCurrent}
+          onSaveAs={openSaveAs}
+        />
       </Box>
 
       <CalcHistoryDialog
@@ -469,8 +532,8 @@ export function DpniPage(): JSX.Element {
         }}
       />
 
-      <Dialog open={applyOpen} onClose={() => setApplyOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>{T('gp.calc.nameTitle', '保存记录', 'Save record')}</DialogTitle>
+      <Dialog open={saveAsOpen} onClose={() => setSaveAsOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>{T('gp.calc.saveAsTitle', '另存为新记录', 'Save as new record')}</DialogTitle>
         <DialogContent>
           <TextField
             autoFocus
@@ -487,11 +550,11 @@ export function DpniPage(): JSX.Element {
           </Typography>
         </DialogContent>
         <DialogActions sx={{ px: 2, pb: 2 }}>
-          <Button color="inherit" onClick={() => setApplyOpen(false)}>
+          <Button color="inherit" onClick={() => setSaveAsOpen(false)}>
             {T('gp.common.cancel', '取消', 'Cancel')}
           </Button>
-          <Button variant="contained" onClick={confirmApply} disabled={nameInput.trim() === ''}>
-            {T('gp.common.save', '保存', 'Save')}
+          <Button variant="contained" onClick={confirmSaveAs} disabled={nameInput.trim() === ''}>
+            {T('gp.calc.saveAs', '另存为', 'Save as')}
           </Button>
         </DialogActions>
       </Dialog>
