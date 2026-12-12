@@ -5,8 +5,10 @@
  * 通用引物只作为应用内注释来源，不写入 GenBank；改名 / 删除会同步所有文件。
  */
 import AddIcon from '@mui/icons-material/Add';
+import CheckIcon from '@mui/icons-material/Check';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import SortIcon from '@mui/icons-material/Sort';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -16,9 +18,13 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { normalizePrimerSequence } from '../../core/primerLibrary';
 import { gpT } from '../../i18n/gp';
@@ -31,12 +37,56 @@ import {
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
+import type { UniversalPrimerEntry } from '../../types';
 import BottomSheet from '../components/BottomSheet';
 import { pickPrimerWorkbook } from '../primerFileActions';
 
 export interface UniversalPrimerManagerSheetProps {
   open: boolean;
   onClose: () => void;
+}
+
+/** 通用引物排序字段：名称 / 修改时间 */
+type UniversalSortKey = 'name' | 'mtime';
+type UniversalSortDir = 'asc' | 'desc';
+
+const UNIVERSAL_SORT_STORAGE_KEY = 'gp.universalPrimerSort.v1';
+const UNIVERSAL_SORT_KEYS: readonly UniversalSortKey[] = ['name', 'mtime'];
+const DEFAULT_UNIVERSAL_SORT: { key: UniversalSortKey; dir: UniversalSortDir } = {
+  key: 'mtime',
+  dir: 'desc',
+};
+
+function loadUniversalSort(): { key: UniversalSortKey; dir: UniversalSortDir } {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return DEFAULT_UNIVERSAL_SORT;
+    }
+    const raw = localStorage.getItem(UNIVERSAL_SORT_STORAGE_KEY);
+    if (raw === null) {
+      return DEFAULT_UNIVERSAL_SORT;
+    }
+    const parsed = JSON.parse(raw) as { key?: unknown; dir?: unknown };
+    if (
+      typeof parsed.key === 'string' &&
+      UNIVERSAL_SORT_KEYS.includes(parsed.key as UniversalSortKey) &&
+      (parsed.dir === 'asc' || parsed.dir === 'desc')
+    ) {
+      return { key: parsed.key as UniversalSortKey, dir: parsed.dir };
+    }
+  } catch {
+    // 偏好损坏时回退默认排序
+  }
+  return DEFAULT_UNIVERSAL_SORT;
+}
+
+function comparePrimerName(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** 条目修改时间：旧数据没有该字段时回退 0 */
+function universalEntryTime(entry: UniversalPrimerEntry): number {
+  return entry.updatedAt ?? 0;
 }
 
 export function UniversalPrimerManagerSheet(
@@ -56,6 +106,9 @@ export function UniversalPrimerManagerSheet(
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const [expanded, setExpanded] = useState<string | null>(libraries[0]?.id ?? null);
+  /** 列表排序（本地持久化，默认按修改时间从新到旧） */
+  const [sort, setSort] = useState(loadUniversalSort);
+  const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [importOpen, setImportOpen] = useState(false);
   const [importName, setImportName] = useState('');
@@ -68,6 +121,39 @@ export function UniversalPrimerManagerSheet(
   const [batchOpen, setBatchOpen] = useState(false);
   const [prefix, setPrefix] = useState('Primer');
   const [libraryRename, setLibraryRename] = useState<{ id: string; name: string } | null>(null);
+
+  /** 每个库的条目按当前排序规则排好序（只影响渲染顺序） */
+  const sortedEntries = useMemo(() => {
+    const factor = sort.dir === 'asc' ? 1 : -1;
+    const map = new Map<string, UniversalPrimerEntry[]>();
+    for (const library of libraries) {
+      map.set(
+        library.id,
+        [...library.entries].sort((a, b) =>
+          sort.key === 'name'
+            ? factor * comparePrimerName(a.name, b.name)
+            : factor * (universalEntryTime(a) - universalEntryTime(b)),
+        ),
+      );
+    }
+    return map;
+  }, [libraries, sort]);
+
+  // 排序偏好写回本地，重启后保持
+  useEffect(() => {
+    try {
+      localStorage.setItem(UNIVERSAL_SORT_STORAGE_KEY, JSON.stringify(sort));
+    } catch {
+      // 存储不可用时只在本次会话内生效
+    }
+  }, [sort]);
+
+  const sortLabel = (key: UniversalSortKey): string => {
+    if (key === 'name') {
+      return T('primerLib.sort.name', '名称', 'Name');
+    }
+    return T('primerLib.sort.mtime', '修改时间', 'Modified');
+  };
 
   const runImport = async (): Promise<void> => {
     const name = importName.trim();
@@ -178,15 +264,55 @@ export function UniversalPrimerManagerSheet(
           )}
         </Typography>
 
-        <Button
-          variant="contained"
-          fullWidth
-          startIcon={<UploadFileIcon />}
-          onClick={() => setImportOpen(true)}
-          sx={{ mb: 1 }}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+          <Button
+            variant="contained"
+            startIcon={<UploadFileIcon />}
+            onClick={() => setImportOpen(true)}
+            sx={{ flex: '1 1 auto' }}
+          >
+            {T('gp.uniLib.import', '导入通用引物库', 'Import universal library')}
+          </Button>
+          <IconButton
+            aria-label={T('primerLib.sort', '排序', 'Sort')}
+            onClick={(event) => setSortAnchor(event.currentTarget)}
+          >
+            <SortIcon />
+          </IconButton>
+        </Box>
+
+        <Menu
+          anchorEl={sortAnchor}
+          open={sortAnchor !== null}
+          onClose={() => setSortAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         >
-          {T('gp.uniLib.import', '导入通用引物库', 'Import universal library')}
-        </Button>
+          {UNIVERSAL_SORT_KEYS.map((key) => {
+            const active = sort.key === key;
+            return (
+              <MenuItem
+                key={key}
+                selected={active}
+                onClick={() => {
+                  setSort((prev) =>
+                    prev.key === key
+                      ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+                      : { key, dir: key === 'name' ? 'asc' : 'desc' },
+                  );
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 26 }}>
+                  {active ? <CheckIcon fontSize="small" /> : null}
+                </ListItemIcon>
+                <Typography sx={{ fontSize: 13.5 }}>
+                  {sortLabel(key)}
+                  {active ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}
+                </Typography>
+              </MenuItem>
+            );
+          })}
+        </Menu>
 
         {libraries.length === 0 && (
           <Typography sx={{ p: 2, fontSize: 12, color: tokens.text.secondary, textAlign: 'center' }}>
@@ -304,7 +430,7 @@ export function UniversalPrimerManagerSheet(
                       </Box>
                     )}
                     <Box sx={{ maxHeight: '30vh', overflowY: 'auto' }}>
-                      {library.entries.map((entry, index) => (
+                      {(sortedEntries.get(library.id) ?? library.entries).map((entry, index) => (
                         <Box
                           key={entry.id}
                           sx={{

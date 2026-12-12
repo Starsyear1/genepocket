@@ -4,7 +4,9 @@
  * 自动收录所有已保存序列里的引物，库内只读：不能新建、编辑、重命名或删除。
  * 条目可查看全部来源文件与结合位置，选择后跳转到对应序列视图。
  */
+import CheckIcon from '@mui/icons-material/Check';
 import DownloadIcon from '@mui/icons-material/Download';
+import SortIcon from '@mui/icons-material/Sort';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
@@ -13,6 +15,10 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useState } from 'react';
@@ -47,6 +53,46 @@ interface JumpTarget {
   name: string;
 }
 
+/** 引物库排序字段：名称 / 修改时间 */
+type PrimerSortKey = 'name' | 'mtime';
+type PrimerSortDir = 'asc' | 'desc';
+
+const PRIMER_SORT_STORAGE_KEY = 'gp.primerLibrarySort.v1';
+const PRIMER_SORT_KEYS: readonly PrimerSortKey[] = ['name', 'mtime'];
+const DEFAULT_PRIMER_SORT: { key: PrimerSortKey; dir: PrimerSortDir } = { key: 'mtime', dir: 'desc' };
+
+function loadPrimerSort(): { key: PrimerSortKey; dir: PrimerSortDir } {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return DEFAULT_PRIMER_SORT;
+    }
+    const raw = localStorage.getItem(PRIMER_SORT_STORAGE_KEY);
+    if (raw === null) {
+      return DEFAULT_PRIMER_SORT;
+    }
+    const parsed = JSON.parse(raw) as { key?: unknown; dir?: unknown };
+    if (
+      typeof parsed.key === 'string' &&
+      PRIMER_SORT_KEYS.includes(parsed.key as PrimerSortKey) &&
+      (parsed.dir === 'asc' || parsed.dir === 'desc')
+    ) {
+      return { key: parsed.key as PrimerSortKey, dir: parsed.dir };
+    }
+  } catch {
+    // 偏好损坏时回退默认排序
+  }
+  return DEFAULT_PRIMER_SORT;
+}
+
+function comparePrimerName(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** 条目修改时间：手动编辑时间优先，缺失时回退 0 */
+function primerEntryTime(entry: PrimerLibraryEntry): number {
+  return entry.manualCreatedAt ?? entry.createdAt ?? 0;
+}
+
 export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
@@ -58,6 +104,9 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
   const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
 
   const [query, setQuery] = useState('');
+  /** 列表排序（本地持久化，默认按修改时间从新到旧） */
+  const [sort, setSort] = useState(loadPrimerSort);
+  const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [scanning, setScanning] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -97,6 +146,32 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
         entry.name.toLowerCase().includes(q) || entry.sequence.toLowerCase().includes(q),
     );
   }, [entries, query]);
+
+  /** 排序只影响渲染顺序，选中 / 批量操作仍基于过滤后的集合 */
+  const visible = useMemo(() => {
+    const factor = sort.dir === 'asc' ? 1 : -1;
+    return [...filtered].sort((a, b) =>
+      sort.key === 'name'
+        ? factor * comparePrimerName(a.name, b.name)
+        : factor * (primerEntryTime(a) - primerEntryTime(b)),
+    );
+  }, [filtered, sort]);
+
+  // 排序偏好写回本地，重启后保持
+  useEffect(() => {
+    try {
+      localStorage.setItem(PRIMER_SORT_STORAGE_KEY, JSON.stringify(sort));
+    } catch {
+      // 存储不可用时只在本次会话内生效
+    }
+  }, [sort]);
+
+  const sortLabel = (key: PrimerSortKey): string => {
+    if (key === 'name') {
+      return T('primerLib.sort.name', '名称', 'Name');
+    }
+    return T('primerLib.sort.mtime', '修改时间', 'Modified');
+  };
 
   const allSelected = filtered.length > 0 && filtered.every((entry) => selected.has(entry.id));
 
@@ -251,14 +326,54 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
           </Button>
         </Box>
 
-        <TextField
-          size="small"
-          fullWidth
-          placeholder={T('gp.primerLib.search', '搜索名称或序列…', 'Search name or sequence…')}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          sx={{ mb: 1 }}
-        />
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+          <TextField
+            size="small"
+            placeholder={T('gp.primerLib.search', '搜索名称或序列…', 'Search name or sequence…')}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            sx={{ flex: '1 1 auto', minWidth: 0 }}
+          />
+          <IconButton
+            aria-label={T('primerLib.sort', '排序', 'Sort')}
+            onClick={(event) => setSortAnchor(event.currentTarget)}
+          >
+            <SortIcon />
+          </IconButton>
+        </Box>
+
+        <Menu
+          anchorEl={sortAnchor}
+          open={sortAnchor !== null}
+          onClose={() => setSortAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+        >
+          {PRIMER_SORT_KEYS.map((key) => {
+            const active = sort.key === key;
+            return (
+              <MenuItem
+                key={key}
+                selected={active}
+                onClick={() => {
+                  setSort((prev) =>
+                    prev.key === key
+                      ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+                      : { key, dir: key === 'name' ? 'asc' : 'desc' },
+                  );
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 26 }}>
+                  {active ? <CheckIcon fontSize="small" /> : null}
+                </ListItemIcon>
+                <Typography sx={{ fontSize: 13.5 }}>
+                  {sortLabel(key)}
+                  {active ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}
+                </Typography>
+              </MenuItem>
+            );
+          })}
+        </Menu>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
           <Checkbox
@@ -292,7 +407,7 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
               {T('gp.primerLib.empty', '引物库为空', 'Primer library is empty')}
             </Typography>
           )}
-          {filtered.map((entry, index) => (
+          {visible.map((entry, index) => (
             <Box
               key={entry.id}
               sx={{
@@ -302,7 +417,7 @@ export function PrimerLibraryManagerSheet(props: PrimerLibraryManagerSheetProps)
                 px: 1,
                 py: 0.9,
                 borderBottom:
-                  index === filtered.length - 1 ? 'none' : `1px solid ${tokens.border}`,
+                  index === visible.length - 1 ? 'none' : `1px solid ${tokens.border}`,
               }}
             >
               <Checkbox

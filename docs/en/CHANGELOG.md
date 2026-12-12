@@ -26,6 +26,14 @@
 
 - Fixed release notes keeping the previous language after switching the in-app language; they now update immediately without a restart.
 
+### File Management
+
+- Removed the 20-file limit: imported files and files in `Download/GenePocket` are all kept; they are only removed when the app is uninstalled or you delete them.
+
+### Primer Library Sorting
+
+- The primer library and universal primer library can now be sorted by name or modified time, ascending or descending; sorting only changes the display order and does not affect selection or batch actions.
+
 ## 2.4.7
 
 ### User Guide

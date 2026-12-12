@@ -10,14 +10,12 @@ import { describe, expect, it } from 'vitest';
 
 import { createDocSkeleton, createSourceInfo } from '../io/naming';
 import {
-  MAX_RECENT,
   bootStorage,
   clearAlignSession,
   loadAlignSession,
   loadDocument,
   loadRecent,
   loadSettings,
-  pruneRecent,
   putRecent,
   readSourceBytes,
   removeDocument,
@@ -140,8 +138,9 @@ describe('persist：单仓库 + 前缀命名空间', () => {
     expect(kept.tm).toEqual(custom);
   });
 
-  it('pruneRecent 只保留最近 MAX_RECENT 条并连带删除文档', async () => {
-    for (let i = 0; i < MAX_RECENT + 3; i += 1) {
+  it('文件数量不设上限：超过 20 条也不会淘汰旧文件', async () => {
+    const total = 23;
+    for (let i = 0; i < total; i += 1) {
       const { doc } = makeFixture(`f${i}.gb`, 'ATGCATGCATGC');
       await writeDocument({ ...doc, id: `bulk-${i}`, name: `f${i}.gb` });
       await putRecent({
@@ -153,10 +152,10 @@ describe('persist：单仓库 + 前缀命名空间', () => {
         lastOpenedAt: 1_000 + i,
       });
     }
-    const kept = await pruneRecent();
-    expect(kept).toHaveLength(MAX_RECENT);
-    // 最旧 3 条已被删库
-    expect(await loadDocument('bulk-0')).toBeNull();
-    expect(await loadDocument(`bulk-${MAX_RECENT + 2}`)).not.toBeNull();
+    const kept = await loadRecent();
+    expect(kept).toHaveLength(total);
+    // 最旧与最新的文档都还在
+    expect(await loadDocument('bulk-0')).not.toBeNull();
+    expect(await loadDocument(`bulk-${total - 1}`)).not.toBeNull();
   });
 });

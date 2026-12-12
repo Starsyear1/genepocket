@@ -26,9 +26,6 @@ import { DEFAULT_TM_OPTIONS } from '../core/tm';
 const DB_NAME = 'genepocket';
 const STORE_NAME = 'kv';
 
-/** 最近文件上限（PRD F-04） */
-export const MAX_RECENT = 20;
-
 /** 超过 7 天且不在 recent 里的孤儿文档会被清理 */
 const ORPHAN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -465,23 +462,6 @@ export async function removeRecent(docId: DocId): Promise<void> {
   await guarded(() => del(kRecent(docId), db()));
 }
 
-/**
- * 淘汰超出 MAX_RECENT 的最旧记录（连同 documents / files 一起删）。
- * @returns 淘汰后的 recent 列表
- */
-export async function pruneRecent(list?: RecentEntry[]): Promise<RecentEntry[]> {
-  const all = (list ?? (await loadRecent())).sort((a, b) => b.lastOpenedAt - a.lastOpenedAt);
-  const keep = all.slice(0, MAX_RECENT);
-  const drop = all.slice(MAX_RECENT);
-  for (const entry of drop) {
-    await removeDocument(entry.docId);
-    await removeSource(entry.docId, entry.format);
-    await removeRecent(entry.docId);
-    await clearAlignData(entry.docId);
-  }
-  return keep;
-}
-
 // ---------------------------------------------------------------------------
 // documents
 // ---------------------------------------------------------------------------
@@ -630,7 +610,8 @@ export async function bootStorage(): Promise<{
     healed.push(entry);
   }
 
-  const trimmed = await pruneRecent(healed);
+  // 文件不再按固定条数淘汰：只保留读取结果，容量由存储配额控制
+  const trimmed = healed;
 
   // 孤儿清理：documents 里有、recent 里没有、且已过期
   const now = Date.now();

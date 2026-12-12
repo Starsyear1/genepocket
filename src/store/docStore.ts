@@ -36,7 +36,7 @@ import {
   bootStorage,
   clearAlignData,
   loadDocument,
-  pruneRecent,
+  loadRecent,
   putRecent,
   readSourceBytes,
   removeDocument,
@@ -184,6 +184,7 @@ function toRecent(doc: SequenceDoc): RecentEntry {
     topology: doc.topology,
     format: doc.source.format,
     lastOpenedAt: doc.lastOpenedAt,
+    updatedAt: doc.updatedAt,
     byteSize: doc.source.byteSize,
   };
 }
@@ -290,7 +291,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         return { kind: 'error', code: 'toolarge' };
       }
       await putRecent(toRecent(doc));
-      const recent = await pruneRecent();
+      const recent = await loadRecent();
 
       set({
         current: doc,
@@ -333,7 +334,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         return { kind: 'error', code: 'toolarge' };
       }
       await putRecent(toRecent(doc));
-      const recent = await pruneRecent();
+      const recent = await loadRecent();
       set({
         current: doc,
         recent,
@@ -372,7 +373,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       if (doc === null) {
         set({ status: 'error', error: 'err.file.notFound' });
         await removeRecent(docId);
-        set({ recent: await pruneRecent() });
+        set({ recent: await loadRecent() });
         return;
       }
       // 旧版解析规则 → 自动从原始字节重解析（无需删文件重导）
@@ -381,7 +382,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       const opened: SequenceDoc = { ...migrated, lastOpenedAt: now };
       await writeDocument(opened);
       await putRecent(toRecent(opened));
-      const recent = await pruneRecent();
+      const recent = await loadRecent();
       // 恢复该文件的修改历史（跨会话），版本号不一致时按空历史处理
       const history = await loadHistoryCache(opened.id, opened.editSeq ?? 0);
       set({
@@ -769,7 +770,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         return null;
       }
       await putRecent(toRecent(doc));
-      const recent = await pruneRecent();
+      const recent = await loadRecent();
       set({
         current: doc,
         recent,
@@ -830,7 +831,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         return null;
       }
       await putRecent(toRecent(newDoc));
-      const recent = await pruneRecent();
+      const recent = await loadRecent();
       set({ recent });
       usePrimerLibraryStore.getState().ingestDoc(newDoc);
       return newDoc;
@@ -911,7 +912,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     const next: SequenceDoc = { ...target, name: unique, updatedAt: Date.now() };
     await writeDocument(next);
     await putRecent({ ...toRecent(next), name: unique });
-    const recent = await pruneRecent();
+    const recent = await loadRecent();
     set({
       recent,
       current: state.current !== null && state.current.id === docId ? next : state.current,
@@ -931,7 +932,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     }
     await removeRecent(docId);
     usePrimerLibraryStore.getState().removeDocSource(docId);
-    const recent = await pruneRecent();
+    const recent = await loadRecent();
     if (state.current !== null && state.current.id === docId) {
       set({
         current: null,

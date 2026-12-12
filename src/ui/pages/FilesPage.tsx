@@ -8,6 +8,7 @@
  *   并询问是否删除原文件（需要用户先授权该公共文件夹）
  */
 import AddIcon from '@mui/icons-material/Add';
+import CheckIcon from '@mui/icons-material/Check';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CloseIcon from '@mui/icons-material/Close';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -23,6 +24,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
 import SearchIcon from '@mui/icons-material/Search';
 import ShareIcon from '@mui/icons-material/Share';
+import SortIcon from '@mui/icons-material/Sort';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -31,6 +33,7 @@ import Checkbox from '@mui/material/Checkbox';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
+import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -120,6 +123,59 @@ interface ImportInput {
   sourceUri?: string | null;
 }
 
+/** 文件排序字段：名称 / 类型 / 修改时间 / 大小 */
+type FileSortKey = 'name' | 'type' | 'mtime' | 'size';
+type SortDir = 'asc' | 'desc';
+
+const FILES_SORT_STORAGE_KEY = 'gp.filesSort.v1';
+const SORT_KEYS: readonly FileSortKey[] = ['name', 'type', 'mtime', 'size'];
+const DEFAULT_FILE_SORT: { key: FileSortKey; dir: SortDir } = { key: 'mtime', dir: 'desc' };
+
+function loadFileSort(): { key: FileSortKey; dir: SortDir } {
+  try {
+    const raw = localStorage.getItem(FILES_SORT_STORAGE_KEY);
+    if (raw === null) {
+      return DEFAULT_FILE_SORT;
+    }
+    const parsed = JSON.parse(raw) as { key?: unknown; dir?: unknown };
+    if (
+      typeof parsed.key === 'string' &&
+      SORT_KEYS.includes(parsed.key as FileSortKey) &&
+      (parsed.dir === 'asc' || parsed.dir === 'desc')
+    ) {
+      return { key: parsed.key as FileSortKey, dir: parsed.dir };
+    }
+  } catch {
+    // 偏好损坏时回退默认排序
+  }
+  return DEFAULT_FILE_SORT;
+}
+
+/** 文件扩展名（无扩展名归到空串，排在最后） */
+function fileExtOf(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot <= 0 ? '' : name.slice(dot + 1).toLowerCase();
+}
+
+function compareFileName(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+/** 按当前排序规则比较两个文件条目 */
+function compareFileEntries(a: RecentEntry, b: RecentEntry, key: FileSortKey): number {
+  if (key === 'name') {
+    return compareFileName(a.name, b.name);
+  }
+  if (key === 'type') {
+    const byExt = compareFileName(fileExtOf(a.name), fileExtOf(b.name));
+    return byExt !== 0 ? byExt : compareFileName(a.name, b.name);
+  }
+  if (key === 'size') {
+    return (a.byteSize ?? 0) - (b.byteSize ?? 0);
+  }
+  return (a.updatedAt ?? a.lastOpenedAt) - (b.updatedAt ?? b.lastOpenedAt);
+}
+
 /** 文件页 */
 export function FilesPage(): JSX.Element {
   const { resolvedMode } = useThemeMode();
@@ -161,6 +217,9 @@ export function FilesPage(): JSX.Element {
   } | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
+  /** 文件列表排序（本地持久化，默认按修改时间从新到旧） */
+  const [fileSort, setFileSort] = useState(loadFileSort);
+  const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null);
   const [renameTarget, setRenameTarget] = useState<ActionTarget | null>(null);
@@ -194,17 +253,41 @@ export function FilesPage(): JSX.Element {
       })),
     [recent, placements],
   );
-  const currentFiles = useMemo(
-    () => allFiles.filter((item) => item.folderId === currentFolderId),
-    [allFiles, currentFolderId],
-  );
+  const currentFiles = useMemo(() => {
+    const factor = fileSort.dir === 'asc' ? 1 : -1;
+    return allFiles
+      .filter((item) => item.folderId === currentFolderId)
+      .sort((a, b) => factor * compareFileEntries(a.entry, b.entry, fileSort.key));
+  }, [allFiles, currentFolderId, fileSort]);
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q.length === 0) {
-      return allFiles;
+    const factor = fileSort.dir === 'asc' ? 1 : -1;
+    const list =
+      q.length === 0 ? allFiles : allFiles.filter((item) => item.entry.name.toLowerCase().includes(q));
+    return [...list].sort((a, b) => factor * compareFileEntries(a.entry, b.entry, fileSort.key));
+  }, [allFiles, query, fileSort]);
+
+  // 排序偏好写回本地，重启后保持
+  useEffect(() => {
+    try {
+      localStorage.setItem(FILES_SORT_STORAGE_KEY, JSON.stringify(fileSort));
+    } catch {
+      // 存储不可用时只在本次会话内生效
     }
-    return allFiles.filter((item) => item.entry.name.toLowerCase().includes(q));
-  }, [allFiles, query]);
+  }, [fileSort]);
+
+  const sortLabel = (key: FileSortKey): string => {
+    if (key === 'name') {
+      return T('files.sort.name', '名称', 'Name');
+    }
+    if (key === 'type') {
+      return T('files.sort.type', '类型', 'Type');
+    }
+    if (key === 'size') {
+      return T('files.sort.size', '大小', 'Size');
+    }
+    return T('files.sort.mtime', '修改时间', 'Modified');
+  };
 
   /** 当前选中的文件（按 recent 顺序，过滤已被删除的 id） */
   const selectedEntries = useMemo(
@@ -1421,6 +1504,12 @@ export function FilesPage(): JSX.Element {
           actions={
             <>
               <IconButton
+                aria-label={T('files.sort', '排序', 'Sort')}
+                onClick={(event) => setSortAnchor(event.currentTarget)}
+              >
+                <SortIcon />
+              </IconButton>
+              <IconButton
                 aria-label={T('files.search', '搜索', 'Search')}
                 onClick={() => {
                   setSearchOpen((value) => !value);
@@ -1460,6 +1549,39 @@ export function FilesPage(): JSX.Element {
           />
         </Box>
       )}
+
+      <Menu
+        anchorEl={sortAnchor}
+        open={sortAnchor !== null}
+        onClose={() => setSortAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        {SORT_KEYS.map((key) => {
+          const active = fileSort.key === key;
+          return (
+            <MenuItem
+              key={key}
+              selected={active}
+              onClick={() => {
+                setFileSort((prev) =>
+                  prev.key === key
+                    ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+                    : { key, dir: key === 'name' || key === 'type' ? 'asc' : 'desc' },
+                );
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 26 }}>
+                {active ? <CheckIcon fontSize="small" /> : null}
+              </ListItemIcon>
+              <Typography sx={{ fontSize: 13.5 }}>
+                {sortLabel(key)}
+                {active ? (fileSort.dir === 'asc' ? ' ↑' : ' ↓') : ''}
+              </Typography>
+            </MenuItem>
+          );
+        })}
+      </Menu>
 
       {breadcrumb()}
 

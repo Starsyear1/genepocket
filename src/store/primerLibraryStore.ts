@@ -154,7 +154,12 @@ function sanitizeUniversal(value: unknown): UniversalPrimerLibrary | null {
       continue;
     }
     seen.add(key);
-    entries.push({ id: entry.id, name: entry.name.trim(), sequence });
+    entries.push({
+      id: entry.id,
+      name: entry.name.trim(),
+      sequence,
+      ...(typeof entry.updatedAt === 'number' ? { updatedAt: entry.updatedAt } : {}),
+    });
   }
   return { id: raw.id, name: raw.name.trim(), createdAt: raw.createdAt, entries };
 }
@@ -485,6 +490,7 @@ export const usePrimerLibraryStore = create<PrimerLibraryState>()((set, get) => 
 
     addUniversalLibrary: (name, entries) => {
       const trimmed = name.trim();
+      const now = Date.now();
       const unique: UniversalPrimerEntry[] = [];
       const seen = new Set<string>();
       for (const item of entries) {
@@ -498,7 +504,7 @@ export const usePrimerLibraryStore = create<PrimerLibraryState>()((set, get) => 
           continue;
         }
         seen.add(key);
-        unique.push({ id: makeId('up'), name: itemName, sequence });
+        unique.push({ id: makeId('up'), name: itemName, sequence, updatedAt: now });
       }
       const library: UniversalPrimerLibrary = {
         id: makeId('ul'),
@@ -528,6 +534,7 @@ export const usePrimerLibraryStore = create<PrimerLibraryState>()((set, get) => 
 
     updateUniversalEntry: (libraryId, entryId, patch) => {
       const sequence = patch.sequence === undefined ? undefined : normalizePrimerSequence(patch.sequence);
+      const now = Date.now();
       commit({
         universal: get().universal.map((library) => {
           if (library.id !== libraryId) {
@@ -541,6 +548,7 @@ export const usePrimerLibraryStore = create<PrimerLibraryState>()((set, get) => 
                     ...entry,
                     name: patch.name?.trim() ?? entry.name,
                     sequence: sequence === undefined || sequence === '' ? entry.sequence : sequence,
+                    updatedAt: now,
                   }
                 : entry,
             ),
@@ -563,6 +571,7 @@ export const usePrimerLibraryStore = create<PrimerLibraryState>()((set, get) => 
     renameUniversalEntries: (libraryId, entryIds, prefix) => {
       const ids = new Set(entryIds);
       let index = 1;
+      const now = Date.now();
       commit({
         universal: get().universal.map((library) => {
           if (library.id !== libraryId) {
@@ -576,7 +585,7 @@ export const usePrimerLibraryStore = create<PrimerLibraryState>()((set, get) => 
               }
               const name = `${prefix}${index}`;
               index += 1;
-              return { ...entry, name };
+              return { ...entry, name, updatedAt: now };
             }),
           };
         }),

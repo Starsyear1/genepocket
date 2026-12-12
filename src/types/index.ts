@@ -245,6 +245,8 @@ export interface UniversalPrimerEntry {
   id: string;
   name: string;
   sequence: string;
+  /** 最近一次导入 / 编辑时间；旧数据没有该字段时按 0 处理 */
+  updatedAt?: number;
 }
 
 /** 测序公司通用引物库（如擎科、生工） */
@@ -377,6 +379,8 @@ export interface RecentEntry {
   topology: Topology;
   format: FileFormat;
   lastOpenedAt: number;
+  /** 文档最后修改时间（排序用；旧记录缺失时回退到 lastOpenedAt） */
+  updatedAt?: number;
   /** 原始文件字节数（v1.1.5 起记录；旧记录在启动时由 documents 回填） */
   byteSize?: number;
 }
