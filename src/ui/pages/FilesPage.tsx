@@ -114,7 +114,7 @@ function wrapFasta(sequence: string): string {
 }
 
 type ActionTarget =
-  | { kind: 'file'; entry: RecentEntry }
+  | { kind: 'file'; entry: RecentEntry; fromRecent?: boolean }
   | { kind: 'folder'; folder: Folder };
 
 interface ImportInput {
@@ -232,6 +232,14 @@ export function FilesPage(): JSX.Element {
   const [syncing, setSyncing] = useState(false);
   /** 'recent' = 最近打开（默认）；'all' = Download/GenePocket 全部文件 */
   const [view, setView] = useState<'recent' | 'all'>('recent');
+
+  // 首页不显示搜索等操作，回到首页时收起搜索
+  useEffect(() => {
+    if (view === 'recent') {
+      setSearchOpen(false);
+      setQuery('');
+    }
+  }, [view]);
   const [addOpen, setAddOpen] = useState(false);
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null);
   const [renameTarget, setRenameTarget] = useState<ActionTarget | null>(null);
@@ -1328,9 +1336,9 @@ export function FilesPage(): JSX.Element {
         onClick={() => setView('recent')}
         sx={{ minHeight: 32, px: 0.75, borderRadius: '8px', gap: 0.5 }}
       >
-        <HistoryIcon sx={{ fontSize: 16, color: tokens.text.secondary }} />
+        <HomeIcon sx={{ fontSize: 16, color: tokens.text.secondary }} />
         <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-          {T('files.recent', '最近打开', 'Recent')}
+          {T('files.home', '首页', 'Home')}
         </Typography>
       </ButtonBase>
       <ChevronRightIcon sx={{ fontSize: 14, color: tokens.text.secondary }} />
@@ -1338,9 +1346,9 @@ export function FilesPage(): JSX.Element {
         onClick={() => setCurrentFolder(null)}
         sx={{ minHeight: 32, px: 0.75, borderRadius: '8px', gap: 0.5 }}
       >
-        <HomeIcon sx={{ fontSize: 16, color: tokens.text.secondary }} />
+        <FolderIcon sx={{ fontSize: 16, color: tokens.text.secondary }} />
         <Typography sx={{ fontSize: 12, color: tokens.text.secondary }}>
-          {T('files.root', '根目录', 'Root')}
+          GenePocket
         </Typography>
       </ButtonBase>
       {ancestors.map((folder) => (
@@ -1378,8 +1386,8 @@ export function FilesPage(): JSX.Element {
     pressStartRef.current = null;
   };
 
-  const renderFileRow = (item: (typeof allFiles)[number]): JSX.Element => {
-    const { entry, sourcePath } = item;
+  const renderFileRow = (item: (typeof allFiles)[number], fromRecent = false): JSX.Element => {
+    const { entry } = item;
     const selected = selectedDocIds.includes(entry.docId);
     return (
       <Box
@@ -1464,28 +1472,7 @@ export function FilesPage(): JSX.Element {
                   : t('files.topology.linear'),
             })}
             {' · '}
-            {entry.byteSize !== undefined ? formatBytes(entry.byteSize) : '—'}
-            {' · '}
             {formatDateTime(entry.lastOpenedAt)}
-          </Typography>
-          <Typography
-            sx={{
-              fontSize: 10.5,
-              color: tokens.text.secondary,
-              mt: '1px',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              fontFamily: 'var(--gp-font-mono)',
-            }}
-          >
-            {sourcePath !== null && sourcePath.startsWith(GENEPOCKET_ROOT)
-              ? sourcePath
-              : T(
-                  'files.location.appOnly',
-                  '仅保存在应用内（未写入 Download/GenePocket）',
-                  'Stored inside the app only',
-                )}
           </Typography>
         </Box>
         {!selectionMode && (
@@ -1493,7 +1480,7 @@ export function FilesPage(): JSX.Element {
             aria-label="file actions"
             onClick={(event) => {
               event.stopPropagation();
-              setActionTarget({ kind: 'file', entry });
+              setActionTarget({ kind: 'file', entry, fromRecent });
             }}
           >
             <MoreVertIcon />
@@ -1592,8 +1579,9 @@ export function FilesPage(): JSX.Element {
             `${recent.length} files · ${folders.length} folders`,
           )}
           actions={
-            <>
-              <IconButton
+            view === 'all' ? (
+              <>
+                <IconButton
                 aria-label={T('files.refresh', '刷新', 'Refresh')}
                 disabled={syncing}
                 onClick={() => setRefreshTick((value) => value + 1)}
@@ -1636,7 +1624,8 @@ export function FilesPage(): JSX.Element {
               >
                 <AddIcon />
               </IconButton>
-            </>
+              </>
+            ) : undefined
           }
         />
       )}
@@ -1756,7 +1745,7 @@ export function FilesPage(): JSX.Element {
                 />
               </Box>
             ) : (
-              recentFiles.map((item) => renderFileRow(item))
+              recentFiles.map((item) => renderFileRow(item, true))
             )}
           </>
         ) : currentFolders.length === 0 && currentFiles.length === 0 ? (
@@ -1965,6 +1954,22 @@ export function FilesPage(): JSX.Element {
                 </ListItemIcon>
                 {T('files.open', '打开', 'Open')}
               </MenuItem>
+              {actionTarget.fromRecent === true && (
+                <MenuItem
+                  onClick={() => {
+                    const folderId = placements[actionTarget.entry.docId]?.folderId ?? null;
+                    setActionTarget(null);
+                    setCurrentFolder(folderId);
+                    setView('all');
+                  }}
+                  sx={{ minHeight: 52 }}
+                >
+                  <ListItemIcon sx={{ minWidth: 40 }}>
+                    <FolderIcon fontSize="small" />
+                  </ListItemIcon>
+                  {T('files.revealFolder', '打开所在的文件夹', 'Open containing folder')}
+                </MenuItem>
+              )}
               <MenuItem
                 onClick={() => {
                   setClipboard({

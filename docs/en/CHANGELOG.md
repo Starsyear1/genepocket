@@ -7,6 +7,15 @@
 
 ---
 
+## 2.5.2
+
+### Files Page
+
+- The home view (recently opened) no longer shows the refresh, sort, search and add buttons; they appear after entering "View all files".
+- The breadcrumb in the all-files view is now "Home > GenePocket > folder"; tapping "Home" returns to the recent list.
+- File rows no longer show file size and real path; both moved into the `⋮` sheet.
+- The `⋮` menu of recent files now offers "Open containing folder" to jump straight to that file's directory.
+
 ## 2.5.1
 
 ### Calculators
