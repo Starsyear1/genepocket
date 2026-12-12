@@ -36,7 +36,6 @@ import {
   bootStorage,
   clearAlignData,
   loadDocument,
-  loadRecent,
   putRecent,
   readSourceBytes,
   removeDocument,
@@ -193,6 +192,13 @@ function toRecent(doc: SequenceDoc): RecentEntry {
   };
 }
 
+/** 用一条最新记录替换内存里的列表项，避免每次操作都整仓重读（文件多时很慢） */
+function withRecent(entry: RecentEntry, list: readonly RecentEntry[]): RecentEntry[] {
+  return [entry, ...list.filter((item) => item.docId !== entry.docId)].sort(
+    (a, b) => b.lastOpenedAt - a.lastOpenedAt,
+  );
+}
+
 /** 由 FASTA 记录构造单文档（多记录选择后走这里） */
 function docFromFastaRecord(
   pending: PendingFasta,
@@ -299,8 +305,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         set({ status: 'error', error: 'err.storage.full' });
         return { kind: 'error', code: 'toolarge' };
       }
-      await putRecent(toRecent(doc));
-      const recent = await loadRecent();
+      const entry = toRecent(doc);
+      await putRecent(entry);
+      const recent = withRecent(entry, get().recent);
 
       set({
         current: doc,
@@ -342,8 +349,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         set({ pendingFasta: null, status: 'error', error: 'err.storage.full' });
         return { kind: 'error', code: 'toolarge' };
       }
-      await putRecent(toRecent(doc));
-      const recent = await loadRecent();
+      const entry = toRecent(doc);
+      await putRecent(entry);
+      const recent = withRecent(entry, get().recent);
       set({
         current: doc,
         recent,
@@ -382,7 +390,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       if (doc === null) {
         set({ status: 'error', error: 'err.file.notFound' });
         await removeRecent(docId);
-        set({ recent: await loadRecent() });
+        set({ recent: get().recent.filter((entry) => entry.docId !== docId) });
         return;
       }
       // 旧版解析规则 → 自动从原始字节重解析（无需删文件重导）
@@ -390,8 +398,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       const now = Date.now();
       const opened: SequenceDoc = { ...migrated, lastOpenedAt: now };
       await writeDocument(opened);
-      await putRecent(toRecent(opened));
-      const recent = await loadRecent();
+      const entry = toRecent(opened);
+      await putRecent(entry);
+      const recent = withRecent(entry, get().recent);
       // 恢复该文件的修改历史（跨会话），版本号不一致时按空历史处理
       const history = await loadHistoryCache(opened.id, opened.editSeq ?? 0);
       set({
@@ -778,8 +787,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         set({ status: 'error', error: 'err.storage.full' });
         return null;
       }
-      await putRecent(toRecent(doc));
-      const recent = await loadRecent();
+      const entry = toRecent(doc);
+      await putRecent(entry);
+      const recent = withRecent(entry, get().recent);
       set({
         current: doc,
         recent,
@@ -839,8 +849,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         set({ status: 'error', error: 'err.storage.full' });
         return null;
       }
-      await putRecent(toRecent(newDoc));
-      const recent = await loadRecent();
+      const entry = toRecent(newDoc);
+      await putRecent(entry);
+      const recent = withRecent(entry, get().recent);
       set({ recent });
       usePrimerLibraryStore.getState().ingestDoc(newDoc);
       return newDoc;
@@ -920,8 +931,9 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     }
     const next: SequenceDoc = { ...target, name: unique, updatedAt: Date.now() };
     await writeDocument(next);
-    await putRecent({ ...toRecent(next), name: unique });
-    const recent = await loadRecent();
+    const entry: RecentEntry = { ...toRecent(next), name: unique };
+    await putRecent(entry);
+    const recent = withRecent(entry, get().recent);
     set({
       recent,
       current: state.current !== null && state.current.id === docId ? next : state.current,
@@ -941,9 +953,10 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     }
     const next: SequenceDoc = { ...target, name: trimmed, updatedAt: Date.now() };
     await writeDocument(next);
-    await putRecent(toRecent(next));
+    const entry = toRecent(next);
+    await putRecent(entry);
     set({
-      recent: await loadRecent(),
+      recent: withRecent(entry, get().recent),
       current: state.current !== null && state.current.id === docId ? next : state.current,
     });
   },
@@ -961,7 +974,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     }
     await removeRecent(docId);
     usePrimerLibraryStore.getState().removeDocSource(docId);
-    const recent = await loadRecent();
+    const recent = state.recent.filter((item) => item.docId !== docId);
     if (state.current !== null && state.current.id === docId) {
       set({
         current: null,

@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.5.0",
+      "tag": "v2.5.0",
+      "body": "### 文件页\n- 修复刷新一直转圈、同步很慢的问题：磁盘同步被重复触发（每次界面重绘都会重新开始扫描），现在只在进入文件页、回到前台和点刷新时执行一次。\n- 读取文件列表时不再顺带把所有序列原文件从数据库里读一遍；导入、重命名、删除后直接用内存中的列表更新，文件多时明显更快。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.5.0",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.5.0/GenePocket-2.5.0.apk",
+      "bodyEn": "### Files Page\n\n- Fixed the endless refresh spinner and slow sync: the disk sync effect was re-triggered on every re-render; it now runs only when entering the files page, returning to the foreground, or tapping Refresh.\n- Reading the file list no longer deserializes every stored sequence file; imports, renames and deletes update the in-memory list directly, which is much faster with many files."
+    },
+    {
       "version": "2.4.9",
       "tag": "v2.4.9",
       "body": "### 文件页\n- 新增右上角刷新按钮：立即重扫 Download/GenePocket；进入文件页、从后台回到应用时也会自动重扫。\n- 与手机文件管理器实时一致：磁盘上删除、重命名、移动文件后，应用内列表同步更新；磁盘新增的序列文件按原名登记。\n- 修复历史遗留问题：已删除文件留下的幽灵记录、同一文件被重复登记、以及名称被自动加上的 (2) 后缀。",

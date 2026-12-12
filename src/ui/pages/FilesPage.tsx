@@ -43,7 +43,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { App as CapacitorApp } from '@capacitor/app';
 
@@ -181,7 +181,11 @@ function compareFileEntries(a: RecentEntry, b: RecentEntry, key: FileSortKey): n
 export function FilesPage(): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
-  const T = (key: string, zh: string, en: string): string => gpT(key, zh, en);
+  // 用 useCallback 固定引用：否则每次渲染都是新函数，磁盘同步 effect 会被反复触发
+  const T = useCallback(
+    (key: string, zh: string, en: string): string => gpT(key, zh, en),
+    [],
+  );
   useUiStore((state) => state.language);
 
   const recent = useDocStore((state) => state.recent);
@@ -692,7 +696,7 @@ export function FilesPage(): JSX.Element {
       alive = false;
       void listener.then((handle) => handle.remove());
     };
-  }, [T, importBytes, showToast, currentFolderId, refreshTick]);
+  }, [importBytes, showToast, currentFolderId, refreshTick]);
 
   /** 仅写入应用内（网页端 / 用户选择「仅保存在应用内」） */
   const importMany = async (items: ImportInput[]): Promise<void> => {

@@ -7,6 +7,13 @@
 
 ---
 
+## 2.5.0
+
+### Files Page
+
+- Fixed the endless refresh spinner and slow sync: the disk sync effect was re-triggered on every re-render; it now runs only when entering the files page, returning to the foreground, or tapping Refresh.
+- Reading the file list no longer deserializes every stored sequence file; imports, renames and deletes update the in-memory list directly, which is much faster with many files.
+
 ## 2.4.9
 
 ### Files Page

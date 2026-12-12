@@ -17,7 +17,7 @@
  * 本模块只做「读写 + 自愈 + 配额」，不含业务规则；业务事务在 docStore 里按
  * files → documents → recent 的顺序提交（recent 是提交点）。
  */
-import { del, entries, get, keys, set, type UseStore } from 'idb-keyval';
+import { del, get, keys, set, type UseStore } from 'idb-keyval';
 
 import type { AppSettings, DocId, FileFormat, RecentEntry, SequenceDoc } from '../types';
 import { DEFAULT_PRIMER_PARAMS } from '../core/primers';
@@ -435,10 +435,16 @@ export async function saveMultiHistory(list: readonly unknown[]): Promise<void> 
 
 /** 读最近文件（按 lastOpenedAt 降序，非法项已排除） */
 export async function loadRecent(): Promise<RecentEntry[]> {
-  const all = await guarded(() => entries<string, RecentEntry>(db()));
+  // 只读 recent: 前缀的元数据：kv 里还有 file: 的原始字节（Blob），
+  // 整仓 entries() 会把所有序列文件都反序列化一遍，文件多时明显卡顿。
+  const allKeys = await guarded(() => keys<string>(db()));
   const out: RecentEntry[] = [];
-  for (const [key, entry] of all) {
-    if (typeof key !== 'string' || !key.startsWith(P_RECENT) || entry === undefined) {
+  for (const key of allKeys) {
+    if (typeof key !== 'string' || !key.startsWith(P_RECENT)) {
+      continue;
+    }
+    const entry = await guarded(() => get<RecentEntry>(key, db()));
+    if (entry === undefined) {
       continue;
     }
     if (
