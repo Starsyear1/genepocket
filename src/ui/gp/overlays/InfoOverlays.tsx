@@ -860,8 +860,16 @@ export function AnnotationsOverlay({
         {primer !== undefined && (
           <GpSection title={gpT('gp.primer.structure', '二级结构', 'Secondary structure')}>
             {[
-              { key: 'homodimer' as PrimerStructureKind, label: 'Min ΔG Homodimer', list: homodimers },
-              { key: 'hairpin' as PrimerStructureKind, label: 'Min ΔG Monomer', list: hairpins },
+              {
+                key: 'homodimer' as PrimerStructureKind,
+                label: gpT('gp.structure.homodimer', '同源二聚体最小 ΔG', 'Min ΔG Homodimer'),
+                list: homodimers,
+              },
+              {
+                key: 'hairpin' as PrimerStructureKind,
+                label: gpT('gp.structure.monomer', '单体发夹最小 ΔG', 'Min ΔG Monomer'),
+                list: hairpins,
+              },
             ].map((item) => {
               const min = minDeltaG(item.list);
               const empty = item.list.length === 0;
@@ -893,7 +901,7 @@ export function AnnotationsOverlay({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {gpT('gp.structure.all', 'All Structures', 'All Structures')}
+                    {gpT('gp.structure.all', '全部结构', 'All Structures')}
                   </ButtonBase>
                 </Box>
               );
@@ -1235,7 +1243,7 @@ export function AnnotationsOverlay({
             sx={{ flex: '0 0 10px', width: 10, height: 10, borderRadius: '50%', bgcolor: p.pinkBar }}
           />
           <Typography sx={{ flex: 1, minWidth: 0, fontSize: 12.5, color: p.text }} noWrap>
-            {`${gpT('gp.structure.heterodimer', '异源二聚体', 'Heterodimer')} Min ΔG ${
+            {`${gpT('gp.structure.heterodimer', '异源二聚体最小 ΔG', 'Min ΔG Heterodimer')} ${
               minDeltaG(heterodimers) === null
                 ? '—'
                 : `${minDeltaG(heterodimers)!.toFixed(1)} kcal/mol`
