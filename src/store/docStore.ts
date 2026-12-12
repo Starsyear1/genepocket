@@ -101,6 +101,8 @@ export interface DocActions {
     fileName: string,
     mime?: string,
     presetFormat?: FileFormat,
+    /** true = 按磁盘文件名原样保存（文件页与磁盘同步用），不做重名加 (2) */
+    exactName?: boolean,
   ) => Promise<ImportOutcome>;
   importFastaRecord: (index: number) => Promise<ImportOutcome>;
   cancelFastaImport: () => void;
@@ -137,6 +139,8 @@ export interface DocActions {
   /** 删除一条酶切反应记录 */
   removeDigest: (id: string) => void;
   rename: (docId: DocId, name: string) => Promise<void>;
+  /** 与磁盘同步：按磁盘文件名强制改名，不做重名去重 */
+  syncName: (docId: DocId, name: string) => Promise<void>;
   remove: (docId: DocId) => Promise<void>;
   flush: () => Promise<void>;
   restoreOriginal: () => Promise<void>;
@@ -254,7 +258,7 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     }
   },
 
-  importBytes: async (bytes, fileName, mime, presetFormat) => {
+  importBytes: async (bytes, fileName, mime, presetFormat, exactName) => {
     set({ status: 'loading', warnings: [] });
     try {
       const parsed = parseFile(fileName, bytes, presetFormat);
@@ -273,8 +277,13 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       }
 
       const doc = parsed.doc;
-      const existing = get().recent.map((r) => r.name);
-      doc.name = dedupeName(doc.name, existing);
+      if (exactName === true && fileName.trim().length > 0) {
+        // 文件页镜像磁盘：名称必须与磁盘完全一致，不加 (2)
+        doc.name = fileName.trim();
+      } else {
+        const existing = get().recent.map((r) => r.name);
+        doc.name = dedupeName(doc.name, existing);
+      }
       doc.source = { ...doc.source, blobKey: `${doc.id}:${doc.source.format}` };
       if (mime !== undefined) {
         doc.source.mime = mime;
@@ -915,6 +924,26 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     const recent = await loadRecent();
     set({
       recent,
+      current: state.current !== null && state.current.id === docId ? next : state.current,
+    });
+  },
+
+  syncName: async (docId, name) => {
+    const trimmed = name.trim();
+    if (trimmed.length === 0) {
+      return;
+    }
+    const state = get();
+    const target =
+      state.current !== null && state.current.id === docId ? state.current : await loadDocument(docId);
+    if (target === null || target.name === trimmed) {
+      return;
+    }
+    const next: SequenceDoc = { ...target, name: trimmed, updatedAt: Date.now() };
+    await writeDocument(next);
+    await putRecent(toRecent(next));
+    set({
+      recent: await loadRecent(),
       current: state.current !== null && state.current.id === docId ? next : state.current,
     });
   },

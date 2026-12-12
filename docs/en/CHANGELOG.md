@@ -7,6 +7,14 @@
 
 ---
 
+## 2.4.9
+
+### Files Page
+
+- Added a Refresh button at top right that immediately re-scans `Download/GenePocket`; entering the files page or returning from the background also triggers a re-scan.
+- The list now matches your phone's file manager in real time: files deleted, renamed or moved on disk are synced into the app list, and new sequence files on disk are registered under their exact file names.
+- Fixed legacy issues: ghost records of deleted files, duplicate registrations of the same file, and `(2)` suffixes added automatically to names.
+
 ## 2.4.8
 
 ### Golden Gate

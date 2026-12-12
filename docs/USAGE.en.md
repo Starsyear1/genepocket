@@ -1,6 +1,6 @@
 # GenePocket User Guide
 
-**Version 2.4.8 | Android 8.0+ | Offline-first | Chinese / English**
+**Version 2.4.9 | Android 8.0+ | Offline-first | Chinese / English**
 
 GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.gb` / `.fasta` / `.dna` files, view sequences, view maps, find restriction sites, design primers, and compare sequencing results against a reference plasmid. It is designed for the "standing at the bench with a pipette in hand" scenario: one-handed portrait use, large buttons, usable without a network.
 
@@ -34,7 +34,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 1.2 Installation and Upgrade
 
-1. Download `GenePocket-2.4.8.apk` and tap to install;
+1. Download `GenePocket-2.4.9.apk` and tap to install;
 2. On first install you must allow "Install unknown apps" (the normal prompt for a self-signed APK);
 3. Installing over an existing version upgrades it, keeping your files and settings; downgrading requires uninstalling first;
 4. After that you can get new versions directly in the app under "Settings → Check for updates" (see 1.4).
@@ -50,7 +50,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 - **Automatic check**: each time you enter the app, one silent query runs in the background. When a new version is found, only a red dot appears on the top-right corner of the bottom "Settings" icon, without interrupting what you are doing; a failed check shows nothing.
 - **Manual check**: Settings → Help & About → Check for updates. If you are already up to date, the current version is shown; if the check fails, a network problem message is shown with a one-tap link to GitHub Releases.
-- **Release notes**: the dialog lists all release notes in ascending version order, covering "everything after the current version up to and including the latest version". For example, going from 2.3.0 to 2.4.8 lists the release notes of 2.3.1, 2.3.2 ... 2.4.8 all at once.
+- **Release notes**: the dialog lists all release notes in ascending version order, covering "everything after the current version up to and including the latest version". For example, going from 2.3.0 to 2.4.9 lists the release notes of 2.3.1, 2.3.2 ... 2.4.9 all at once.
 - **Download**: tapping "Download APK" prefers the direct APK link of the latest version; if that version has no APK asset, it falls back to the Release page.
 - **Data and fallback source**: update checks only read the public GitHub Release API; when GitHub is unavailable, it automatically switches to `update.json` on jsDelivr. No local files or sequences are ever sent.
 
@@ -103,6 +103,8 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 - You can search file names at top right; you can also create folders and copy / cut (move) files.
 - The "Sort" button at top right sorts by **name, type (extension), modified time or size**; tapping the same field again flips between ascending and descending (name and type default to A→Z, modified time to newest first and size to largest first); the active field is checked and shows ↑ / ↓, and the choice is remembered for next time. Folders always stay on top, sorted by name.
 - There is no file count limit: imported files and files in `Download/GenePocket` are all kept and never auto-evicted; they are only removed when you uninstall the app or delete them yourself.
+- The "Refresh" button at top right re-scans `Download/GenePocket` immediately; entering the files page or returning from the background also triggers a re-scan.
+- The list matches your phone's file manager in real time: files deleted on disk disappear at once; renaming / moving on disk updates the name and location in the app; new sequence files on disk are registered under their exact disk names without `(2)` suffixes; each file is listed only once.
 - `⋮` on the right of a file: Open / Copy / Cut (move) / Rename / Share / Import into GenePocket / Delete; the top of the sheet shows the real location, the containing folder, and **file size and sequence length**. Deleting first moves the item to the recycle bin, from which it can be restored within 10 days under "Settings → Recycle Bin".
 - **Long-press any file** (about 0.5 s) to enter multi-select mode: tap other files to add them to the selection, and the top toolbar offers **batch copy / cut / delete**; share is not part of batch actions, so you still share files one by one from each file's `⋮` menu. After copying or cutting, enter the target folder and tap "Paste" at the bottom to place them all. Tap the × at top left or press the phone's back key to exit multi-select (the back key only exits multi-select and does not exit the app).
 - The multi-select toolbar avoids the phone's status bar / notification bar, so the buttons are always tappable.

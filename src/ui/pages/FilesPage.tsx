@@ -22,6 +22,7 @@ import FolderOpenIcon from '@mui/icons-material/FolderOpen';
 import HomeIcon from '@mui/icons-material/Home';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import NoteAddIcon from '@mui/icons-material/NoteAdd';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import SearchIcon from '@mui/icons-material/Search';
 import ShareIcon from '@mui/icons-material/Share';
 import SortIcon from '@mui/icons-material/Sort';
@@ -205,6 +206,7 @@ export function FilesPage(): JSX.Element {
   const setClipboard = useFolderStore((state) => state.setClipboard);
 
   const setTab = useUiStore((state) => state.setTab);
+  const activeTab = useUiStore((state) => state.tab);
   const showToast = useUiStore((state) => state.showToast);
   const openConfirm = useUiStore((state) => state.openConfirm);
 
@@ -220,6 +222,9 @@ export function FilesPage(): JSX.Element {
   /** 文件列表排序（本地持久化，默认按修改时间从新到旧） */
   const [fileSort, setFileSort] = useState(loadFileSort);
   const [sortAnchor, setSortAnchor] = useState<HTMLElement | null>(null);
+  /** 手动刷新计数：+1 触发一次磁盘重扫 */
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [syncing, setSyncing] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [actionTarget, setActionTarget] = useState<ActionTarget | null>(null);
   const [renameTarget, setRenameTarget] = useState<ActionTarget | null>(null);
@@ -422,6 +427,18 @@ export function FilesPage(): JSX.Element {
     return copied.path ?? folder.path;
   };
 
+  // 每次切回文件页都重新扫一遍磁盘
+  const prevTabRef = useRef(activeTab);
+  useEffect(() => {
+    if (prevTabRef.current === activeTab) {
+      return;
+    }
+    prevTabRef.current = activeTab;
+    if (activeTab === 'files') {
+      setRefreshTick((value) => value + 1);
+    }
+  }, [activeTab]);
+
   // 当前文件夹在磁盘上必须真实存在（老版本创建的虚拟文件夹也会被补建）
   useEffect(() => {
     if (!isNativeFileTools()) {
@@ -431,10 +448,12 @@ export function FilesPage(): JSX.Element {
   }, [currentFolderId, folders]);
 
   /**
-   * 与磁盘保持同步（进入文件页、应用回到前台时执行）：
-   * ① 磁盘上已删除的 GenePocket 文件 → 应用内记录一并移除；
-   * ② 磁盘上新增的序列文件 → 自动登记（含 xxx (2).gb 这类副本）。
-   * 全程只读，不复制、不改写磁盘文件；已登记过真实路径的条目直接跳过。
+   * 与磁盘完全对齐（进入文件页、回到前台、点右上角刷新时执行）：
+   * ① 文档已不存在的孤儿登记 → 清掉；
+   * ② 磁盘上已删除 / 改名 / 移动的文件 → 应用内记录同步删除；
+   * ③ 已登记文件 → 文件夹归位、名称改回磁盘原名（修复历史的 (2) 后缀）；
+   * ④ 磁盘新增文件 → 按磁盘原名登记（不复制、不改写）；
+   * ⑤ 同一磁盘文件被重复登记 → 只保留一条。
    */
   useEffect(() => {
     if (!isNativeFileTools()) {
@@ -447,6 +466,7 @@ export function FilesPage(): JSX.Element {
         return;
       }
       running = true;
+      setSyncing(true);
       try {
         const root = await getStorageRoot();
         if (root === null || !alive) {
@@ -457,24 +477,45 @@ export function FilesPage(): JSX.Element {
         if (entries === null || !alive) {
           return;
         }
-        const state = useFolderStore.getState();
-        // ① 磁盘已经删除的文件：逐条确认不存在后再移除应用内记录
-        const candidates = Object.entries(state.placements).filter(([, placement]) => {
-          const path = placement.sourcePath ?? null;
-          return path !== null && toRelativePath(path) !== null;
-        });
+        // 磁盘上可识别的序列文件：相对路径 → 条目
+        const disk = new Map<string, { name: string; relative: string }>();
+        for (const item of entries) {
+          const dot = item.name.lastIndexOf('.');
+          if (dot <= 0) {
+            continue;
+          }
+          if (!SUPPORTED_EXTENSIONS.includes(item.name.slice(dot).toLowerCase())) {
+            continue;
+          }
+          disk.set(item.relative, item);
+        }
+        // ① 文档已被删除 / 淘汰，但文件夹里仍留着登记 → 先清掉
+        const liveDocs = new Set(useDocStore.getState().recent.map((entry) => entry.docId));
+        for (const docId of Object.keys(useFolderStore.getState().placements)) {
+          if (!liveDocs.has(docId)) {
+            useFolderStore.getState().removeFile(docId);
+          }
+        }
+        // ② 磁盘已不存在 / 同一文件重复登记：删除多余记录
         let removed = 0;
-        for (const [docId, placement] of candidates) {
-          const path = placement.sourcePath ?? null;
-          if (path === null || !alive) {
+        let renamed = 0;
+        const docIdByRel = new Map<string, string>();
+        for (const [docId, placement] of Object.entries(useFolderStore.getState().placements)) {
+          const sourcePath = placement.sourcePath ?? null;
+          if (sourcePath === null) {
             continue;
           }
-          if (await realPathExists(path)) {
+          const rel = toRelativePath(sourcePath);
+          if (rel === null) {
             continue;
           }
-          await useDocStore.getState().remove(docId);
-          state.removeFile(docId);
-          removed += 1;
+          if (!disk.has(rel) || docIdByRel.has(rel)) {
+            await useDocStore.getState().remove(docId);
+            useFolderStore.getState().removeFile(docId);
+            removed += 1;
+            continue;
+          }
+          docIdByRel.set(rel, docId);
         }
         // ② 文件夹树对齐磁盘：磁盘上有、应用内没有的目录 → 补建（多级）
         const diskDirs = new Set<string>();
@@ -502,12 +543,33 @@ export function FilesPage(): JSX.Element {
           const created = useFolderStore.getState().createFolder(name, parentId);
           folderIdByRel.set(rel, created.id);
         }
-        // ③ 磁盘新增的文件：读取内容登记（只读，不复制）
-        const knownPaths = new Set(
-          Object.values(state.placements)
-            .map((placement) => placement.sourcePath ?? null)
-            .filter((path): path is string => path !== null),
-        );
+        // ③ 已登记文件：文件夹归位 + 名称改回磁盘原名
+        const folderIdOfRel = (rel: string): string | null => {
+          const relDir = dirOf(rel);
+          return relDir === '' ? null : folderIdByRel.get(relDir) ?? null;
+        };
+        for (const [rel, docId] of docIdByRel) {
+          const item = disk.get(rel);
+          if (item === undefined) {
+            continue;
+          }
+          const folderId = folderIdOfRel(rel);
+          const absolute = `${GENEPOCKET_ROOT}/${rel}`;
+          const placement = useFolderStore.getState().placements[docId];
+          if (
+            placement === undefined ||
+            placement.folderId !== folderId ||
+            placement.sourcePath !== absolute
+          ) {
+            useFolderStore.getState().assignFile(docId, folderId, { sourcePath: absolute });
+          }
+          const entry = useDocStore.getState().recent.find((candidate) => candidate.docId === docId);
+          if (entry !== undefined && entry.name !== item.name) {
+            await useDocStore.getState().syncName(docId, item.name);
+            renamed += 1;
+          }
+        }
+        // ④ 磁盘新增的文件：按磁盘原名登记（只读，不复制）
         // 已移入回收站的文件仍留在磁盘上（10 天内可恢复）：
         // 必须跳过，否则删除后被当成「磁盘新增」重新登记，形成删不掉的循环
         const trashedPaths = new Set(
@@ -517,40 +579,36 @@ export function FilesPage(): JSX.Element {
             .filter((path): path is string => path !== null),
         );
         let imported = 0;
-        for (const item of entries) {
-          const dot = item.name.lastIndexOf('.');
-          if (dot <= 0) {
+        for (const [rel, item] of disk) {
+          if (docIdByRel.has(rel)) {
             continue;
           }
-          if (!SUPPORTED_EXTENSIONS.includes(item.name.slice(dot).toLowerCase())) {
+          const absolute = `${GENEPOCKET_ROOT}/${rel}`;
+          if (trashedPaths.has(absolute)) {
             continue;
           }
-          const absolute = `${GENEPOCKET_ROOT}/${item.relative}`;
-          if (knownPaths.has(absolute) || trashedPaths.has(absolute)) {
-            continue;
-          }
-          const relDir = dirOf(item.relative);
-          const folderId = relDir === '' ? null : folderIdByRel.get(relDir) ?? null;
+          const folderId = folderIdOfRel(rel);
           // 应用内已有同名且没登记真实路径的文件 → 直接认领，不重复导入
           const existing = useDocStore.getState().recent.find((entry) => {
             const placement = useFolderStore.getState().placements[entry.docId];
-            return entry.name === item.name && (placement?.sourcePath ?? null) === null;
+            return entry.name === item.name && (placement === undefined || placement.sourcePath === null);
           });
           if (existing !== undefined) {
             useFolderStore.getState().assignFile(existing.docId, folderId, { sourcePath: absolute });
-            knownPaths.add(absolute);
+            docIdByRel.set(rel, existing.docId);
             continue;
           }
-          const bytes = await readGenePocketFile(item.relative);
-          if (bytes === null) {
+          const bytes = await readGenePocketFile(rel);
+          if (bytes === null || !alive) {
             continue;
           }
-          const outcome = await importBytes(bytes, item.name, '');
+          // exactName：文件页镜像磁盘，名称不加 (2)
+          const outcome = await importBytes(bytes, item.name, '', undefined, true);
           if (outcome.kind !== 'doc') {
             continue;
           }
           useFolderStore.getState().assignFile(outcome.doc.id, folderId, { sourcePath: absolute });
-          knownPaths.add(absolute);
+          docIdByRel.set(rel, outcome.doc.id);
           imported += 1;
         }
         // ④ 磁盘上已不存在的空文件夹：移除应用内记录（当前目录及其祖先除外）
@@ -608,8 +666,20 @@ export function FilesPage(): JSX.Element {
             ),
           });
         }
+        if (renamed > 0) {
+          showToast({
+            message: T(
+              'files.autoScan.renamed',
+              `已按磁盘文件名更新 ${renamed} 个文件的名称`,
+              `Renamed ${renamed} file(s) to match the file names on disk`,
+            ),
+          });
+        }
       } finally {
         running = false;
+        if (alive) {
+          setSyncing(false);
+        }
       }
     };
     void sync();
@@ -622,7 +692,7 @@ export function FilesPage(): JSX.Element {
       alive = false;
       void listener.then((handle) => handle.remove());
     };
-  }, [T, importBytes, showToast, currentFolderId]);
+  }, [T, importBytes, showToast, currentFolderId, refreshTick]);
 
   /** 仅写入应用内（网页端 / 用户选择「仅保存在应用内」） */
   const importMany = async (items: ImportInput[]): Promise<void> => {
@@ -1503,6 +1573,25 @@ export function FilesPage(): JSX.Element {
           )}
           actions={
             <>
+              <IconButton
+                aria-label={T('files.refresh', '刷新', 'Refresh')}
+                disabled={syncing}
+                onClick={() => setRefreshTick((value) => value + 1)}
+              >
+                <RefreshIcon
+                  sx={
+                    syncing
+                      ? {
+                          animation: 'gp-file-refresh 0.9s linear infinite',
+                          '@keyframes gp-file-refresh': {
+                            from: { transform: 'rotate(0deg)' },
+                            to: { transform: 'rotate(360deg)' },
+                          },
+                        }
+                      : undefined
+                  }
+                />
+              </IconButton>
               <IconButton
                 aria-label={T('files.sort', '排序', 'Sort')}
                 onClick={(event) => setSortAnchor(event.currentTarget)}

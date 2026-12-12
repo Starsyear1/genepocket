@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.4.9",
+      "tag": "v2.4.9",
+      "body": "### 文件页\n- 新增右上角刷新按钮：立即重扫 Download/GenePocket；进入文件页、从后台回到应用时也会自动重扫。\n- 与手机文件管理器实时一致：磁盘上删除、重命名、移动文件后，应用内列表同步更新；磁盘新增的序列文件按原名登记。\n- 修复历史遗留问题：已删除文件留下的幽灵记录、同一文件被重复登记、以及名称被自动加上的 (2) 后缀。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.4.9",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.4.9/GenePocket-2.4.9.apk",
+      "bodyEn": "### Files Page\n\n- Added a Refresh button at top right that immediately re-scans `Download/GenePocket`; entering the files page or returning from the background also triggers a re-scan.\n- The list now matches your phone's file manager in real time: files deleted, renamed or moved on disk are synced into the app list, and new sequence files on disk are registered under their exact file names.\n- Fixed legacy issues: ghost records of deleted files, duplicate registrations of the same file, and `(2)` suffixes added automatically to names."
+    },
+    {
       "version": "2.4.8",
       "tag": "v2.4.8",
       "body": "### Golden Gate\n- 酶切筛选方案新增 Golden Gate，默认包含 BbsI、BfuAI、BsaI、BsmBI、BspQI、BtgZI、Esp3I、PaqCI、SapI 9 个常用 IIS 酶；设置 → 酶库数据管理可为其他 IIS 酶加标记。\n\n### 引物二级结构\n- 引物详情新增同源二聚体最小 ΔG 与单体发夹最小 ΔG，按引物 Tm 计算，多个结构取最小值；「全部结构」逐页查看每个结构。\n- 图谱引物表勾选恰好 2 条引物时显示异源二聚体最小 ΔG。\n\n### 语言切换\n- 修复切换界面语言后更新说明仍显示旧语言的问题：更新说明现在随语言即时切换，无需重启。\n\n### 文件管理\n- 取消 20 个文件上限：已导入文件与 Download/GenePocket 里的文件全部保留，只有卸载应用或手动删除才会移除。\n- 文件页新增排序：可按名称、类型、修改时间、大小排序，再点一次同一字段切换升序 / 降序；选择会记住，下次进入仍生效。\n\n### 引物库排序\n- 引物库与通用引物库新增排序：可按名称或修改时间排列，支持升序 / 降序，排序只影响显示顺序，不影响多选与批量操作。",
