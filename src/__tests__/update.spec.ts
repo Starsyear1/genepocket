@@ -6,6 +6,7 @@ import {
   compareVersions,
   fetchReleases,
   findApkUrl,
+  localizedUpdateMarkdown,
   normalizeRelease,
   normalizeStaticRelease,
   parseVersion,
@@ -291,5 +292,15 @@ describe('buildUpdateInfo', () => {
     expect(info?.markdown).toContain('- English body');
     expect(info?.markdown).toContain('- 仅中文');
     expect(info?.markdown).not.toContain('- 中文正文');
+  });
+
+  it('切换语言时可从同一次检查结果重建正文，无需重新请求', () => {
+    const first = release('2.3.1', '- 中文正文');
+    first.bodyEn = '- English body';
+    const info = buildUpdateInfo([first], '2.2.8', 'zh');
+    expect(info).not.toBeNull();
+    expect(localizedUpdateMarkdown(info!, 'zh')).toContain('- 中文正文');
+    expect(localizedUpdateMarkdown(info!, 'en')).toContain('- English body');
+    expect(localizedUpdateMarkdown(info!, 'en')).not.toContain('- 中文正文');
   });
 });

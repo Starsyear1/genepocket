@@ -23,8 +23,8 @@ import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ENZYME_COUNT } from '../../data/enzymes';
-import { CHANGELOG_EN_MD, CHANGELOG_MD, USAGE_EN_MD, USAGE_MD, changelogSections } from '../../content/docs';
-import { RELEASES_PAGE } from '../../core/update';
+import { CHANGELOG_EN_MD, CHANGELOG_MD, USAGE_EN_MD, USAGE_MD } from '../../content/docs';
+import { localizedUpdateMarkdown, RELEASES_PAGE } from '../../core/update';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
 import { writeClipboard } from '../../native/clipboard';
@@ -708,14 +708,9 @@ export function SettingsPage(): JSX.Element {
               </Typography>
             </Box>
             <Box sx={{ px: 2.5, pb: 1.25, overflowY: 'auto', minHeight: 0 }}>
-              {updateInfo.markdown.trim().length > 0 ? (
+              {localizedUpdateMarkdown(updateInfo, settings.language).trim().length > 0 ? (
                 <MarkdownDoc
-                  markdown={
-                    changelogSections(
-                      settings.language === 'en' ? CHANGELOG_EN_MD : CHANGELOG_MD,
-                      updateInfo.versions.map((item) => item.version),
-                    ) || updateInfo.markdown
-                  }
+                  markdown={localizedUpdateMarkdown(updateInfo, settings.language)}
                 />
               ) : (
                 <Typography sx={{ fontSize: 13, color: tokens.text.secondary, py: 2 }}>

@@ -297,31 +297,45 @@ export async function checkForUpdate(
   language: 'zh' | 'en' = 'zh',
 ): Promise<UpdateInfo | null> {
   const releases = await fetchReleases();
-  if (language === 'en') {
-    // GitHub API 只有一份中文正文；英文界面再从 update.json 取 bodyEn 覆盖
+  // 无论当前界面语言如何，都把 update.json 的英文正文一并取回；
+  // 这样用户在应用内切换语言时可以立即重建正文，不需要重启或重新检查。
+  try {
+    let staticReleases: ReleaseInfo[];
     try {
-      let staticReleases: ReleaseInfo[];
-      try {
-        // GitHub Raw 更新最及时；jsDelivr 缓存可能滞后，作为兜底
-        staticReleases = await fetchStaticReleases(STATIC_UPDATE_RAW_URL);
-      } catch {
-        staticReleases = await fetchStaticReleases();
-      }
-      const english = new Map<string, string>();
-      for (const item of staticReleases) {
-        const text = (item.bodyEn ?? '').trim();
-        if (text.length > 0) {
-          english.set(item.version, text);
-        }
-      }
-      for (const item of releases) {
-        if (english.has(item.version)) {
-          item.bodyEn = english.get(item.version);
-        }
-      }
+      // GitHub Raw 更新最及时；jsDelivr 缓存可能滞后，作为兜底
+      staticReleases = await fetchStaticReleases(STATIC_UPDATE_RAW_URL);
     } catch {
-      // 英文正文拿不到时保留原文，不阻断更新检查
+      staticReleases = await fetchStaticReleases();
     }
+    const english = new Map<string, string>();
+    for (const item of staticReleases) {
+      const text = (item.bodyEn ?? '').trim();
+      if (text.length > 0) {
+        english.set(item.version, text);
+      }
+    }
+    for (const item of releases) {
+      if (english.has(item.version)) {
+        item.bodyEn = english.get(item.version);
+      }
+    }
+  } catch {
+    // 英文正文拿不到时保留原文，不阻断更新检查
   }
   return buildUpdateInfo(releases, currentVersion, language);
+}
+
+/**
+ * 按当前界面语言重建更新说明（不重新请求网络）。
+ * 用于应用内切换语言后立即刷新弹窗内容；缺失英文正文时回退中文。
+ */
+export function localizedUpdateMarkdown(info: UpdateInfo, language: 'zh' | 'en'): string {
+  const bodyOf = (item: ReleaseInfo): string => {
+    const english = (item.bodyEn ?? '').trim();
+    return language === 'en' && english.length > 0 ? english : item.body;
+  };
+  return info.versions
+    .filter((item) => stripDuplicateTitle(bodyOf(item)).length > 0)
+    .map((item) => `## v${item.version}\n\n${stripDuplicateTitle(bodyOf(item))}`)
+    .join('\n\n---\n\n');
 }

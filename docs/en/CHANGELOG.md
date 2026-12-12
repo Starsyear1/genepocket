@@ -21,6 +21,7 @@
 - When exactly two primers are checked in the map primer table, Min ΔG Heterodimer is shown.
 - All Structures shows one structure per screen, switched with the left / right arrows or by swiping, with the structure diagram, ΔG, paired bp, 3′ overlap and Tm.
 - Diagrams use a gray backbone, light red / light blue bases and light purple hydrogen bonds, in both light and dark themes.
+- Fixed release notes keeping the previous language after switching the in-app language; they now update immediately without a restart.
 
 ## 2.4.7
 
