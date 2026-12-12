@@ -13,6 +13,7 @@ import {
   vendorProductsFor,
   type VendorName,
 } from '../data/enzymeVendors';
+import { BUILTIN_GOLDEN_GATE_NAMES } from '../store/goldenGateStore';
 import type { EnzymeFilter, EnzymeLib } from '../store/enzymeDisplayStore';
 
 /** 与 enzymes.json 条目一致的过滤输入 */
@@ -132,13 +133,26 @@ function isIis(enzyme: EnzymeFilterInput): boolean {
   return outside(enzyme.f5) || outside(enzyme.f3) || enzyme.s5 !== null || enzyme.s3 !== null;
 }
 
+/**
+ * 是否 IIS 型酶（type IIS：切口落在识别序列之外）。
+ * 与内部 isIis 的差别：f3 按「相对识别序列末端」解释（enzymes.json 的语义，
+ * 正数即序列下游），因此 BsaI / BsmBI 这类 f3 = +4~+5 的酶也能正确判定。
+ * 酶库管理里「是否为 IIS 酶」的口径统一走这里。
+ */
+export function isTypeIis(enzyme: EnzymeFilterInput): boolean {
+  const len = enzyme.site.length;
+  const outside = (offset: number): boolean => offset < 0 || offset > len;
+  return outside(enzyme.f5) || outside(len + enzyme.f3) || enzyme.s5 !== null || enzyme.s3 !== null;
+}
+
 /** 单次反应价格上限（元），用户可在酶切显示设置中修改 */
 export const DEFAULT_PRICE_MAX = 20;
 
 /**
  * 单条酶是否通过筛选方案；siteCount 为该酶在当前文档中的精确位点数，
  * priceMax 为「价格」方案的可编辑上限（默认 20 元）；
- * vendors 为参与价格统计的供应商（null = 全部）。
+ * vendors 为参与价格统计的供应商（null = 全部）；
+ * goldenGateNames 为当前生效的 Golden Gate 酶名（大写，缺省 = 内置 9 个）。
  */
 export function enzymePassesFilter(
   enzyme: EnzymeFilterInput,
@@ -146,6 +160,7 @@ export function enzymePassesFilter(
   siteCount: number,
   priceMax: number = DEFAULT_PRICE_MAX,
   vendors: readonly VendorName[] | null = null,
+  goldenGateNames: readonly string[] = BUILTIN_GOLDEN_GATE_NAMES,
 ): boolean {
   switch (filter) {
     case 'single':
@@ -156,6 +171,9 @@ export function enzymePassesFilter(
       return siteCount === 1 || siteCount === 2;
     case 'iis':
       return isIis(enzyme);
+    case 'goldenGate':
+      // 只看用户标记（标记只对 IIS 酶开放），不隐含 IIS 判定
+      return goldenGateNames.includes(enzyme.name.trim().toUpperCase());
     case 'blunt':
       return enzyme.o === 0;
     case 'sticky':
@@ -187,7 +205,7 @@ export function enzymePassesFilter(
 /**
  * 是否通过已勾选筛选方案（空数组 = 全不选）。
  *
- * 单/双切点、IIS、供应商等「类别」之间是多选任一（OR）；
+ * 单/双切点、IIS、Golden Gate、供应商等「类别」之间是多选任一（OR）；
  * 价格是附加约束：勾选后与其余类别同时生效（AND），避免多个筛选叠加后候选反而变多。
  */
 export function enzymePassesFilters(
@@ -196,6 +214,7 @@ export function enzymePassesFilters(
   siteCount: number,
   priceMax: number = DEFAULT_PRICE_MAX,
   vendors: readonly VendorName[] | null = null,
+  goldenGateNames: readonly string[] = BUILTIN_GOLDEN_GATE_NAMES,
 ): boolean {
   if (filters.length === 0) {
     return false;
@@ -204,8 +223,10 @@ export function enzymePassesFilters(
   const structural = filters.filter((filter) => filter !== 'price20');
   const structuralOk =
     structural.length === 0 ||
-    structural.some((filter) => enzymePassesFilter(enzyme, filter, siteCount, priceMax, vendors));
+    structural.some((filter) =>
+      enzymePassesFilter(enzyme, filter, siteCount, priceMax, vendors, goldenGateNames),
+    );
   const priceOk =
-    !priceOn || enzymePassesFilter(enzyme, 'price20', siteCount, priceMax, vendors);
+    !priceOn || enzymePassesFilter(enzyme, 'price20', siteCount, priceMax, vendors, goldenGateNames);
   return structuralOk && priceOk;
 }

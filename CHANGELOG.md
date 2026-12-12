@@ -7,6 +7,21 @@
 
 ---
 
+## 2.4.8
+
+### Golden Gate
+
+- 酶切筛选方案新增「Golden Gate」：默认包含 BbsI、BfuAI、BsaI、BsmBI、BspQI、BtgZI、Esp3I、PaqCI、SapI 9 个常用 IIS 酶。
+- 设置 → 酶库数据管理 → 酶详情可为任意 IIS 酶标记 / 取消 Golden Gate；酶切显示设置里可一键恢复默认名单。
+- Golden Gate 名单独立于 IIS 筛选，不改动原有筛选行为。
+
+### 引物二级结构
+
+- 引物详情新增二级结构预测：Min ΔG Homodimer（同源二聚体）与 Min ΔG Monomer（单体发夹），按该引物 Tm 温度计算，多个结构取最小值。
+- 图谱引物表勾选恰好 2 条引物时显示 Min ΔG Heterodimer。
+- All Structures 一屏一个结构，左右箭头或滑动切换，显示结构图、ΔG、配对 bp、3′ 端重叠与 Tm。
+- 结构图使用灰色链线、浅红 / 浅蓝碱基、浅紫氢键，支持浅色 / 深色主题。
+
 ## 2.4.7
 
 ### 使用说明

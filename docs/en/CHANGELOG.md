@@ -7,6 +7,21 @@
 
 ---
 
+## 2.4.8
+
+### Golden Gate
+
+- Added the "Golden Gate" restriction filter preset: it contains 9 common type IIS enzymes by default — BbsI, BfuAI, BsaI, BsmBI, BspQI, BtgZI, Esp3I, PaqCI and SapI.
+- In Settings → Enzyme library data management → enzyme details, any type IIS enzyme can be marked / unmarked as Golden Gate; the restriction display settings offer a one-tap restore of the built-in list.
+- The Golden Gate list is independent of the IIS filter and never changes existing filtering behaviour.
+
+### Primer Secondary Structure
+
+- Primer details now predict secondary structure: Min ΔG Homodimer and Min ΔG Monomer (hairpin), calculated at that primer's Tm temperature, taking the lowest value when several structures exist.
+- When exactly two primers are checked in the map primer table, Min ΔG Heterodimer is shown.
+- All Structures shows one structure per screen, switched with the left / right arrows or by swiping, with the structure diagram, ΔG, paired bp, 3′ overlap and Tm.
+- Diagrams use a gray backbone, light red / light blue bases and light purple hydrogen bonds, in both light and dark themes.
+
 ## 2.4.7
 
 ### User Guide

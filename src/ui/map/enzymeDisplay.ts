@@ -19,6 +19,7 @@ import { cheapestReactionPrice } from '../../data/enzymeVendors';
 import { gpT } from '../../i18n/gp';
 import { BUILTIN_COMMON_NAMES } from '../../store/enzymeCommonStore';
 import type { EnzymeFilter, EnzymeLib } from '../../store/enzymeDisplayStore';
+import { goldenGateEnzymeNames, useEnzymeGoldenGateStore } from '../../store/goldenGateStore';
 import type { Enzyme, EnzymeSite } from '../../types';
 
 /** 图谱 / 线性图上的单个酶切位点 */
@@ -98,8 +99,9 @@ export interface EnzymeFilterOption {
 }
 
 /**
- * 筛选方案 7 选项（语义一一对应 enzymePassesFilter 的分支；供应商类方案已下线；
- * 「Golden Gate 酶」与「IIS 酶」判定相同，已合并）。priceMax 仅影响价格项文案。
+ * 筛选方案 8 选项（语义一一对应 enzymePassesFilter 的分支；供应商类方案已下线；
+ * 「Golden Gate」按用户标记的酶名集合判定，与「IIS 酶」相互独立）。
+ * priceMax 仅影响价格项文案。
  */
 export function enzymeFilterOptions(priceMax: number = DEFAULT_PRICE_MAX): readonly EnzymeFilterOption[] {
   return [
@@ -117,6 +119,11 @@ export function enzymeFilterOptions(priceMax: number = DEFAULT_PRICE_MAX): reado
       value: 'iis',
       label: gpT('gp.enzdisp.iis', 'IIS 酶', 'IIS enzymes'),
       short: gpT('gp.enzdisp.iis.short', 'IIS 酶', 'IIS'),
+    },
+    {
+      value: 'goldenGate',
+      label: gpT('gp.enzdisp.goldenGate', 'Golden Gate', 'Golden Gate'),
+      short: gpT('gp.enzdisp.goldenGate.short', 'Golden Gate', 'Golden Gate'),
     },
     {
       value: 'blunt',
@@ -197,6 +204,8 @@ export interface EnzymeVisibilityPrefs {
   priceMax?: number;
   /** 「常用酶」酶池使用的五角星名单（大写）；缺省用内置常用酶 */
   commonNames?: readonly string[];
+  /** 「Golden Gate」方案使用的酶名名单（大写）；缺省读取 goldenGateStore（内置 9 个） */
+  goldenGateNames?: readonly string[];
 }
 
 /**
@@ -228,6 +237,9 @@ export function enzymeIsVisible(
   const input = enzymeToFilterInput(enzyme);
   const commonNames = prefs.commonNames ?? BUILTIN_COMMON_NAMES;
   const commonSet = new Set(commonNames.map((item) => item.toUpperCase()));
+  // Golden Gate 名单不随组件重渲染订阅，调用时按 store 现值取（设置里改完即生效）
+  const goldenGateNames =
+    prefs.goldenGateNames ?? goldenGateEnzymeNames(useEnzymeGoldenGateStore.getState().custom);
   return (
     prefs.libs.some((lib) => (lib === 'common' ? commonSet.has(key) : enzymeInLib(input, lib))) &&
     enzymePassesFilters(
@@ -236,6 +248,7 @@ export function enzymeIsVisible(
       siteCount,
       prefs.priceMax,
       vendorsForLibs(prefs.libs),
+      goldenGateNames,
     )
   );
 }

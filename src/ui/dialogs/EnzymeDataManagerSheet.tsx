@@ -19,10 +19,10 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { enzymeInLibs, enzymePassesFilters, vendorsForLibs } from '../../core/enzymeFilter';
+import { enzymeInLibs, enzymePassesFilters, isTypeIis, vendorsForLibs } from '../../core/enzymeFilter';
 import { manualFileName } from '../../core/manualNaming';
 import { parseEnzymePage, type ParsedEnzymePage } from '../../core/enzymePageParser';
-import { ENZYMES } from '../../data/enzymes';
+import { ENZYMES, getEnzyme } from '../../data/enzymes';
 import { hasVendorData, vendorProductsFor, type VendorProduct } from '../../data/enzymeVendors';
 import { gpT } from '../../i18n/gp';
 import {
@@ -47,6 +47,11 @@ import {
   type EnzymeFilter,
   type EnzymeLib,
 } from '../../store/enzymeDisplayStore';
+import {
+  goldenGateEnzymeNames,
+  isGoldenGateEnzyme,
+  useEnzymeGoldenGateStore,
+} from '../../store/goldenGateStore';
 import {
   defaultSupplierUrls,
   getSupplierEntry,
@@ -155,6 +160,11 @@ export function EnzymeDataManagerSheet(props: EnzymeDataManagerSheetProps): JSX.
   const resetCommon = useEnzymeCommonStore((state) => state.reset);
   const commonNames = commonEnzymeNames(commonCustom);
 
+  /** Golden Gate 标记：只对 IIS 型酶开放，名单可通过「恢复默认」回到内置 9 个 */
+  const goldenGateCustom = useEnzymeGoldenGateStore((state) => state.custom);
+  const toggleGoldenGate = useEnzymeGoldenGateStore((state) => state.toggle);
+  const goldenGateNames = goldenGateEnzymeNames(goldenGateCustom);
+
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [supplier, setSupplier] = useState<SupplierName>('NEB');
@@ -237,6 +247,7 @@ export function EnzymeDataManagerSheet(props: EnzymeDataManagerSheetProps): JSX.
           siteTotals[enzyme.name] ?? 0,
           priceMax,
           vendorsForLibs(vendorPools),
+          goldenGateNames,
         );
         if (!passes) {
           return false;
@@ -244,7 +255,7 @@ export function EnzymeDataManagerSheet(props: EnzymeDataManagerSheetProps): JSX.
       }
       return true;
     });
-  }, [query, poolPick, vendorPools, commonCustom, effectiveSchemes, siteTotals, priceMax]);
+  }, [query, poolPick, vendorPools, commonCustom, effectiveSchemes, siteTotals, priceMax, goldenGateNames]);
 
   const filterActive = poolPick.length > 0 || schemePick.length > 0;
   const poolSummary =
@@ -535,6 +546,11 @@ export function EnzymeDataManagerSheet(props: EnzymeDataManagerSheetProps): JSX.
   };
 
   const selectedArchived = selected !== null && archived.includes(selected.toUpperCase());
+  const selectedEnzyme = selected === null ? undefined : getEnzyme(selected);
+  /** 只有 IIS 型酶（切口落在识别序列之外）才允许标记为 Golden Gate */
+  const selectedIis =
+    selectedEnzyme !== undefined && isTypeIis(enzymeToFilterInput(selectedEnzyme));
+  const selectedGoldenGate = selected !== null && isGoldenGateEnzyme(selected, goldenGateCustom);
 
   const toggleArchive = (): void => {
     if (selected === null) {
@@ -930,6 +946,30 @@ export function EnzymeDataManagerSheet(props: EnzymeDataManagerSheetProps): JSX.
                 <StarBorderIcon sx={{ fontSize: 26, color: tokens.text.secondary }} />
               )}
             </ButtonBase>
+            {selectedIis && (
+              <ButtonBase
+                aria-label={
+                  selectedGoldenGate
+                    ? T('gp.enzmgr.goldenGateRemove', '取消 Golden Gate 标记', 'Remove Golden Gate mark')
+                    : T('gp.enzmgr.goldenGateAdd', '标记为 Golden Gate 酶', 'Mark as Golden Gate enzyme')
+                }
+                onClick={() => toggleGoldenGate(selected)}
+                sx={{
+                  px: 1,
+                  minHeight: 34,
+                  borderRadius: '9px',
+                  border: `1px solid ${selectedGoldenGate ? tokens.primary : tokens.border}`,
+                  bgcolor: selectedGoldenGate ? tokens.primary : 'transparent',
+                  color: selectedGoldenGate ? '#FFFFFF' : tokens.text.secondary,
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  flex: '0 0 auto',
+                }}
+              >
+                Golden Gate
+              </ButtonBase>
+            )}
             <Button
               size="small"
               variant="outlined"

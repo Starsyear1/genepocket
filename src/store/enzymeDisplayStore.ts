@@ -25,6 +25,7 @@ export type EnzymeFilter =
   | 'double'
   | 'both'
   | 'iis'
+  | 'goldenGate'
   | 'blunt'
   | 'sticky'
   | 'commercial'
@@ -76,6 +77,7 @@ const ALL_FILTERS: readonly EnzymeFilter[] = [
   'single',
   'double',
   'iis',
+  'goldenGate',
   'blunt',
   'sticky',
   'all',
@@ -149,9 +151,8 @@ function asFilters(value: unknown): EnzymeFilter[] | null {
   if (!Array.isArray(value)) {
     return null;
   }
-  // 旧版「Golden Gate 酶」与「IIS 酶」判定完全相同，已合并为 iis
+  // goldenGate 是独立方案（只显示被标记为 Golden Gate 的酶），不再并入 iis
   const out = value
-    .map((item) => (item === 'goldenGate' ? 'iis' : item))
     .filter((item): item is EnzymeFilter =>
       typeof item === 'string' && (ALL_FILTERS as readonly string[]).includes(item),
     );

@@ -38,6 +38,7 @@ import { useAnalysisStore } from '../../store/analysisStore';
 import { useDocStore } from '../../store/docStore';
 import { useOrfStore } from '../../store/orfStore';
 import { commonEnzymeNames, useEnzymeCommonStore } from '../../store/enzymeCommonStore';
+import { goldenGateEnzymeNames, useEnzymeGoldenGateStore } from '../../store/goldenGateStore';
 import { useEnzymeDisplayStore } from '../../store/enzymeDisplayStore';
 import { useMethylStore } from '../../store/methylationStore';
 import { useGpOverlayStore } from '../../store/gpOverlayStore';
@@ -138,6 +139,11 @@ export function SequencePage(): JSX.Element {
   const enzymeDisplay = useEnzymeDisplayStore();
   const commonCustom = useEnzymeCommonStore((s) => s.custom);
   const commonNames = useMemo(() => commonEnzymeNames(commonCustom), [commonCustom]);
+  const goldenGateCustom = useEnzymeGoldenGateStore((s) => s.custom);
+  const goldenGateNames = useMemo(
+    () => goldenGateEnzymeNames(goldenGateCustom),
+    [goldenGateCustom],
+  );
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<SeqVirtualListHandle>(null);
@@ -363,13 +369,14 @@ export function SequencePage(): JSX.Element {
           custom: enzymeDisplay.custom,
           archived: enzymeDisplay.archived,
           commonNames,
+          goldenGateNames,
         },
         showOnSeq: enzymeDisplay.showOnSeq,
         // 酶切反应表跳转过来的酶：即使被显示设置隐藏，也要强制显示并加粗
         emphasis: new Set(enzymeEmphasis),
         window: enzymeWindow,
       }),
-    [enzymeDisplay, sitesByEnzyme, siteTotals, enzymeWindow, enzymeEmphasis, commonNames],
+    [enzymeDisplay, sitesByEnzyme, siteTotals, enzymeWindow, enzymeEmphasis, commonNames, goldenGateNames],
   );
 
   /** 行内酶切标签：同一位点多个酶聚合为一组（保留完整位点信息） */

@@ -67,7 +67,7 @@ function isAcgt(base: string): boolean {
 }
 
 /** 有效单价盐浓度（mol/L）；非法输入回落到 50 mM 并 warn */
-function effectiveSodiumMol(opts: TmOptions): number {
+export function effectiveSodiumMol(opts: TmOptions): number {
   const na = opts.naConc;
   const mg = opts.mgConc;
   const dntp = opts.dntpConc;
@@ -114,10 +114,23 @@ export interface TmDebug {
   saltTerm: number;
 }
 
-/** 朴素实现：逐条二核苷酸累加。作为前缀和版本的参考实现。 */
-export function calculateTmNaive(seq: string, opts: TmOptions = DEFAULT_TM_OPTIONS): number | null {
+/** 一条链（5′→3′）的最近邻累加结果 */
+export interface ThermoAcc {
+  /** kcal/mol，含两端末端起始项 */
+  dh: number;
+  /** cal/(mol·K)，含两端末端起始项 */
+  ds: number;
+  gc: number;
+  length: number;
+}
+
+/**
+ * 一条链（5′→3′）的最近邻累加量：SantaLucia 1998 统一 NN + 两端末端起始项。
+ * 长度 < 2 或含非 ACGT → null。二级结构（发夹 / 二聚体）模块复用本函数取 ΔH/ΔS。
+ */
+export function duplexThermo(seq: string): ThermoAcc | null {
   const upper = seq.toUpperCase();
-  if (upper.length < 8) {
+  if (upper.length < 2) {
     return null;
   }
   let dh = 0;
@@ -145,7 +158,16 @@ export function calculateTmNaive(seq: string, opts: TmOptions = DEFAULT_TM_OPTIO
   const last = initTerm(upper[upper.length - 1]);
   dh += first.dh + last.dh;
   ds += first.ds + last.ds;
-  const raw = tmFromThermo(dh, ds, gc, upper.length, opts);
+  return { dh, ds, gc, length: upper.length };
+}
+
+/** 朴素实现：逐条二核苷酸累加。作为前缀和版本的参考实现。 */
+export function calculateTmNaive(seq: string, opts: TmOptions = DEFAULT_TM_OPTIONS): number | null {
+  const acc = duplexThermo(seq);
+  if (acc === null || acc.length < 8) {
+    return null;
+  }
+  const raw = tmFromThermo(acc.dh, acc.ds, acc.gc, acc.length, opts);
   return Number.isFinite(raw) ? raw : null;
 }
 

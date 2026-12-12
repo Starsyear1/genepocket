@@ -33,6 +33,10 @@ import { useAnalysisStore } from '../../../store/analysisStore';
 import { useDocStore } from '../../../store/docStore';
 import { commonEnzymeNames, useEnzymeCommonStore } from '../../../store/enzymeCommonStore';
 import { useEnzymeDisplayStore } from '../../../store/enzymeDisplayStore';
+import {
+  goldenGateEnzymeNames,
+  useEnzymeGoldenGateStore,
+} from '../../../store/goldenGateStore';
 import { useUiStore } from '../../../store/uiStore';
 import {
   enzymeFilterOptions,
@@ -170,6 +174,8 @@ export function EnzymeSettingsOverlay(): JSX.Element {
   const custom = useEnzymeDisplayStore((s) => s.custom);
   const archived = useEnzymeDisplayStore((s) => s.archived);
   const commonCustom = useEnzymeCommonStore((s) => s.custom);
+  const goldenGateCustom = useEnzymeGoldenGateStore((s) => s.custom);
+  const resetGoldenGate = useEnzymeGoldenGateStore((s) => s.reset);
   const showOnMap = useEnzymeDisplayStore((s) => s.showOnMap);
   const showOnSeq = useEnzymeDisplayStore((s) => s.showOnSeq);
   const toggleLib = useEnzymeDisplayStore((s) => s.toggleLib);
@@ -205,6 +211,7 @@ export function EnzymeSettingsOverlay(): JSX.Element {
 
   const libItems = useMemo(() => enzymeLibOptions(), []);
   const commonNames = useMemo(() => commonEnzymeNames(commonCustom), [commonCustom]);
+  const goldenGateNames = useMemo(() => goldenGateEnzymeNames(goldenGateCustom), [goldenGateCustom]);
   const filterItems = useMemo(() => enzymeFilterOptions(priceMax), [priceMax]);
 
   /** 当前文档中一切有位点的酶（按位点数降序 → 名称） */
@@ -218,7 +225,7 @@ export function EnzymeSettingsOverlay(): JSX.Element {
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }, [siteTotals]);
 
-  const prefs = { libs, filters, priceMax, manualMode, manualSelected, custom, archived, commonNames };
+  const prefs = { libs, filters, priceMax, manualMode, manualSelected, custom, archived, commonNames, goldenGateNames };
 
   /**
    * 酶显示列表 = 「酶池 ∩ 筛选方案」命中的酶（custom 始终命中）。
@@ -235,7 +242,7 @@ export function EnzymeSettingsOverlay(): JSX.Element {
         });
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [siteEnzymes, libs, filters, priceMax, custom, archived, commonNames],
+    [siteEnzymes, libs, filters, priceMax, custom, archived, commonNames, goldenGateNames],
   );
 
   const autoVisibleNames = useMemo(
@@ -461,6 +468,49 @@ export function EnzymeSettingsOverlay(): JSX.Element {
               },
             }}
           />
+        </Box>
+      )}
+
+      {/* b3) Golden Gate：显示当前标记数量，可恢复内置 9 个 */}
+      {filters.includes('goldenGate') && !filtersAll && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mt: -1.25,
+            mb: 2,
+            px: 1.25,
+            py: 0.75,
+            bgcolor: p.surface,
+            border: `1px solid ${p.border}`,
+            borderRadius: '12px',
+          }}
+        >
+          <Typography sx={{ flex: 1, fontSize: 12.5, color: p.text }}>
+            {gpT(
+              'gp.enzdisp.goldenGateCount',
+              `Golden Gate 酶 ${goldenGateNames.length} 个（在「设置 → 酶库数据管理」的酶详情里标记）`,
+              `${goldenGateNames.length} Golden Gate enzymes (mark them in Settings → Enzyme data manager)`,
+            )}
+          </Typography>
+          <ButtonBase
+            onClick={() => resetGoldenGate()}
+            disabled={goldenGateCustom === null}
+            sx={{
+              px: 1,
+              minHeight: 30,
+              borderRadius: '8px',
+              border: `1px solid ${p.border}`,
+              color: goldenGateCustom === null ? p.faint : p.blue,
+              fontSize: 12,
+              fontWeight: 700,
+              opacity: goldenGateCustom === null ? 0.45 : 1,
+              flex: '0 0 auto',
+            }}
+          >
+            {gpT('gp.enzdisp.goldenGateReset', '恢复默认', 'Reset')}
+          </ButtonBase>
         </Box>
       )}
 

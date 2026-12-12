@@ -40,6 +40,7 @@ import { useAnalysisStore } from '../../store/analysisStore';
 import { useDocStore } from '../../store/docStore';
 import { commonEnzymeNames, useEnzymeCommonStore } from '../../store/enzymeCommonStore';
 import { useEnzymeDisplayStore } from '../../store/enzymeDisplayStore';
+import { goldenGateEnzymeNames, useEnzymeGoldenGateStore } from '../../store/goldenGateStore';
 import { useGpOverlayStore } from '../../store/gpOverlayStore';
 import { useMethylStore } from '../../store/methylationStore';
 import { useUiStore } from '../../store/uiStore';
@@ -131,6 +132,11 @@ export function MapPage(): JSX.Element {
   const showOnMap = useEnzymeDisplayStore((state) => state.showOnMap);
   const commonCustom = useEnzymeCommonStore((state) => state.custom);
   const commonNames = useMemo(() => commonEnzymeNames(commonCustom), [commonCustom]);
+  const goldenGateCustom = useEnzymeGoldenGateStore((state) => state.custom);
+  const goldenGateNames = useMemo(
+    () => goldenGateEnzymeNames(goldenGateCustom),
+    [goldenGateCustom],
+  );
 
   const siteTotals = useAnalysisStore((state) => state.siteTotals);
   const sitesByEnzyme = useAnalysisStore((state) => state.sitesByEnzyme);
@@ -278,6 +284,7 @@ export function MapPage(): JSX.Element {
       custom: customEnzymes,
       archived: archivedEnzymes,
       commonNames,
+      goldenGateNames,
     };
     const out: MapEnzymeSite[] = [];
     const seen = new Set<string>();
@@ -327,6 +334,7 @@ export function MapPage(): JSX.Element {
     customEnzymes,
     archivedEnzymes,
     commonNames,
+    goldenGateNames,
   ]);
 
   /**

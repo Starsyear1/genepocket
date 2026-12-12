@@ -27,6 +27,13 @@ import {
   type UniversalPrimerMatch,
 } from '../../../core/primerLibrary';
 import { gcContent } from '../../../core/seq';
+import {
+  findHairpins,
+  findHeterodimers,
+  findHomodimers,
+  minDeltaG,
+  type PrimerStructureKind,
+} from '../../../core/primerStructures';
 import { calculateTm } from '../../../core/tm';
 import { gpT } from '../../../i18n/gp';
 import { writeClipboard } from '../../../native/clipboard';
@@ -37,6 +44,7 @@ import { saveUniversalPrimerToLibrary } from '../../../store/primerSync';
 import { useUiStore } from '../../../store/uiStore';
 import type { Feature, Primer } from '../../../types';
 import { openAutoAnnotatePreview } from '../../autoAnnotatePreview';
+import { PrimerStructureDialog } from '../../components/PrimerStructureDialog';
 import { gpFeatureColor } from '../gp';
 import { closeOverlay, openOverlay } from './actions';
 import {
@@ -379,6 +387,34 @@ export function AnnotationsOverlay({
       setDetail(row);
     }
   }, [all, focusId]);
+
+  // ---- 二级结构（同源二聚体 / 单体发夹 / 异源二聚体）----
+  const tmOpts = useUiStore((s) => s.settings.tm);
+  const [structureView, setStructureView] = useState<PrimerStructureKind | null>(null);
+  const structureSeq = detail?.primer?.sequence ?? '';
+  const homodimers = useMemo(
+    () => (structureSeq.length > 0 ? findHomodimers(structureSeq, tmOpts) : []),
+    [structureSeq, tmOpts],
+  );
+  const hairpins = useMemo(
+    () => (structureSeq.length > 0 ? findHairpins(structureSeq, tmOpts) : []),
+    [structureSeq, tmOpts],
+  );
+  // 引物表勾选恰好 2 条时，才给出异源二聚体
+  const heteroSeqs = useMemo<[string, string] | null>(() => {
+    if (!isPrimers || selected.size !== 2) {
+      return null;
+    }
+    const picked = all.filter((row) => row.primer !== undefined && selected.has(row.id));
+    if (picked.length !== 2) {
+      return null;
+    }
+    return [picked[0].primer!.sequence, picked[1].primer!.sequence];
+  }, [all, isPrimers, selected]);
+  const heterodimers = useMemo(
+    () => (heteroSeqs === null ? [] : findHeterodimers(heteroSeqs[0], heteroSeqs[1], tmOpts)),
+    [heteroSeqs, tmOpts],
+  );
 
   const onTab = (tab: TableTab): void => {
     if (tab === 'atlas') {
@@ -821,6 +857,57 @@ export function AnnotationsOverlay({
           </GpSection>
         )}
 
+        {primer !== undefined && (
+          <GpSection title={gpT('gp.primer.structure', '二级结构', 'Secondary structure')}>
+            {[
+              { key: 'homodimer' as PrimerStructureKind, label: 'Min ΔG Homodimer', list: homodimers },
+              { key: 'hairpin' as PrimerStructureKind, label: 'Min ΔG Monomer', list: hairpins },
+            ].map((item) => {
+              const min = minDeltaG(item.list);
+              const empty = item.list.length === 0;
+              return (
+                <Box
+                  key={item.key}
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1, py: 0.5 }}
+                >
+                  <Typography sx={{ flex: '0 0 128px', fontSize: 12.5, color: p.sub }}>
+                    {item.label}
+                  </Typography>
+                  <Typography
+                    sx={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: p.text }}
+                  >
+                    {min === null ? '—' : `${min.toFixed(1)} kcal/mol`}
+                  </Typography>
+                  <ButtonBase
+                    disabled={empty}
+                    onClick={() => setStructureView(item.key)}
+                    sx={{
+                      flex: '0 0 auto',
+                      minHeight: 30,
+                      px: 1,
+                      borderRadius: '8px',
+                      border: `1px solid ${empty ? p.border : p.blue}`,
+                      color: empty ? p.faint : p.blue,
+                      fontSize: 11.5,
+                      fontWeight: 700,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {gpT('gp.structure.all', 'All Structures', 'All Structures')}
+                  </ButtonBase>
+                </Box>
+              );
+            })}
+            <Typography sx={{ fontSize: 11, color: p.sub, mt: 0.5, lineHeight: 1.55 }}>
+              {gpT(
+                'gp.structure.hint',
+                'ΔG 按该引物的 Tm 计算；未发现 ≥3 bp 连续互补结构时显示「—」。',
+                'ΔG is evaluated at this primer’s Tm; “—” means no ≥3 bp complementary structure was found.',
+              )}
+            </Typography>
+          </GpSection>
+        )}
+
         {qualifiers.length > 0 && (
           <GpSection title={gpT('gp.detail.qualifiers', '限定符 / 注释信息', 'Qualifiers')}>
             {qualifiers.map((item) => (
@@ -909,6 +996,20 @@ export function AnnotationsOverlay({
             </ButtonBase>
           )}
         </Box>
+
+        <PrimerStructureDialog
+          open={structureView !== null}
+          onClose={() => setStructureView(null)}
+          kind={structureView ?? 'homodimer'}
+          structures={
+            structureView === 'hairpin'
+              ? hairpins
+              : structureView === 'homodimer'
+                ? homodimers
+                : []
+          }
+          seqA={primer?.sequence ?? ''}
+        />
       </OverlayFrame>
     );
   }
@@ -1111,6 +1212,51 @@ export function AnnotationsOverlay({
             }}
           >
             {gpT('gp.map.batchDelete', '批量删除', 'Delete selected')}
+          </ButtonBase>
+        </Box>
+      )}
+
+      {/* 勾选恰好 2 条引物：给出这一对的异源二聚体 */}
+      {heteroSeqs !== null && (
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mb: 1,
+            px: 1.25,
+            minHeight: 40,
+            borderRadius: '10px',
+            border: `1px solid ${p.border}`,
+            bgcolor: p.canvas,
+          }}
+        >
+          <Box
+            sx={{ flex: '0 0 10px', width: 10, height: 10, borderRadius: '50%', bgcolor: p.pinkBar }}
+          />
+          <Typography sx={{ flex: 1, minWidth: 0, fontSize: 12.5, color: p.text }} noWrap>
+            {`${gpT('gp.structure.heterodimer', '异源二聚体', 'Heterodimer')} Min ΔG ${
+              minDeltaG(heterodimers) === null
+                ? '—'
+                : `${minDeltaG(heterodimers)!.toFixed(1)} kcal/mol`
+            }`}
+          </Typography>
+          <ButtonBase
+            disabled={heterodimers.length === 0}
+            onClick={() => setStructureView('heterodimer')}
+            sx={{
+              flex: '0 0 auto',
+              minHeight: 30,
+              px: 1,
+              borderRadius: '8px',
+              border: `1px solid ${heterodimers.length === 0 ? p.border : p.blue}`,
+              color: heterodimers.length === 0 ? p.faint : p.blue,
+              fontSize: 11.5,
+              fontWeight: 700,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {gpT('gp.structure.view', '查看结构', 'View')}
           </ButtonBase>
         </Box>
       )}
@@ -1525,6 +1671,14 @@ export function AnnotationsOverlay({
         </DialogActions>
       </Dialog>
 
+      <PrimerStructureDialog
+        open={structureView === 'heterodimer'}
+        onClose={() => setStructureView(null)}
+        kind="heterodimer"
+        structures={heterodimers}
+        seqA={heteroSeqs?.[0] ?? ''}
+        seqB={heteroSeqs?.[1]}
+      />
     </OverlayFrame>
   );
 }

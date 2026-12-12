@@ -13,6 +13,7 @@ import {
   useEnzymeCommonStore,
 } from '../store/enzymeCommonStore';
 import { useEnzymeDisplayStore } from '../store/enzymeDisplayStore';
+import { goldenGateEnzymeNames, useEnzymeGoldenGateStore } from '../store/goldenGateStore';
 import { useMethylStore } from '../store/methylationStore';
 import { useOrfStore } from '../store/orfStore';
 import { useUiStore } from '../store/uiStore';
@@ -59,6 +60,7 @@ export async function buildSequenceExportModel(doc: SequenceDoc): Promise<Sequen
   const seqView = useUiStore.getState().settings.seqView;
   const enzymeDisplay = useEnzymeDisplayStore.getState();
   const commonNames = commonEnzymeNames(useEnzymeCommonStore.getState().custom);
+  const goldenGateNames = goldenGateEnzymeNames(useEnzymeGoldenGateStore.getState().custom);
   const methyl = useMethylStore.getState();
   const orfState = useOrfStore.getState();
   const analysis = useAnalysisStore.getState();
@@ -83,6 +85,7 @@ export async function buildSequenceExportModel(doc: SequenceDoc): Promise<Sequen
       custom: enzymeDisplay.custom,
       archived: enzymeDisplay.archived,
       commonNames,
+      goldenGateNames,
     },
     showOnSeq: enzymeDisplay.showOnSeq,
     emphasis: new Set(useUiStore.getState().enzymeEmphasis),
