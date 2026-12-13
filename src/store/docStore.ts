@@ -141,6 +141,8 @@ export interface DocActions {
   /** 与磁盘同步：按磁盘文件名强制改名，不做重名去重 */
   syncName: (docId: DocId, name: string) => Promise<void>;
   remove: (docId: DocId) => Promise<void>;
+  /** 合并历史上重复导入的同一文件（同名 + 序列完全一致），只保留最新一条 */
+  dedupeDuplicates: () => Promise<void>;
   flush: () => Promise<void>;
   restoreOriginal: () => Promise<void>;
   /** 只读取出某个文档的序列（用于「从最近文件选测序读段」，不切换当前文档） */
@@ -253,8 +255,10 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
     try {
       const { recent } = await bootStorage();
       set({ recent, status: 'ready', booted: true });
+      // 历史版本可能把同一个磁盘文件重复导入：启动时合并，只保留最新一条
+      await get().dedupeDuplicates();
       // 恢复上次打开的文档（「重启仍能打开」F-05）
-      const first = recent[0];
+      const first = get().recent[0];
       if (first !== undefined) {
         await get().open(first.docId);
       }
@@ -291,6 +295,37 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
         doc.name = dedupeName(doc.name, existing);
       }
       doc.source = { ...doc.source, blobKey: `${doc.id}:${doc.source.format}` };
+      if (exactName === true) {
+        // 磁盘镜像导入：同名同大小且序列一致 → 复用已有文档，
+        // 避免同一个文件被反复打开时在「最近打开」里堆出多条一模一样记录
+        const same = get().recent.find(
+          (entry) =>
+            entry.name === doc.name &&
+            entry.byteSize !== undefined &&
+            entry.byteSize === bytes.length,
+        );
+        if (same !== undefined) {
+          const loaded = await loadDocument(same.docId);
+          if (loaded !== null && loaded.sequence === doc.sequence) {
+            const reopened: SequenceDoc = { ...loaded, lastOpenedAt: Date.now() };
+            const entry = toRecent(reopened);
+            await putRecent(entry);
+            set({
+              current: reopened,
+              recent: withRecent(entry, get().recent),
+              status: 'ready',
+              error: null,
+              undoStack: [],
+              redoStack: [],
+              originalBlobKey: reopened.source.blobKey,
+              largeFileMode: reopened.seqLength > LARGE_FILE_BYTES,
+              warnings: parsed.warnings,
+            });
+            usePrimerLibraryStore.getState().ingestDoc(reopened);
+            return { kind: 'doc', doc: reopened, warnings: parsed.warnings };
+          }
+        }
+      }
       if (mime !== undefined) {
         doc.source.mime = mime;
       }
@@ -987,6 +1022,35 @@ export const useDocStore = create<DocState & DocActions>()((set, get) => ({
       });
     } else {
       set({ recent });
+    }
+  },
+
+  dedupeDuplicates: async () => {
+    const groups = new Map<string, RecentEntry[]>();
+    for (const entry of get().recent) {
+      const key = `${entry.name}|${entry.seqLength}`;
+      const list = groups.get(key) ?? [];
+      list.push(entry);
+      groups.set(key, list);
+    }
+    for (const list of groups.values()) {
+      if (list.length < 2) {
+        continue;
+      }
+      list.sort((a, b) => b.lastOpenedAt - a.lastOpenedAt);
+      const keep = list[0];
+      const keepDoc = await loadDocument(keep.docId);
+      if (keepDoc === null) {
+        continue;
+      }
+      for (const duplicate of list.slice(1)) {
+        const doc = await loadDocument(duplicate.docId);
+        // 只有序列完全一致才合并，避免误删同名但内容不同的文件
+        if (doc === null || doc.sequence !== keepDoc.sequence) {
+          continue;
+        }
+        await get().remove(duplicate.docId);
+      }
     }
   },
 

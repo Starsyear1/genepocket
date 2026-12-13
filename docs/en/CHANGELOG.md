@@ -7,6 +7,74 @@
 
 ---
 
+## 2.6.0
+
+### AI Assistant
+
+- Stable release: a native Android SSE channel streams reasoning and answers token by token, and long answers no longer hit the read timeout.
+- Multiple providers: add models from several companies (Zhipu, DeepSeek, Moonshot, DashScope, SiliconFlow, OpenAI or any OpenAI-compatible gateway), and switch model version, thinking effort and context size inside the chat.
+- Chat history: written to app-private storage in real time, backed up to `Download/GenePocket/AI chat` when the app goes to the background, survives uninstall and is restored automatically; export as Markdown / plain text and share via the system sheet.
+- Floating entry: long-press to hide as a rounded handle on the right edge; draggable and auto-hidden after 60 seconds.
+
+### Files Page
+
+- Fixed duplicate imports of the same disk file: on startup, records with the same name and an identical sequence are merged, keeping the newest.
+- New imports reuse an existing document instead of creating another copy.
+
+## 2.5.9
+
+### AI Assistant
+
+- Fixed Zhipu models returning no reasoning content when "Light" thinking was selected; Zhipu / DeepSeek / Moonshot now only receive the thinking switch.
+- Restored the "Thinking / Context" status chips above the input; the model settings entry is now the blue model chip under the title.
+
+## 2.5.8
+
+### AI Assistant
+
+- Added conversation export: Markdown (`.md`) / plain text (`.txt`) saved to `Download/GenePocket/AI chat`, plus sharing through the system sheet.
+- Conversations now use two storage tiers: private storage keeps the live copy, a Download backup is written when the app goes to the background, and reinstalling restores it automatically.
+
+## 2.5.7
+
+### AI Assistant
+
+- Provider-aware thinking parameters (Zhipu / DeepSeek / Moonshot / OpenAI / DashScope / SiliconFlow) to avoid 400 errors from unsupported fields.
+- Automatic retry when the connection is aborted; the read timeout is extended to 300 seconds with elapsed time shown while waiting.
+- The current file is attached only to the first message of a conversation, so long sequences are not re-uploaded every turn.
+
+## 2.5.6
+
+### AI Assistant
+
+- The model & parameters sheet now opens inside the AI panel, fixing taps on model / thinking / context doing nothing; the keyboard is dismissed first.
+- Flow: provider → model version → thinking effort → context size.
+
+## 2.5.5
+
+### AI Assistant
+
+- The hidden state is now a rounded square handle on the right edge (draggable vertically), aligned with the floating robot and auto-hidden after 60 seconds.
+- Chat history expands below the "AI Assistant" title instead of a full-height drawer, respecting the status bar and bottom navigation.
+- Settings can hold multiple providers with edit, delete and switch.
+
+## 2.5.4
+
+### AI Assistant
+
+- Works with any OpenAI-compatible API: custom base URL, API key and model, with quick-fill presets for common providers.
+- Model switching, delete confirmation, thinking and web-search toggles, and Markdown rendering.
+- The "+" button attaches the current sequence, primer library, universal primers, enzymes, amino acids, images and text files.
+- Conversations are persisted locally with multiple chat sessions.
+
+## 2.5.3
+
+### AI Assistant (beta)
+
+- New AI assistant entry: a floating button at the bottom-right; long-press to hide and tap to reopen.
+- Two data modes: A attach data (current file and hand-picked data); B read with permission (the model reads app files through read-only tools).
+- Requests go directly from the phone to the configured model service with no relay server; keys stay on this device.
+
 ## 2.5.2
 
 ### Files Page

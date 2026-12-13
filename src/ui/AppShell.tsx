@@ -34,6 +34,7 @@ import { useFolderStore } from '../store/folderStore';
 import { usePrimerLibraryStore } from '../store/primerLibraryStore';
 import { loadDocument } from '../store/persist';
 import { useUiStore, type SubPageId } from '../store/uiStore';
+import { AiAssistant } from './ai/AiAssistant';
 import { useThemeMode } from '../theme/ThemeProvider';
 import { tokensFor } from '../theme/tokens';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -470,6 +471,8 @@ export function AppShell(): JSX.Element {
       />
 
       {pendingFasta !== null && <FastaRecordPicker />}
+
+      <AiAssistant />
 
       {/* 启动时检查 Download 授权（文件页自动识别 GenePocket 序列依赖它） */}
       <StoragePermissionPrompt />

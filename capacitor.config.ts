@@ -13,6 +13,10 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
+    // 让 fetch 走原生 HTTP：模型服务通常不返回 CORS 头，WebView 直连会报 Failed to fetch
+    CapacitorHttp: {
+      enabled: true,
+    },
     StatusBar: {
       // 内容延伸到状态栏下方，由 useDeviceInsets 负责安全区 padding
       overlaysWebView: true,

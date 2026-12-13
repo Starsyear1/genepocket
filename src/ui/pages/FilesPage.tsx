@@ -287,8 +287,23 @@ export function FilesPage(): JSX.Element {
     return [...list].sort((a, b) => factor * compareFileEntries(a.entry, b.entry, fileSort.key));
   }, [allFiles, query, fileSort]);
 
-  /** 最近打开的 20 个文件（不受所在文件夹影响） */
-  const recentFiles = useMemo(() => allFiles.slice(0, 20), [allFiles]);
+  /** 最近打开的 20 个文件（同名同大小的重复导入只保留最新一条） */
+  const recentFiles = useMemo(() => {
+    const seen = new Set<string>();
+    const unique: typeof allFiles = [];
+    for (const item of allFiles) {
+      const key = `${item.entry.name}|${item.entry.seqLength}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      unique.push(item);
+      if (unique.length >= 20) {
+        break;
+      }
+    }
+    return unique;
+  }, [allFiles]);
 
   // 排序偏好写回本地，重启后保持
   useEffect(() => {

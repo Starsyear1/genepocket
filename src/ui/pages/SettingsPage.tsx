@@ -30,6 +30,7 @@ import { gpT } from '../../i18n/gp';
 import { writeClipboard } from '../../native/clipboard';
 import { openAppSettings } from '../../native/fileTools';
 import { useUiStore } from '../../store/uiStore';
+import { useAiStore } from '../../store/aiStore';
 import { createDefaultSettings } from '../../store/persist';
 import { useTrashStore, TRASH_RETENTION_DAYS, type TrashEntry } from '../../store/trashStore';
 import { useAppUpdateStore, checkAppUpdate as runAppUpdateCheck } from '../../store/appUpdateStore';
@@ -51,6 +52,7 @@ import { MarkdownDoc, MarkdownPage } from '../components/MarkdownDoc';
 import NumberSliderField from '../components/NumberSliderField';
 import SegmentedControl from '../components/SegmentedControl';
 import LanguageSheet from '../dialogs/LanguageSheet';
+import { AiSettingsDialog } from '../ai/AiSettingsDialog';
 import TopBar from '../components/TopBar';
 import type { Language, ThemeMode } from '../../types';
 
@@ -107,6 +109,12 @@ export function SettingsPage(): JSX.Element {
     state.universal.reduce((total, library) => total + library.entries.length, 0),
   );
   const [trashOpen, setTrashOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const aiActive = useAiStore((state) => state.active);
+  const aiModel = useAiStore((state) => {
+    const provider = state.providers.find((item) => item.id === state.activeProviderId);
+    return provider === undefined ? '' : `${provider.name} · ${provider.model}`;
+  });
   const noWrap = settings.exportLineWidth === 0;
   const lastWidthRef = useRef(settings.exportLineWidth > 0 ? settings.exportLineWidth : 60);
   const [lineWidthDraft, setLineWidthDraft] = useState(
@@ -583,6 +591,19 @@ export function SettingsPage(): JSX.Element {
         )}
 
         {section(
+          T('settings.aiSection', 'AI 助手', 'AI Assistant'),
+          <>
+            {linkRow(
+              T('settings.ai', 'AI 助手设置', 'AI assistant settings'),
+              aiActive
+                ? T('settings.ai.active', `已激活 · ${aiModel}`, `Active · ${aiModel}`)
+                : T('settings.ai.inactive', '未配置', 'Not configured'),
+              () => setAiOpen(true),
+            )}
+          </>,
+        )}
+
+        {section(
           T('settings.helpSection', '帮助与关于', 'Help & About'),
           <>
             {linkRow(
@@ -643,6 +664,7 @@ export function SettingsPage(): JSX.Element {
       </Box>
 
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
+      <AiSettingsDialog open={aiOpen} onClose={() => setAiOpen(false)} />
       <EnzymeDataManagerSheet open={enzymeMgrOpen} onClose={() => setEnzymeMgrOpen(false)} />
       <FeatureLibraryManagerSheet open={featureLibOpen} onClose={() => setFeatureLibOpen(false)} />
       <PrimerLibraryManagerSheet open={primerLibOpen} onClose={() => setPrimerLibOpen(false)} />

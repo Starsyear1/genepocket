@@ -1,0 +1,896 @@
+/**
+ * AI 助手状态：多服务商配置、悬浮入口、多段对话、两种数据模式、工具调用。
+ *
+ * 所有请求由手机直连用户配置的模型服务；本文件不经过任何中转服务器。
+ * 推模式：发送时由 App 附带当前文件与手动选择的应用内数据。
+ * 拉模式：模型通过只读工具主动读取本地文件（需用户先授权）。
+ */
+import { create } from 'zustand';
+
+import { useDocStore } from './docStore';
+import { useUiStore } from './uiStore';
+import {
+  listModels,
+  testConnection,
+  type AiConfig,
+  type ChatMessage,
+  type ContentPart,
+  type ThinkingEffort,
+} from '../core/ai/client';
+import { chatCompletionStream } from '../core/ai/stream';
+import { AI_TOOLS, runTool } from '../core/ai/tools';
+import type { AiAttachment } from '../core/ai/attachments';
+import { getStorageRoot } from '../native/fileTools';
+import {
+  deleteBackupFile,
+  loadBackupConversations,
+  loadPrivateConversations,
+  savePrivateConversations,
+  serializeConversations,
+  writeBackupText,
+  type AiConversationDisk,
+} from './aiChatFiles';
+
+const LEGACY_CONFIG_KEY = 'gp.ai.config.v1';
+const PROVIDERS_KEY = 'gp.ai.providers.v1';
+const ACTIVE_KEY = 'gp.ai.active.v1';
+const HIDDEN_KEY = 'gp.ai.hidden.v1';
+const MODE_KEY = 'gp.ai.mode.v1';
+const PERMISSION_KEY = 'gp.ai.permission.v1';
+const CONVERSATIONS_KEY = 'gp.ai.conversations.v1';
+const THINKING_KEY = 'gp.ai.thinking.v1';
+const EFFORT_KEY = 'gp.ai.effort.v1';
+const CONTEXT_KEY = 'gp.ai.context.v1';
+const WEB_SEARCH_KEY = 'gp.ai.webSearch.v1';
+
+export type AiMode = 'push' | 'pull';
+export type ContextSize = 'standard' | 'large';
+
+/** 一个服务商（公司）配置；同一个 Key 下可有多个模型版本 */
+export interface AiProvider {
+  id: string;
+  /** 公司 / 服务商显示名 */
+  name: string;
+  baseUrl: string;
+  apiKey: string;
+  /** 当前选中的模型版本 */
+  model: string;
+  /** /models 拉到的可用版本 */
+  models: string[];
+}
+
+export interface AiProviderInput {
+  name: string;
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+}
+
+export interface AiChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  /** 深度思考内容 */
+  reasoning?: string;
+  /** 本次附带 / 读取的数据标签 */
+  attachments?: string[];
+  toolLabels?: string[];
+  error?: boolean;
+}
+
+export interface AiConversation {
+  id: string;
+  title: string;
+  messages: AiChatMessage[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface AiState {
+  providers: AiProvider[];
+  activeProviderId: string;
+  active: boolean;
+  panelOpen: boolean;
+  hidden: boolean;
+  mode: AiMode;
+  permission: boolean;
+  conversations: AiConversation[];
+  activeConversationId: string;
+  messages: AiChatMessage[];
+  historyOpen: boolean;
+  /** 是否已尝试从磁盘读取对话（避免重复覆盖） */
+  hydrated: boolean;
+  hydrate: () => Promise<void>;
+  thinking: ThinkingEffort;
+  contextSize: ContextSize;
+  webSearch: boolean;
+  busy: boolean;
+  status: string;
+  /** 流式输出中的临时内容（尚未写入消息列表） */
+  streamContent: string;
+  streamReasoning: string;
+  addProvider: (input: AiProviderInput) => Promise<void>;
+  updateProvider: (id: string, input: AiProviderInput) => void;
+  removeProvider: (id: string) => void;
+  activateProvider: (id: string) => Promise<void>;
+  /** 切换当前使用的服务商（不做连通测试，用于对话内快速切换） */
+  selectProvider: (id: string) => void;
+  deactivate: () => void;
+  setModel: (model: string) => void;
+  refreshModels: () => Promise<void>;
+  openPanel: () => void;
+  closePanel: () => void;
+  hide: () => void;
+  show: () => void;
+  setMode: (mode: AiMode) => void;
+  setThinking: (effort: ThinkingEffort) => void;
+  setContextSize: (size: ContextSize) => void;
+  setWebSearch: (value: boolean) => void;
+  grantPermission: () => void;
+  setHistoryOpen: (open: boolean) => void;
+  newConversation: () => void;
+  openConversation: (id: string) => void;
+  deleteConversation: (id: string) => void;
+  send: (text: string, attachCurrent: boolean, attachments?: AiAttachment[]) => Promise<void>;
+  stop: () => void;
+  clear: () => void;
+}
+
+/** 常见服务商主机名 → 显示名（仅用于新建时自动填名称） */
+const KNOWN_HOSTS: Array<[RegExp, string]> = [
+  [/bigmodel\.cn$/i, '智谱 GLM'],
+  [/deepseek\.com$/i, 'DeepSeek'],
+  [/moonshot\.cn$/i, '月之暗面 Kimi'],
+  [/dashscope\.aliyuncs\.com$/i, '阿里通义千问'],
+  [/siliconflow\.cn$/i, '硅基流动'],
+  [/volces\.com$/i, '火山方舟'],
+  [/hunyuan\.tencentcloudapi\.com$/i, '腾讯混元'],
+  [/openai\.com$/i, 'OpenAI'],
+];
+
+export function guessProviderName(baseUrl: string): string {
+  const trimmed = baseUrl.trim();
+  for (const [pattern, name] of KNOWN_HOSTS) {
+    if (pattern.test(trimmed)) {
+      return name;
+    }
+  }
+  try {
+    return new URL(trimmed).hostname;
+  } catch {
+    return trimmed;
+  }
+}
+
+function readJson<T>(key: string): T | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? null : (JSON.parse(raw) as T);
+  } catch {
+    return null;
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // 忽略配额 / 隐私模式错误
+  }
+}
+
+function readBool(key: string, fallback: boolean): boolean {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw === null ? fallback : raw === '1';
+  } catch {
+    return fallback;
+  }
+}
+
+function writeBool(key: string, value: boolean): void {
+  try {
+    window.localStorage.setItem(key, value ? '1' : '0');
+  } catch {
+    // 忽略
+  }
+}
+
+function newId(prefix: string): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function isUsable(config: AiConfig): boolean {
+  return (
+    config.apiKey.trim() !== '' && config.model.trim() !== '' && config.baseUrl.trim() !== ''
+  );
+}
+
+function configOf(provider: AiProvider | undefined): AiConfig {
+  if (provider === undefined) {
+    return { baseUrl: '', apiKey: '', model: '' };
+  }
+  return {
+    baseUrl: provider.baseUrl.trim(),
+    apiKey: provider.apiKey.trim(),
+    model: provider.model.trim(),
+  };
+}
+
+interface StoredProviders {
+  providers: AiProvider[];
+  activeId: string;
+}
+
+/** 读取服务商列表；旧版单配置（gp.ai.config.v1）自动迁移成一条记录 */
+function loadProviders(): StoredProviders {
+  const stored = readJson<StoredProviders>(PROVIDERS_KEY);
+  if (stored !== null && Array.isArray(stored.providers)) {
+    const providers = stored.providers.filter(
+      (item): item is AiProvider =>
+        item !== null &&
+        typeof item === 'object' &&
+        typeof item.id === 'string' &&
+        typeof item.baseUrl === 'string',
+    );
+    if (providers.length > 0) {
+      const activeId = providers.some((item) => item.id === stored.activeId)
+        ? stored.activeId
+        : providers[0].id;
+      return { providers, activeId };
+    }
+  }
+  const legacy = readJson<AiConfig>(LEGACY_CONFIG_KEY);
+  if (legacy !== null && isUsable(legacy)) {
+    const provider: AiProvider = {
+      id: newId('prov'),
+      name: guessProviderName(legacy.baseUrl),
+      baseUrl: legacy.baseUrl,
+      apiKey: legacy.apiKey,
+      model: legacy.model,
+      models: [],
+    };
+    return { providers: [provider], activeId: provider.id };
+  }
+  return { providers: [], activeId: '' };
+}
+
+function persistProviders(providers: AiProvider[], activeId: string): void {
+  writeJson(PROVIDERS_KEY, { providers, activeId });
+}
+
+function readThinking(): ThinkingEffort {
+  const stored = readJson<ThinkingEffort>(EFFORT_KEY);
+  if (stored === 'off' || stored === 'low' || stored === 'high' || stored === 'max') {
+    return stored;
+  }
+  // 旧版只有开关：开 → 高，关 → 关闭
+  return readBool(THINKING_KEY, true) ? 'high' : 'off';
+}
+
+function readContextSize(): ContextSize {
+  return readJson<ContextSize>(CONTEXT_KEY) === 'large' ? 'large' : 'standard';
+}
+
+function language(): 'zh' | 'en' {
+  return useUiStore.getState().settings.language;
+}
+
+function systemPrompt(withTools: boolean): string {
+  const zh = [
+    '你是 GenePocket（口袋基因）内置的分子生物学助手，帮助用户做引物设计、酶切/连接方案、测序结果分析等工作。',
+    '规则：',
+    '1. 涉及具体文件、序列、长度、注释时，先调用工具读取，不要凭空编造。',
+    '2. 酶切位点、Tm、GC、片段长度必须以工具返回或用户给出的数据为准；不确定就说明不确定。',
+    '3. 你只能读取数据，不能修改、删除或写入用户文件。',
+    '4. 回答简洁，给可执行步骤；设计引物时给出序列、Tm、GC 和注意事项。',
+    withTools ? '5. 需要数据时调用工具；一次只查必要范围，避免读取整条长序列。' : '',
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
+  const en = [
+    'You are the molecular biology assistant built into GenePocket. Help with primer design, restriction/ligation setup and sequencing analysis.',
+    'Rules:',
+    '1. When a question depends on the user\'s files, sequences, lengths or annotations, call a tool first; never invent them.',
+    '2. Restriction sites, Tm, GC and fragment lengths must come from tool output or the user; say so when unsure.',
+    '3. You can only read data. You cannot modify, delete or write user files.',
+    '4. Be concise and actionable; when designing primers give sequence, Tm, GC and caveats.',
+    withTools ? '5. Call tools when data is needed; read only the necessary range, not whole long sequences.' : '',
+  ]
+    .filter((line) => line !== '')
+    .join('\n');
+  return language() === 'en' ? en : zh;
+}
+
+/** 推模式：当前打开文件的上下文 */
+export function buildCurrentContext(maxChars = 12000): { text: string; labels: string[] } {
+  const doc = useDocStore.getState().current;
+  if (doc === null) {
+    return { text: '', labels: [] };
+  }
+  const topology = doc.topology === 'circular' ? '环状' : '线状';
+  const sequence =
+    doc.sequence.length > maxChars
+      ? `${doc.sequence.slice(0, maxChars)}\n（序列共 ${doc.sequence.length} bp，此处只附前 ${maxChars} bp）`
+      : doc.sequence;
+  return {
+    text: `用户当前打开的文件：\n名称：${doc.name}\n长度：${doc.seqLength} bp\n拓扑：${topology}\n序列：\n${sequence}`,
+    labels: [`${doc.name}（${doc.seqLength.toLocaleString()} bp）`],
+  };
+}
+
+function deriveTitle(messages: AiChatMessage[]): string {
+  const first = messages.find((message) => message.role === 'user');
+  if (first === undefined) {
+    return language() === 'en' ? 'New chat' : '新对话';
+  }
+  const text = first.content.replace(/\s+/g, ' ').trim();
+  return text.length > 24 ? `${text.slice(0, 24)}…` : text;
+}
+
+function trimConversations(list: AiConversation[]): AiConversation[] {
+  return [...list]
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .slice(0, 30)
+    .map((item) => ({ ...item, messages: item.messages.slice(-80) }));
+}
+
+const storedConversations = trimConversations(
+  readJson<AiConversation[]>(CONVERSATIONS_KEY) ?? [],
+);
+const initialConversation: AiConversation =
+  storedConversations[0] ?? {
+    id: newId('conv'),
+    title: language() === 'en' ? 'New chat' : '新对话',
+    messages: [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+const initialProviders = loadProviders();
+
+let controller: AbortController | null = null;
+
+export const useAiStore = create<AiState>((set, get) => {
+  /** 保存当前会话消息，并返回最新会话列表 */
+  const commit = (messages: AiChatMessage[]): AiConversation[] => {
+    const id = get().activeConversationId;
+    const now = Date.now();
+    const exists = get().conversations.some((item) => item.id === id);
+    const base: AiConversation = exists
+      ? (get().conversations.find((item) => item.id === id) as AiConversation)
+      : {
+          id,
+          title: deriveTitle(messages),
+          messages: [],
+          createdAt: now,
+          updatedAt: now,
+        };
+    const updated: AiConversation = {
+      ...base,
+      title: base.messages.length === 0 ? deriveTitle(messages) : base.title,
+      messages,
+      updatedAt: now,
+    };
+    const next = trimConversations([
+      updated,
+      ...get().conversations.filter((item) => item.id !== id),
+    ]);
+    set({ messages, conversations: next });
+    writeJson(CONVERSATIONS_KEY, next);
+    return next;
+  };
+
+  const applyProviders = (providers: AiProvider[], activeId: string, activeFlag?: boolean): void => {
+    const active =
+      activeFlag ??
+      (providers.length > 0 &&
+        providers.some((item) => item.id === activeId) &&
+        get().active);
+    set({ providers, activeProviderId: activeId, active });
+    persistProviders(providers, activeId);
+    writeBool(ACTIVE_KEY, active);
+  };
+
+  /** 用磁盘内容替换内存里的对话（并同步一份到 localStorage 作快速缓存） */
+  const applyDisk = (disk: AiConversationDisk): void => {
+    const conversations = trimConversations(disk.conversations);
+    const active =
+      conversations.find((item) => item.id === disk.activeId) ?? conversations[0];
+    set({
+      conversations,
+      activeConversationId: active.id,
+      messages: active.messages,
+    });
+    writeJson(CONVERSATIONS_KEY, conversations);
+  };
+
+  return {
+    providers: initialProviders.providers,
+    activeProviderId: initialProviders.activeId,
+    active:
+      initialProviders.providers.length > 0 &&
+      readBool(ACTIVE_KEY, true),
+    panelOpen: false,
+    hidden: readBool(HIDDEN_KEY, false),
+    mode: (readJson<AiMode>(MODE_KEY) ?? 'push') as AiMode,
+    permission: readBool(PERMISSION_KEY, false),
+    conversations: storedConversations.length === 0 ? [initialConversation] : storedConversations,
+    activeConversationId: initialConversation.id,
+    messages: initialConversation.messages,
+    historyOpen: false,
+    hydrated: false,
+    thinking: readThinking(),
+    contextSize: readContextSize(),
+    webSearch: readBool(WEB_SEARCH_KEY, false),
+    busy: false,
+    status: '',
+    streamContent: '',
+    streamReasoning: '',
+
+    addProvider: async (input) => {
+      const config: AiConfig = {
+        baseUrl: input.baseUrl.trim(),
+        apiKey: input.apiKey.trim(),
+        model: input.model.trim(),
+      };
+      await testConnection(config);
+      const provider: AiProvider = {
+        id: newId('prov'),
+        name: input.name.trim() === '' ? guessProviderName(config.baseUrl) : input.name.trim(),
+        ...config,
+        models: [],
+      };
+      const providers = [...get().providers, provider];
+      applyProviders(providers, provider.id, true);
+      void get().refreshModels();
+    },
+
+    updateProvider: (id, input) => {
+      const providers = get().providers.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              name: input.name.trim() === '' ? item.name : input.name.trim(),
+              baseUrl: input.baseUrl.trim(),
+              apiKey: input.apiKey.trim(),
+              model: input.model.trim(),
+            }
+          : item,
+      );
+      applyProviders(providers, get().activeProviderId);
+      if (id === get().activeProviderId) {
+        void get().refreshModels();
+      }
+    },
+
+    removeProvider: (id) => {
+      const providers = get().providers.filter((item) => item.id !== id);
+      const activeId =
+        get().activeProviderId === id ? (providers[0]?.id ?? '') : get().activeProviderId;
+      applyProviders(providers, activeId, providers.length > 0 && get().active);
+      if (providers.length === 0) {
+        set({ panelOpen: false });
+      }
+    },
+
+    activateProvider: async (id) => {
+      const provider = get().providers.find((item) => item.id === id);
+      if (provider === undefined) {
+        throw new Error('服务商不存在');
+      }
+      await testConnection(configOf(provider));
+      applyProviders(get().providers, id, true);
+      void get().refreshModels();
+    },
+
+    selectProvider: (id) => {
+      const provider = get().providers.find((item) => item.id === id);
+      if (provider === undefined) {
+        return;
+      }
+      applyProviders(get().providers, id, isUsable(configOf(provider)));
+      if (provider.models.length === 0) {
+        void get().refreshModels();
+      }
+    },
+
+    deactivate: () => {
+      set({ active: false, panelOpen: false });
+      writeBool(ACTIVE_KEY, false);
+    },
+
+    setModel: (model) => {
+      const id = get().activeProviderId;
+      const providers = get().providers.map((item) =>
+        item.id === id ? { ...item, model } : item,
+      );
+      applyProviders(providers, id);
+    },
+
+    refreshModels: async () => {
+      const provider = get().providers.find((item) => item.id === get().activeProviderId);
+      if (provider === undefined || !isUsable(configOf(provider))) {
+        return;
+      }
+      const models = await listModels(configOf(provider));
+      const providers = get().providers.map((item) =>
+        item.id === provider.id ? { ...item, models } : item,
+      );
+      applyProviders(providers, provider.id);
+    },
+
+    openPanel: () => set({ panelOpen: true }),
+    closePanel: () => set({ panelOpen: false, historyOpen: false }),
+
+    hide: () => {
+      set({ hidden: true, panelOpen: false, historyOpen: false });
+      writeBool(HIDDEN_KEY, true);
+    },
+
+    show: () => {
+      set({ hidden: false });
+      writeBool(HIDDEN_KEY, false);
+    },
+
+    setMode: (mode) => {
+      set({ mode });
+      writeJson(MODE_KEY, mode);
+    },
+
+    setThinking: (effort) => {
+      set({ thinking: effort });
+      writeJson(EFFORT_KEY, effort);
+      writeBool(THINKING_KEY, effort !== 'off');
+    },
+
+    setContextSize: (size) => {
+      set({ contextSize: size });
+      writeJson(CONTEXT_KEY, size);
+    },
+
+    setWebSearch: (value) => {
+      set({ webSearch: value });
+      writeBool(WEB_SEARCH_KEY, value);
+    },
+
+    grantPermission: () => {
+      set({ permission: true });
+      writeBool(PERMISSION_KEY, true);
+    },
+
+    setHistoryOpen: (open) => set({ historyOpen: open }),
+
+    hydrate: async () => {
+      if (get().hydrated) {
+        return;
+      }
+      set({ hydrated: true });
+      try {
+        const disk = await loadPrivateConversations();
+        if (disk !== null) {
+          applyDisk(disk);
+          return;
+        }
+        // 私有目录为空（多半是卸载重装）：从 Download 备份恢复
+        const root = await getStorageRoot();
+        if (root === null) {
+          // 还没完成 Download 目录授权，本次先不恢复
+          return;
+        }
+        const backup = await loadBackupConversations();
+        if (backup !== null) {
+          applyDisk(backup);
+          // 恢复到私有目录后删除 Download 副本（移动而不是复制）
+          await savePrivateConversations(
+            serializeConversations(backup.conversations, backup.activeId),
+          );
+          await deleteBackupFile();
+        }
+      } catch {
+        // 磁盘不可用时继续用 localStorage
+      }
+    },
+
+    newConversation: () => {
+      if (get().busy) {
+        return;
+      }
+      const conversation: AiConversation = {
+        id: newId('conv'),
+        title: language() === 'en' ? 'New chat' : '新对话',
+        messages: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      };
+      const next = trimConversations([conversation, ...get().conversations]);
+      set({
+        conversations: next,
+        activeConversationId: conversation.id,
+        messages: [],
+        historyOpen: false,
+        status: '',
+      });
+      writeJson(CONVERSATIONS_KEY, next);
+    },
+
+    openConversation: (id) => {
+      const conversation = get().conversations.find((item) => item.id === id);
+      if (conversation === undefined) {
+        return;
+      }
+      set({
+        activeConversationId: id,
+        messages: conversation.messages,
+        historyOpen: false,
+      });
+    },
+
+    deleteConversation: (id) => {
+      if (get().busy) {
+        return;
+      }
+      const rest = get().conversations.filter((item) => item.id !== id);
+      if (rest.length === 0) {
+        const conversation: AiConversation = {
+          id: newId('conv'),
+          title: language() === 'en' ? 'New chat' : '新对话',
+          messages: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        set({
+          conversations: [conversation],
+          activeConversationId: conversation.id,
+          messages: [],
+        });
+        writeJson(CONVERSATIONS_KEY, [conversation]);
+        void flushAiConversations();
+        return;
+      }
+      set({
+        conversations: rest,
+        activeConversationId:
+          get().activeConversationId === id ? rest[0].id : get().activeConversationId,
+        messages:
+          get().activeConversationId === id ? rest[0].messages : get().messages,
+      });
+      writeJson(CONVERSATIONS_KEY, rest);
+      // 手动删除要同步到磁盘（私有目录 + Download 备份），避免备份里残留
+      void flushAiConversations();
+    },
+
+    send: async (text, attachCurrent, attachments = []) => {
+      const trimmed = text.trim();
+      const state = get();
+      const provider = state.providers.find((item) => item.id === state.activeProviderId);
+      const config = configOf(provider);
+      if (trimmed === '' || state.busy || !state.active || !isUsable(config)) {
+        return;
+      }
+      const labels = attachments.map((item) => item.label);
+      const userMessage: AiChatMessage = { id: newId('msg'), role: 'user', content: trimmed };
+      if (labels.length > 0) {
+        userMessage.attachments = labels;
+      }
+      const history = [...state.messages, userMessage];
+      set({ messages: history, busy: true, status: '' });
+
+      const large = state.contextSize === 'large';
+
+      // 组装发送给模型的上下文
+      const contextParts: string[] = [];
+      if (state.mode === 'push' && attachCurrent) {
+        const context = buildCurrentContext(large ? 40000 : 12000);
+        if (context.text !== '') {
+          contextParts.push(context.text);
+          userMessage.attachments = [...(userMessage.attachments ?? []), ...context.labels];
+        }
+      }
+      for (const attachment of attachments) {
+        if (attachment.text !== undefined && attachment.text !== '') {
+          contextParts.push(attachment.text);
+        }
+      }
+
+      const apiMessages: ChatMessage[] = [
+        { role: 'system', content: systemPrompt(state.mode === 'pull') },
+      ];
+      if (contextParts.length > 0) {
+        apiMessages.push({ role: 'system', content: contextParts.join('\n\n') });
+      }
+      for (const item of state.messages.slice(large ? -24 : -10)) {
+        apiMessages.push({ role: item.role, content: item.content });
+      }
+      const images = attachments.filter((item) => item.imageDataUrl !== undefined);
+      if (images.length > 0) {
+        const parts: ContentPart[] = [{ type: 'text', text: trimmed }];
+        for (const image of images) {
+          parts.push({ type: 'image_url', image_url: { url: image.imageDataUrl as string } });
+        }
+        apiMessages.push({ role: 'user', content: parts });
+      } else {
+        apiMessages.push({ role: 'user', content: trimmed });
+      }
+
+      controller = new AbortController();
+      const activeController = controller;
+      const toolLabels: string[] = [];
+      let liveContent = '';
+      let liveReasoning = '';
+      let liveTimer: number | null = null;
+      const clearLiveTimer = (): void => {
+        if (liveTimer !== null) {
+          window.clearTimeout(liveTimer);
+          liveTimer = null;
+        }
+      };
+      const onDelta = (delta: { content: string; reasoning: string }): void => {
+        if (delta.reasoning !== '') {
+          liveReasoning += delta.reasoning;
+        }
+        if (delta.content !== '') {
+          liveContent += delta.content;
+        }
+        if (liveTimer === null) {
+          // 80ms 合并一次，避免每个 token 都触发整页重渲染
+          liveTimer = window.setTimeout(() => {
+            liveTimer = null;
+            set({ streamContent: liveContent, streamReasoning: liveReasoning });
+          }, 80);
+        }
+      };
+      try {
+        let finalText = '';
+        let finalReasoning = '';
+        for (let step = 0; step < 5; step += 1) {
+          liveContent = '';
+          liveReasoning = '';
+          set({
+            status: step === 0 ? '正在思考…' : '正在整理…',
+            streamContent: '',
+            streamReasoning: '',
+          });
+          const reply = await chatCompletionStream(
+            config,
+            apiMessages,
+            {
+              tools: state.mode === 'pull' ? AI_TOOLS : undefined,
+              webSearch: state.webSearch,
+              thinkingEffort: state.thinking,
+              signal: activeController.signal,
+            },
+            onDelta,
+          );
+          clearLiveTimer();
+          if (activeController.signal.aborted) {
+            return;
+          }
+          if (reply.reasoning !== '') {
+            finalReasoning = reply.reasoning;
+          }
+          if (reply.toolCalls.length === 0) {
+            finalText = reply.content;
+            break;
+          }
+          apiMessages.push({
+            role: 'assistant',
+            content: reply.content,
+            tool_calls: reply.toolCalls,
+          });
+          for (const call of reply.toolCalls) {
+            set({ status: '正在读取本地数据…' });
+            const outcome = await runTool(call.function.name, call.function.arguments);
+            if (activeController.signal.aborted) {
+              return;
+            }
+            toolLabels.push(outcome.label);
+            set({ status: `正在${outcome.label}…` });
+            apiMessages.push({
+              role: 'tool',
+              tool_call_id: call.id,
+              name: call.function.name,
+              content: outcome.text,
+            });
+          }
+        }
+        const nextMessages: AiChatMessage[] = [
+          ...history,
+          {
+            id: newId('msg'),
+            role: 'assistant',
+            content:
+              finalText.trim() === ''
+                ? '模型没有返回内容，请换个问法，或检查当前模型是否支持所选功能。'
+                : finalText,
+            reasoning: finalReasoning === '' ? undefined : finalReasoning,
+            toolLabels: toolLabels.length > 0 ? toolLabels : undefined,
+          },
+        ];
+        commit(nextMessages);
+        set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
+      } catch (error) {
+        if (activeController.signal.aborted) {
+          set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
+          return;
+        }
+        const nextMessages: AiChatMessage[] = [
+          ...history,
+          {
+            id: newId('msg'),
+            role: 'assistant',
+            content: `请求失败：${error instanceof Error ? error.message : '未知错误'}`,
+            error: true,
+          },
+        ];
+        commit(nextMessages);
+        set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
+      } finally {
+        controller = null;
+      }
+    },
+
+    stop: () => {
+      controller?.abort();
+      controller = null;
+      set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
+    },
+
+    clear: () => {
+      get().deleteConversation(get().activeConversationId);
+    },
+  };
+});
+
+/** 当前正在使用的服务商（null = 还没有配置） */
+export function useActiveProvider(): AiProvider | null {
+  return useAiStore(
+    (state) => state.providers.find((item) => item.id === state.activeProviderId) ?? null,
+  );
+}
+
+/**
+ * 对话落盘：
+ * - 内容变更 600ms 后写入应用私有目录（用户访问不到，卸载即删）；
+ * - App 退到后台时再写一份 Download/GenePocket/AI chat 备份（卸载后仍保留）。
+ * Android 没有可靠的「卸载前执行代码」回调，后台备份是最接近的可行方案。
+ */
+let persistTimer: ReturnType<typeof setTimeout> | null = null;
+let lastConversations: AiConversation[] | null = null;
+let lastActiveId = '';
+
+useAiStore.subscribe((state) => {
+  if (!state.hydrated) {
+    return;
+  }
+  if (
+    state.conversations === lastConversations &&
+    state.activeConversationId === lastActiveId
+  ) {
+    return;
+  }
+  lastConversations = state.conversations;
+  lastActiveId = state.activeConversationId;
+  if (persistTimer !== null) {
+    clearTimeout(persistTimer);
+  }
+  const text = serializeConversations(state.conversations, state.activeConversationId);
+  persistTimer = setTimeout(() => {
+    persistTimer = null;
+    void savePrivateConversations(text);
+  }, 600);
+});
+
+/** 立即落盘并更新 Download 备份（App 退到后台时调用） */
+export async function flushAiConversations(): Promise<void> {
+  const state = useAiStore.getState();
+  if (!state.hydrated) {
+    return;
+  }
+  if (persistTimer !== null) {
+    clearTimeout(persistTimer);
+    persistTimer = null;
+  }
+  const text = serializeConversations(state.conversations, state.activeConversationId);
+  await savePrivateConversations(text);
+  await writeBackupText(text);
+}

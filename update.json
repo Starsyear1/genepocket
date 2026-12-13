@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.6.0",
+      "tag": "v2.6.0",
+      "body": "### AI 助手\n- 正式版：安卓原生 SSE 流式输出，思考过程与回答逐字显示，长回答不再超时。\n- 多服务商：可添加多家公司的大语言模型，对话内切换模型版本、思考强度与上下文。\n- 对话记录：私有目录实时存储 + Download/GenePocket/AI chat 备份，卸载不丢、重装自动恢复；支持导出 Markdown / 纯文本与分享。\n- 悬浮入口：长按隐藏为右边缘圆角遮罩，可拖动，长时间无操作自动隐藏。\n\n### 文件页\n- 修复同一磁盘文件被重复导入：启动时合并同名且序列一致的重复记录。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.6.0",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.6.0/GenePocket-2.6.0.apk",
+      "bodyEn": "### AI Assistant\n- Stable release: native SSE streaming shows reasoning and answers token by token, without long-answer timeouts.\n- Multiple providers: add models from several companies and switch model version, thinking effort and context inside the chat.\n- Chat history: private storage plus a `Download/GenePocket/AI chat` backup that survives uninstall and restores automatically; export as Markdown / plain text and share.\n- Floating entry: long-press to hide as a rounded edge handle, draggable, auto-hidden when idle.\n\n### Files Page\n- Fixed duplicate imports of the same disk file by merging records with the same name and identical sequence at startup."
+    },
+    {
       "version": "2.5.2",
       "tag": "v2.5.2",
       "body": "### 文件页\n- 首页（最近打开）不再显示右上角刷新、排序、搜索与新建按钮；进入「查看所有文件」后才显示。\n- 全部文件视图的面包屑改为「首页 > GenePocket > 文件夹」，点「首页」回到最近列表。\n- 文件行不再显示文件大小与真实路径，改为在右侧 ⋮ 弹层中查看。\n- 最近打开列表的 ⋮ 新增「打开所在的文件夹」，直接跳到该文件所在目录。",
