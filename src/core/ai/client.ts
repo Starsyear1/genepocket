@@ -239,22 +239,45 @@ export function supportsWebSearch(baseUrl: string): boolean {
 }
 
 /**
- * 按厂商下发思考参数，返回是否真的写了参数。
- * 拿不准的厂商一律不下发，用服务商默认行为，避免 400。
+ * 推理型模型（智谱 GLM-5 系列、OpenAI o 系列 / gpt-5）由服务端强制思考，
+ * 下发「关闭」会被拒绝或忽略：这里直接不下发，省掉一次 400 重试，
+ * 界面上也要提示用户「关闭」对它们无效。
  */
+export function forcesThinking(baseUrl: string, model: string): boolean {
+  return forcesThinkingVendor(detectVendor(baseUrl), model);
+}
+
+function forcesThinkingVendor(vendor: AiVendor, model: string): boolean {
+  const name = model.trim().toLowerCase();
+  if (vendor === 'zhipu') {
+    return /^glm-5/.test(name);
+  }
+  if (vendor === 'openai') {
+    return /^o[1-9]/.test(name) || /^gpt-5/.test(name);
+  }
+  return false;
+}
+
+/** 按厂商下发思考参数，返回是否真的写了参数；拿不准的厂商一律不下发，避免 400。 */
 function applyThinkingParams(
   body: Record<string, unknown>,
   vendor: AiVendor,
   effort: ThinkingEffort,
+  model: string,
 ): boolean {
   switch (vendor) {
     case 'zhipu':
     case 'deepseek':
-    case 'moonshot':
+    case 'moonshot': {
       // 这三家只认 thinking 开关。实测智谱在带 reasoning_effort（尤其 low）时
       // 会直接不返回 reasoning_content（reasoning_tokens=1），所以强度一律不下发。
+      // 强制思考的模型（GLM-5 系列）连 disabled 都不发，否则会多一次 400 重试。
+      if (effort === 'off' && forcesThinkingVendor(vendor, model)) {
+        return false;
+      }
       body.thinking = { type: effort === 'off' ? 'disabled' : 'enabled' };
       return true;
+    }
     case 'dashscope':
     case 'siliconflow':
       // 通义 / 硅基流动用 enable_thinking 布尔开关
@@ -323,12 +346,13 @@ function buildBody(
     sent.webSearch = true;
   }
   if (!drop.thinking && options.thinkingEffort !== undefined) {
-    sent.thinking = applyThinkingParams(body, vendor, options.thinkingEffort);
+    sent.thinking = applyThinkingParams(body, vendor, options.thinkingEffort, config.model);
   }
   if (options.temperature !== undefined) {
     body.temperature = options.temperature;
   }
-  if (options.maxTokens !== undefined) {
+  // OpenAI 新模型改用 max_completion_tokens，传 max_tokens 会 400，因此只对其它厂商下发
+  if (options.maxTokens !== undefined && vendor !== 'openai') {
     body.max_tokens = options.maxTokens;
   }
   return { body, sent };

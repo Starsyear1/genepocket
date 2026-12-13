@@ -7,6 +7,15 @@
 
 ---
 
+## 2.6.2
+
+### AI Assistant
+
+- Fixed runaway reasoning: every request now caps output (4096 tokens with standard context, 8192 with larger), covering reasoning and answer together, so a model can no longer think until the 300-second timeout.
+- Added a reasoning watchdog: if the model has only produced reasoning and no answer after 2 minutes, the request is stopped with advice to switch models or split the question.
+- Explained "thinking stays on after turning it off": GLM-5 and OpenAI o-series are server-side reasoning models where "off" never applies; such models now receive no disable parameter at all (one less 400 retry), and tapping Off explains why.
+- Rewrote the thinking-effort hint in the model sheet: reasoning models always think and ignore "off".
+
 ## 2.6.1
 
 ### AI Assistant

@@ -48,6 +48,12 @@ export interface StreamDelta {
 }
 
 const STREAM_TIMEOUT_MS = 300000;
+/**
+ * 只思考不给答案的看门狗：推理型模型（GLM-5 系列等）偶尔会无限思考，
+ * 一直不产出正文，最后撞上 300 秒总超时。这里在 120 秒时先中止，
+ * 让用户尽快得到可读的提示，而不是干等五分钟。
+ */
+const THINKING_ONLY_LIMIT_MS = 120000;
 
 function endpointOf(baseUrl: string): string {
   const base = baseUrl.trim().replace(/\/+$/, '');
@@ -100,7 +106,9 @@ export async function chatCompletionStream(
     const toolMap = new Map<number, { id: string; name: string; args: string }>();
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let watchdog: ReturnType<typeof setInterval> | null = null;
     let listener: { remove: () => Promise<void> } | null = null;
+    const startedAt = Date.now();
 
     const finish = (error?: Error): void => {
       if (settled) {
@@ -110,6 +118,10 @@ export async function chatCompletionStream(
       if (timer !== null) {
         clearTimeout(timer);
         timer = null;
+      }
+      if (watchdog !== null) {
+        clearInterval(watchdog);
+        watchdog = null;
       }
       options.signal?.removeEventListener('abort', onAbort);
       if (listener !== null) {
@@ -195,6 +207,22 @@ export async function chatCompletionStream(
       void AiStream.stop({ id });
       finish(new Error('请求超时：模型长时间没有返回'));
     }, STREAM_TIMEOUT_MS);
+
+    // 只有思考、没有正文：超过 120 秒就主动中止，避免无限思考拖到总超时
+    watchdog = setInterval(() => {
+      if (settled || content !== '' || reasoning === '') {
+        return;
+      }
+      if (Date.now() - startedAt < THINKING_ONLY_LIMIT_MS) {
+        return;
+      }
+      void AiStream.stop({ id });
+      finish(
+        new Error(
+          '模型思考超过 2 分钟仍未开始回答，已自动中止。可换用不支持思考的模型，或把问题拆小后重试。',
+        ),
+      );
+    }, 5000);
 
     if (options.signal !== undefined) {
       if (options.signal.aborted) {

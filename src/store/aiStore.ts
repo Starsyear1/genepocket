@@ -781,6 +781,8 @@ export const useAiStore = create<AiState>((set, get) => {
               tools: state.mode === 'pull' ? AI_TOOLS : undefined,
               webSearch: state.webSearch,
               thinkingEffort: state.thinking,
+              // 给输出设上限：推理型模型偶尔会无限思考，靠它兜底，避免拖到 300 秒超时
+              maxTokens: large ? 8192 : 4096,
               signal: activeController.signal,
             },
             onDelta,

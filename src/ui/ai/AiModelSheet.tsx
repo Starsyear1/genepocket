@@ -25,7 +25,7 @@ import { useAiStore, type ContextSize } from '../../store/aiStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
-import type { ThinkingEffort } from '../../core/ai/client';
+import { forcesThinking, type ThinkingEffort } from '../../core/ai/client';
 
 export interface AiModelSheetProps {
   open: boolean;
@@ -42,6 +42,7 @@ export function AiModelSheet(props: AiModelSheetProps): JSX.Element | null {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
   const language = useUiStore((state) => state.settings.language);
+  const showToast = useUiStore((state) => state.showToast);
   const providers = useAiStore((state) => state.providers);
   const activeProviderId = useAiStore((state) => state.activeProviderId);
   const thinking = useAiStore((state) => state.thinking);
@@ -279,9 +280,24 @@ export function AiModelSheet(props: AiModelSheetProps): JSX.Element | null {
               size="small"
               value={thinking}
               onChange={(_, value: ThinkingEffort | null) => {
-                if (value !== null) {
-                  setThinking(value);
+                if (value === null) {
+                  return;
                 }
+                if (
+                  value === 'off' &&
+                  provider !== null &&
+                  provider.model !== '' &&
+                  forcesThinking(provider.baseUrl, provider.model)
+                ) {
+                  showToast({
+                    message: T(
+                      'ai.effort.forced',
+                      `「${provider.model}」是推理型模型，服务端始终思考，关闭不会生效`,
+                      `"${provider.model}" is a reasoning model: the server always thinks, so "off" has no effect`,
+                    ),
+                  });
+                }
+                setThinking(value);
               }}
               sx={{ mb: 0.5 }}
             >
@@ -294,8 +310,8 @@ export function AiModelSheet(props: AiModelSheetProps): JSX.Element | null {
             <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mb: 1.5, lineHeight: 1.55 }}>
               {T(
                 'ai.effort.hint',
-                '关闭最省时间。智谱 / DeepSeek / 月之暗面只有「思考开关」，轻、高、极高效果相同（智谱带强度参数会不返回思考内容）；OpenAI 支持轻与极高；通义 / 硅基流动用开关；其他服务商不下发参数。部分模型（如 GLM-5.3-Flash）始终思考，关闭会被服务端拒绝。',
-                'Off is fastest. Zhipu / DeepSeek / Moonshot only support an on-off switch (low/high/max behave the same). OpenAI supports low/max, DashScope/SiliconFlow use a switch, unknown providers get no parameter. Some models (e.g. GLM-5.3-Flash) always think and reject "off".',
+                '关闭最省时间。智谱 / DeepSeek / 月之暗面只有「思考开关」，轻、高、极高效果相同（智谱带强度参数会不返回思考内容）；OpenAI 支持轻与极高；通义 / 硅基流动用开关；其他服务商不下发参数。注意：推理型模型（GLM-5 系列、o 系列）由服务端强制思考，选「关闭」不会生效，此时也不会再下发关闭参数。',
+                'Off is fastest. Zhipu / DeepSeek / Moonshot only support an on/off switch (low/high/max behave the same); OpenAI supports low/max; DashScope/SiliconFlow use a switch; unknown providers get no parameter. Reasoning models (GLM-5, o-series) always think on the server: "off" is ignored and no switch is sent.',
               )}
             </Typography>
 

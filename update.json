@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.6.2",
+      "tag": "v2.6.2",
+      "body": "### AI 助手\n- 修复推理型模型「无限思考」：每次请求加上输出上限（标准上下文 4096、更大上下文 8192 tokens），思考与正文一起受限，不会再一路思考把 300 秒超时耗满。\n- 新增思考看门狗：只有思考、超过 2 分钟还没有正文时自动中止，并提示换模型或把问题拆小。\n- 说明「关闭思考却仍在思考」：GLM-5 系列、OpenAI o 系列由服务端强制思考，关闭本来就不生效；这类模型不再下发关闭参数（省掉一次 400 重试），点「关闭」时会直接提示原因。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.6.2",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.6.2/GenePocket-2.6.2.apk",
+      "bodyEn": "### AI Assistant\n- Fixed runaway reasoning: every request now caps output (4096 tokens with standard context, 8192 with larger), covering reasoning and answer together, so a model can no longer think until the 300-second timeout.\n- Added a reasoning watchdog: if the model only produces reasoning and no answer for 2 minutes, the request is stopped with advice to switch models or split the question.\n- Explained \"thinking stays on after turning it off\": GLM-5 and OpenAI o-series are server-side reasoning models where \"off\" never applies; they now receive no disable parameter (one less 400 retry) and tapping Off explains why."
+    },
+    {
       "version": "2.6.1",
       "tag": "v2.6.1",
       "body": "### AI 助手\n- 新增「用量统计」：设置 → AI 助手 → 用量统计，按「服务商 + 模型」汇总 token 消耗，显示累计消耗、请求次数、输入 / 输出 / 思考 token、今日用量与该模型的最近使用时间。\n- 每次发送记录一条明细：时间、服务商与接口域名、模型、思考强度、上下文大小、数据模式、请求步数与耗时；最多保留最近 500 条。\n- 只记录数字与模型参数，不保存提问内容与图片；可在弹窗内一键清空本机统计，不影响对话记录。",
