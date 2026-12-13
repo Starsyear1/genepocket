@@ -11,6 +11,7 @@ import { useDocStore } from './docStore';
 import { useUiStore } from './uiStore';
 import {
   listModels,
+  maxTokensFor,
   testConnection,
   type AiConfig,
   type ChatMessage,
@@ -18,7 +19,7 @@ import {
   type ContentPart,
   type ThinkingEffort,
 } from '../core/ai/client';
-import { chatCompletionStream } from '../core/ai/stream';
+import { chatCompletionStream, type PartialReply } from '../core/ai/stream';
 import { AI_TOOLS, runTool } from '../core/ai/tools';
 import type { AiAttachment } from '../core/ai/attachments';
 import { appendUsage, hostOf } from '../core/ai/usageLog';
@@ -766,11 +767,11 @@ export const useAiStore = create<AiState>((set, get) => {
           }, 80);
         }
       };
+      let steps = 0;
       try {
         let finalText = '';
         let finalReasoning = '';
         let totalUsage: ChatUsage | undefined;
-        let steps = 0;
         for (let step = 0; step < 5; step += 1) {
           steps += 1;
           set({ status: step === 0 ? '正在思考…' : '正在整理…' });
@@ -781,8 +782,8 @@ export const useAiStore = create<AiState>((set, get) => {
               tools: state.mode === 'pull' ? AI_TOOLS : undefined,
               webSearch: state.webSearch,
               thinkingEffort: state.thinking,
-              // 给输出设上限：推理型模型偶尔会无限思考，靠它兜底，避免拖到 300 秒超时
-              maxTokens: large ? 8192 : 4096,
+              // 输出上限按厂商给：推理模型思考很占额度，给小了会在思考阶段被截断
+              maxTokens: maxTokensFor(config.baseUrl, state.thinking),
               signal: activeController.signal,
             },
             onDelta,
@@ -860,16 +861,48 @@ export const useAiStore = create<AiState>((set, get) => {
           set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
           return;
         }
+        // 失败也要保留已经发生的思考、已生成的部分正文与已消耗的 token
+        const partial = (error as { partial?: PartialReply }).partial;
+        const failedReasoning =
+          partial?.reasoning !== undefined && partial.reasoning !== ''
+            ? partial.reasoning
+            : liveReasoning;
+        const failedContent = partial?.content ?? '';
+        const failedUsage = partial?.usage;
+        const reasonText = error instanceof Error ? error.message : '未知错误';
         const nextMessages: AiChatMessage[] = [
           ...history,
           {
             id: newId('msg'),
             role: 'assistant',
-            content: `请求失败：${error instanceof Error ? error.message : '未知错误'}`,
+            content:
+              failedContent.trim() === ''
+                ? `请求失败：${reasonText}`
+                : `${failedContent}\n\n请求失败：${reasonText}`,
+            reasoning: failedReasoning === '' ? undefined : failedReasoning,
+            usage: failedUsage,
             error: true,
           },
         ];
         commit(nextMessages);
+        if (failedUsage !== undefined) {
+          // 失败也要计入用量统计：这部分 token 已经被服务商扣掉了
+          appendUsage({
+            at: startedAt,
+            provider: provider?.name ?? '未配置服务商',
+            host: hostOf(config.baseUrl),
+            model: config.model,
+            thinking: state.thinking,
+            contextSize: state.contextSize,
+            mode: state.mode,
+            steps,
+            prompt: failedUsage.promptTokens,
+            completion: failedUsage.completionTokens,
+            reasoning: failedUsage.reasoningTokens ?? 0,
+            total: failedUsage.totalTokens,
+            ms: Date.now() - startedAt,
+          });
+        }
         set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
       } finally {
         controller = null;

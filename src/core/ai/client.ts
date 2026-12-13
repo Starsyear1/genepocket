@@ -259,6 +259,28 @@ function forcesThinkingVendor(vendor: AiVendor, model: string): boolean {
 }
 
 /** 按厂商下发思考参数，返回是否真的写了参数；拿不准的厂商一律不下发，避免 400。 */
+/**
+ * 每次请求的输出上限（推理模型的思考 token 也算在里面）。
+ *
+ * 关键点：推理型模型光思考就可能上万 token，上限给小了会在思考阶段被截断、
+ * 拿不到正文；给大了又可能超过服务商允许的 max_tokens 直接 400。
+ * 折中：智谱给到 16384 / 32768，其余厂商用 8192（DeepSeek 的上限就是 8192），
+ * OpenAI 不下发（新模型要 max_completion_tokens）。
+ */
+export function maxTokensFor(
+  baseUrl: string,
+  thinking: ThinkingEffort,
+): number | undefined {
+  const vendor = detectVendor(baseUrl);
+  if (vendor === 'openai') {
+    return undefined;
+  }
+  if (vendor === 'zhipu') {
+    return thinking === 'off' ? 16384 : 32768;
+  }
+  return 8192;
+}
+
 function applyThinkingParams(
   body: Record<string, unknown>,
   vendor: AiVendor,

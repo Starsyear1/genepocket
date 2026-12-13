@@ -7,6 +7,15 @@
 
 ---
 
+## 2.6.3
+
+### AI Assistant
+
+- Fixed the output cap from 2.6.2 being too small: a reasoning model can spend tens of thousands of tokens thinking, so 4096 / 8192 would truncate during reasoning and never produce an answer.
+- Caps are now per provider: Zhipu 16384 (thinking off) / 32768 (thinking on), DeepSeek / Moonshot / DashScope / SiliconFlow and compatible gateways 8192, and nothing for OpenAI (newer models use `max_completion_tokens`).
+- The reasoning watchdog stays: it only stops a request that has reasoning but no answer for over 2 minutes, so long normal answers are unaffected.
+- Failed requests no longer collapse into a single error line: the reasoning so far, any partial answer and the tokens already consumed stay in the bubble, and are counted in "Token usage".
+
 ## 2.6.2
 
 ### AI Assistant

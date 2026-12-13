@@ -47,6 +47,13 @@ export interface StreamDelta {
   reasoning: string;
 }
 
+/** 请求失败时附在 Error 上的已收到内容（错误消息里仍保留失败原因） */
+export interface PartialReply {
+  content: string;
+  reasoning: string;
+  usage?: ChatUsage;
+}
+
 const STREAM_TIMEOUT_MS = 300000;
 /**
  * 只思考不给答案的看门狗：推理型模型（GLM-5 系列等）偶尔会无限思考，
@@ -128,6 +135,8 @@ export async function chatCompletionStream(
         void listener.remove();
       }
       if (error !== undefined) {
+        // 失败时把已经收到的思考 / 正文 / 用量带出去，界面上照常展示，而不是只剩一句报错
+        (error as Error & { partial?: PartialReply }).partial = { content, reasoning, usage };
         reject(error);
         return;
       }

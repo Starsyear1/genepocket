@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.6.3",
+      "tag": "v2.6.3",
+      "body": "### AI 助手\n- 修正 2.6.2 的输出上限过小：推理型模型光思考就可能上万 token，4096 / 8192 会在思考阶段就被截断、正文一个字都出不来。\n- 改为按厂商设定：智谱 16384（关闭思考）/ 32768（开启思考），DeepSeek、月之暗面、通义、硅基流动与自建兼容网关 8192，OpenAI 不下发该参数。\n- 思考看门狗保留：只在「有思考、没正文」且超过 2 分钟时中止，正常的长回答不受影响。\n- 请求失败时不再只剩一行报错：失败前的思考过程、已生成的部分回答与该次已消耗的 token 一并保留在气泡里，并按实际用量计入「用量统计」。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.6.3",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.6.3/GenePocket-2.6.3.apk",
+      "bodyEn": "### AI Assistant\n- Fixed the output cap from 2.6.2 being too small: a reasoning model can spend tens of thousands of tokens thinking, so 4096 / 8192 would truncate during reasoning and never produce an answer.\n- Caps are now per provider: Zhipu 16384 (thinking off) / 32768 (thinking on), DeepSeek / Moonshot / DashScope / SiliconFlow and compatible gateways 8192, and nothing for OpenAI.\n- The reasoning watchdog stays: it only stops a request that has reasoning but no answer for over 2 minutes, so long normal answers are unaffected.\n- Failed requests no longer collapse into a single error line: the reasoning so far, any partial answer and the tokens already consumed stay in the bubble, and are counted in \"Token usage\"."
+    },
+    {
       "version": "2.6.2",
       "tag": "v2.6.2",
       "body": "### AI 助手\n- 修复推理型模型「无限思考」：每次请求加上输出上限（标准上下文 4096、更大上下文 8192 tokens），思考与正文一起受限，不会再一路思考把 300 秒超时耗满。\n- 新增思考看门狗：只有思考、超过 2 分钟还没有正文时自动中止，并提示换模型或把问题拆小。\n- 说明「关闭思考却仍在思考」：GLM-5 系列、OpenAI o 系列由服务端强制思考，关闭本来就不生效；这类模型不再下发关闭参数（省掉一次 400 重试），点「关闭」时会直接提示原因。",
