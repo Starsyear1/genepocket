@@ -12,10 +12,13 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import {
   chatCompletion,
   createChatBody,
+  detectVendor,
+  parseChatUsage,
   type AiConfig,
   type ChatMessage,
   type ChatOptions,
   type ChatReply,
+  type ChatUsage,
   type ToolCall,
 } from './client';
 
@@ -80,6 +83,10 @@ export async function chatCompletionStream(
 
   const body = createChatBody(config, messages, options);
   body.stream = true;
+  // 让支持 include_usage 的服务商在最后一包返回 token 消耗（智谱默认就返回）
+  if (detectVendor(config.baseUrl) !== 'zhipu') {
+    body.stream_options = { include_usage: true };
+  }
   const { id } = await AiStream.start({
     url: endpointOf(config.baseUrl),
     headers: { Authorization: `Bearer ${config.apiKey.trim()}` },
@@ -89,6 +96,7 @@ export async function chatCompletionStream(
   return new Promise<ChatReply>((resolve, reject) => {
     let content = '';
     let reasoning = '';
+    let usage: ChatUsage | undefined;
     const toolMap = new Map<number, { id: string; name: string; args: string }>();
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -118,7 +126,7 @@ export async function chatCompletionStream(
           type: 'function' as const,
           function: { name: item.name, arguments: item.args === '' ? '{}' : item.args },
         }));
-      resolve({ content, reasoning, toolCalls });
+      resolve({ content, reasoning, toolCalls, usage });
     };
 
     const onAbort = (): void => {
@@ -137,6 +145,10 @@ export async function chatCompletionStream(
         return;
       }
       const choices = (payload as { choices?: unknown }).choices;
+      const maybeUsage = parseChatUsage((payload as { usage?: unknown }).usage);
+      if (maybeUsage !== undefined) {
+        usage = maybeUsage;
+      }
       if (!Array.isArray(choices) || choices.length === 0) {
         return;
       }

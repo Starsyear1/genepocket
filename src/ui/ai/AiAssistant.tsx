@@ -902,6 +902,24 @@ export function AiAssistant(): JSX.Element | null {
                         ))}
                       </Box>
                     )}
+                    {message.role === 'assistant' && message.usage !== undefined && (
+                      <Typography
+                        sx={{ mt: 0.5, fontSize: 9.5, color: tokens.text.secondary, opacity: 0.9 }}
+                      >
+                        {T(
+                          'ai.usage',
+                          `本次 ${message.usage.totalTokens.toLocaleString()} tokens · 输入 ${message.usage.promptTokens.toLocaleString()} / 输出 ${message.usage.completionTokens.toLocaleString()}`,
+                          `${message.usage.totalTokens.toLocaleString()} tokens · in ${message.usage.promptTokens.toLocaleString()} / out ${message.usage.completionTokens.toLocaleString()}`,
+                        )}
+                        {message.usage.reasoningTokens !== undefined
+                          ? T(
+                              'ai.usage.reasoning',
+                              ` · 思考 ${message.usage.reasoningTokens.toLocaleString()}`,
+                              ` · reasoning ${message.usage.reasoningTokens.toLocaleString()}`,
+                            )
+                          : ''}
+                      </Typography>
+                    )}
                   </Box>
                 </Box>
               ))
@@ -933,7 +951,7 @@ export function AiAssistant(): JSX.Element | null {
                       <Typography
                         sx={{ fontSize: 10.5, fontWeight: 700, color: tokens.text.secondary, mb: 0.25 }}
                       >
-                        {T('ai.reasoning.live', '思考过程（实时）', 'Reasoning (live)')}
+                        {T('ai.reasoning.live', '思考过程', 'Reasoning')}
                       </Typography>
                       <Typography
                         sx={{
@@ -941,8 +959,6 @@ export function AiAssistant(): JSX.Element | null {
                           whiteSpace: 'pre-wrap',
                           color: tokens.text.secondary,
                           lineHeight: 1.65,
-                          maxHeight: 220,
-                          overflowY: 'auto',
                         }}
                       >
                         {streamReasoning}

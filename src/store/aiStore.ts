@@ -14,6 +14,7 @@ import {
   testConnection,
   type AiConfig,
   type ChatMessage,
+  type ChatUsage,
   type ContentPart,
   type ThinkingEffort,
 } from '../core/ai/client';
@@ -75,6 +76,8 @@ export interface AiChatMessage {
   /** 本次附带 / 读取的数据标签 */
   attachments?: string[];
   toolLabels?: string[];
+  /** 本次回复的 token 消耗 */
+  usage?: ChatUsage;
   error?: boolean;
 }
 
@@ -328,8 +331,30 @@ function deriveTitle(messages: AiChatMessage[]): string {
   return text.length > 24 ? `${text.slice(0, 24)}…` : text;
 }
 
-function trimConversations(list: AiConversation[]): AiConversation[] {
-  return [...list]
+/** 合并多步请求的 token 消耗 */
+function addUsage(current: ChatUsage | undefined, next: ChatUsage | undefined): ChatUsage | undefined {
+  if (next === undefined) {
+    return current;
+  }
+  if (current === undefined) {
+    return next;
+  }
+  return {
+    promptTokens: current.promptTokens + next.promptTokens,
+    completionTokens: current.completionTokens + next.completionTokens,
+    totalTokens: current.totalTokens + next.totalTokens,
+    reasoningTokens:
+      current.reasoningTokens === undefined && next.reasoningTokens === undefined
+        ? undefined
+        : (current.reasoningTokens ?? 0) + (next.reasoningTokens ?? 0),
+    cachedTokens:
+      current.cachedTokens === undefined && next.cachedTokens === undefined
+        ? undefined
+        : (current.cachedTokens ?? 0) + (next.cachedTokens ?? 0),
+  };
+}
+
+function trimConversations(list: AiConversation[]): AiConversation[] {  return [...list]
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 30)
     .map((item) => ({ ...item, messages: item.messages.slice(-80) }));
@@ -742,14 +767,9 @@ export const useAiStore = create<AiState>((set, get) => {
       try {
         let finalText = '';
         let finalReasoning = '';
+        let totalUsage: ChatUsage | undefined;
         for (let step = 0; step < 5; step += 1) {
-          liveContent = '';
-          liveReasoning = '';
-          set({
-            status: step === 0 ? '正在思考…' : '正在整理…',
-            streamContent: '',
-            streamReasoning: '',
-          });
+          set({ status: step === 0 ? '正在思考…' : '正在整理…' });
           const reply = await chatCompletionStream(
             config,
             apiMessages,
@@ -762,11 +782,14 @@ export const useAiStore = create<AiState>((set, get) => {
             onDelta,
           );
           clearLiveTimer();
+          totalUsage = addUsage(totalUsage, reply.usage);
           if (activeController.signal.aborted) {
             return;
           }
           if (reply.reasoning !== '') {
-            finalReasoning = reply.reasoning;
+            // 工具调用会分多步请求：把每一步的思考拼接起来，不要覆盖前面的
+            finalReasoning =
+              finalReasoning === '' ? reply.reasoning : `${finalReasoning}\n\n${reply.reasoning}`;
           }
           if (reply.toolCalls.length === 0) {
             finalText = reply.content;
@@ -804,6 +827,7 @@ export const useAiStore = create<AiState>((set, get) => {
                 : finalText,
             reasoning: finalReasoning === '' ? undefined : finalReasoning,
             toolLabels: toolLabels.length > 0 ? toolLabels : undefined,
+            usage: totalUsage,
           },
         ];
         commit(nextMessages);

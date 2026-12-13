@@ -52,6 +52,49 @@ export interface ChatReply {
   /** 深度思考内容（部分模型返回 reasoning_content） */
   reasoning: string;
   toolCalls: ToolCall[];
+  /** 本次请求的 token 消耗（服务商返回时才有） */
+  usage?: ChatUsage;
+}
+
+export interface ChatUsage {
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  reasoningTokens?: number;
+  cachedTokens?: number;
+}
+
+/** 解析服务商返回的 usage（非流式与流式最后一包格式一致） */
+export function parseChatUsage(value: unknown): ChatUsage | undefined {
+  if (value === null || typeof value !== 'object') {
+    return undefined;
+  }
+  const record = value as Record<string, unknown>;
+  if (typeof record.total_tokens !== 'number' && typeof record.prompt_tokens !== 'number') {
+    return undefined;
+  }
+  const promptTokens = typeof record.prompt_tokens === 'number' ? record.prompt_tokens : 0;
+  const completionTokens =
+    typeof record.completion_tokens === 'number' ? record.completion_tokens : 0;
+  const totalTokens =
+    typeof record.total_tokens === 'number' ? record.total_tokens : promptTokens + completionTokens;
+  const promptDetails = record.prompt_tokens_details as { cached_tokens?: unknown } | undefined;
+  const completionDetails = record.completion_tokens_details as
+    | { reasoning_tokens?: unknown }
+    | undefined;
+  return {
+    promptTokens,
+    completionTokens,
+    totalTokens,
+    reasoningTokens:
+      completionDetails !== undefined && typeof completionDetails.reasoning_tokens === 'number'
+        ? completionDetails.reasoning_tokens
+        : undefined,
+    cachedTokens:
+      promptDetails !== undefined && typeof promptDetails.cached_tokens === 'number'
+        ? promptDetails.cached_tokens
+        : undefined,
+  };
 }
 
 /** 思考强度：关闭 / 轻 / 高 / 极高（映射到各家的 thinking + reasoning_effort） */
@@ -321,7 +364,12 @@ function parseReply(payload: unknown): ChatReply {
   const toolCalls = Array.isArray(message.tool_calls)
     ? (message.tool_calls as ToolCall[])
     : [];
-  return { content, reasoning, toolCalls };
+  return {
+    content,
+    reasoning,
+    toolCalls,
+    usage: parseChatUsage((payload as { usage?: unknown } | null)?.usage),
+  };
 }
 
 /** 调用一次对话补全；网络或接口错误抛出中文可读信息 */

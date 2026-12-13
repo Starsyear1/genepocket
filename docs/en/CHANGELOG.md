@@ -25,55 +25,62 @@
 
 ### AI Assistant
 
-- Fixed Zhipu models returning no reasoning content when "Light" thinking was selected; Zhipu / DeepSeek / Moonshot now only receive the thinking switch.
-- Restored the "Thinking / Context" status chips above the input; the model settings entry is now the blue model chip under the title.
+- Fixed Zhipu returning no reasoning content when "Light" thinking was selected (that parameter made the server emit a single reasoning token); Zhipu / DeepSeek / Moonshot now only receive the `thinking` switch.
+- Restored the "Thinking / Context" status chips above the input; the model settings entry is the blue model chip under the title.
+- Added provider-specific notes to the model sheet.
 
 ## 2.5.8
 
 ### AI Assistant
 
-- Added conversation export: Markdown (`.md`) / plain text (`.txt`) saved to `Download/GenePocket/AI chat`, plus sharing through the system sheet.
-- Conversations now use two storage tiers: private storage keeps the live copy, a Download backup is written when the app goes to the background, and reinstalling restores it automatically.
+- Share button: export the conversation as Markdown (`.md`) or plain text (`.txt`) to `Download/GenePocket/AI chat`, or share it through the system sheet.
+- Exports include the content, reasoning, attachments and tool reads; file names carry the title and time.
+- Two-tier storage: a live copy in app-private storage plus a `Download/GenePocket/AI chat` backup written when the app goes to the background; it survives uninstall and restores automatically.
+- Only manual deletion inside the app removes the files, and both copies are updated immediately.
 
 ## 2.5.7
 
 ### AI Assistant
 
-- Provider-aware thinking parameters (Zhipu / DeepSeek / Moonshot / OpenAI / DashScope / SiliconFlow) to avoid 400 errors from unsupported fields.
-- Automatic retry when the connection is aborted; the read timeout is extended to 300 seconds with elapsed time shown while waiting.
-- The current file is attached only to the first message of a conversation, so long sequences are not re-uploaded every turn.
+- Provider-aware parameters: Zhipu / DeepSeek / Moonshot use the `thinking` switch, DashScope / SiliconFlow use `enable_thinking`, OpenAI uses `reasoning_effort`, and unknown providers get none, avoiding 400 errors.
+- Rejected optional parameters are removed automatically and retried; aborted connections are retried.
+- Read timeout extended to 300 seconds with elapsed time, and a timeout message with actionable advice.
+- The current file is attached only to the first message of a conversation.
+- The web-search button is annotated per provider (currently Zhipu `web_search`).
 
 ## 2.5.6
 
 ### AI Assistant
 
 - The model & parameters sheet now opens inside the AI panel, fixing taps on model / thinking / context doing nothing; the keyboard is dismissed first.
-- Flow: provider → model version → thinking effort → context size.
+- Flow: provider → model version (family filter or manual ID) → thinking effort → context size.
+- The model chip is now blue and clearly clickable.
 
 ## 2.5.5
 
 ### AI Assistant
 
-- The hidden state is now a rounded square handle on the right edge (draggable vertically), aligned with the floating robot and auto-hidden after 60 seconds.
-- Chat history expands below the "AI Assistant" title instead of a full-height drawer, respecting the status bar and bottom navigation.
-- Settings can hold multiple providers with edit, delete and switch.
+- The hidden state is a rounded square handle on the right edge, draggable vertically and aligned with the floating robot.
+- Auto-hide after 60 seconds idle; tap the handle to bring the robot back.
+- History expands below the "AI Assistant" title and respects the status bar and bottom navigation.
+- Settings supports multiple providers with edit, delete and switch.
 
 ## 2.5.4
 
 ### AI Assistant
 
-- Works with any OpenAI-compatible API: custom base URL, API key and model, with quick-fill presets for common providers.
-- Model switching, delete confirmation, thinking and web-search toggles, and Markdown rendering.
-- The "+" button attaches the current sequence, primer library, universal primers, enzymes, amino acids, images and text files.
-- Conversations are persisted locally with multiple chat sessions.
+- Works with any OpenAI-compatible API: custom base URL, API key and model, with presets for Zhipu / DeepSeek / Moonshot / DashScope / SiliconFlow / OpenAI.
+- Model list and switching, delete confirmation, thinking and web-search toggles, Markdown rendering.
+- The "+" button attaches the current sequence, primer library, universal primers, enzymes, amino acids, gel images and text files.
+- Multiple conversations persisted locally; native HTTP fixes `Failed to fetch` on Android.
 
 ## 2.5.3
 
 ### AI Assistant (beta)
 
-- New AI assistant entry: a floating button at the bottom-right; long-press to hide and tap to reopen.
-- Two data modes: A attach data (current file and hand-picked data); B read with permission (the model reads app files through read-only tools).
-- Requests go directly from the phone to the configured model service with no relay server; keys stay on this device.
+- Floating robot entry at the bottom-right; long-press to hide, tap to open.
+- Two data modes: A attach data (current file and hand-picked data); B read with permission (read-only tools).
+- Requests go directly from the phone to the configured model service; keys stay on this device.
 
 ## 2.5.2
 
