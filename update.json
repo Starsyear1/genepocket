@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.6.1",
+      "tag": "v2.6.1",
+      "body": "### AI 助手\n- 新增「用量统计」：设置 → AI 助手 → 用量统计，按「服务商 + 模型」汇总 token 消耗，显示累计消耗、请求次数、输入 / 输出 / 思考 token、今日用量与该模型的最近使用时间。\n- 每次发送记录一条明细：时间、服务商与接口域名、模型、思考强度、上下文大小、数据模式、请求步数与耗时；最多保留最近 500 条。\n- 只记录数字与模型参数，不保存提问内容与图片；可在弹窗内一键清空本机统计，不影响对话记录。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.6.1",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.6.1/GenePocket-2.6.1.apk",
+      "bodyEn": "### AI Assistant\n- New \"Token usage\": Settings → AI Assistant → Token usage aggregates consumption by provider + model, showing the total, request count, input / output / reasoning tokens, today's usage and when that model was last used.\n- Every send records one entry: time, provider and API host, model, thinking effort, context size, data mode, request steps and duration; the latest 500 entries are kept.\n- Only numbers and model parameters are stored, never questions or images; the on-device history can be cleared in one tap without touching conversations."
+    },
+    {
       "version": "2.6.0",
       "tag": "v2.6.0",
       "body": "### AI 助手\n- 正式版：安卓原生 SSE 流式通道（AiStreamPlugin），思考过程与回答逐字显示，长回答不再触发读超时。\n- 多服务商：可添加智谱、DeepSeek、月之暗面、通义、硅基流动、OpenAI 或自建 OpenAI 兼容网关，对话内切换模型版本、思考强度与上下文大小。\n- 思考过程按步骤累加：工具调用的多步思考不再只保留最后一段；气泡标题改为「思考过程」，并取消固定高度限制。\n- Token 消耗：每条回答下方显示本次用量（输入 / 输出 / 思考）；智谱读取流中最后一包的 usage，其他服务商自动追加 stream_options.include_usage。\n- 对话记录：私有目录实时落盘 + Download/GenePocket/AI chat 备份，卸载不丢、重装自动恢复；支持导出 Markdown / 纯文本与系统分享。\n- 悬浮入口：长按隐藏为右边缘圆角遮罩，可拖动，60 秒无操作自动隐藏。\n\n### 文件页\n- 修复同一磁盘文件被重复导入：启动时按「同名 + 序列完全一致」合并历史重复记录，只保留最新一条。\n- 新导入会复用已有文档，不再产生新的重复项。",

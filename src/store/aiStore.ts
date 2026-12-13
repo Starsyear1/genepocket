@@ -21,6 +21,7 @@ import {
 import { chatCompletionStream } from '../core/ai/stream';
 import { AI_TOOLS, runTool } from '../core/ai/tools';
 import type { AiAttachment } from '../core/ai/attachments';
+import { appendUsage, hostOf } from '../core/ai/usageLog';
 import { getStorageRoot } from '../native/fileTools';
 import {
   deleteBackupFile,
@@ -689,6 +690,7 @@ export const useAiStore = create<AiState>((set, get) => {
       const state = get();
       const provider = state.providers.find((item) => item.id === state.activeProviderId);
       const config = configOf(provider);
+      const startedAt = Date.now();
       if (trimmed === '' || state.busy || !state.active || !isUsable(config)) {
         return;
       }
@@ -768,7 +770,9 @@ export const useAiStore = create<AiState>((set, get) => {
         let finalText = '';
         let finalReasoning = '';
         let totalUsage: ChatUsage | undefined;
+        let steps = 0;
         for (let step = 0; step < 5; step += 1) {
+          steps += 1;
           set({ status: step === 0 ? '正在思考…' : '正在整理…' });
           const reply = await chatCompletionStream(
             config,
@@ -831,6 +835,23 @@ export const useAiStore = create<AiState>((set, get) => {
           },
         ];
         commit(nextMessages);
+        if (totalUsage !== undefined) {
+          appendUsage({
+            at: startedAt,
+            provider: provider?.name ?? '未配置服务商',
+            host: hostOf(config.baseUrl),
+            model: config.model,
+            thinking: state.thinking,
+            contextSize: state.contextSize,
+            mode: state.mode,
+            steps,
+            prompt: totalUsage.promptTokens,
+            completion: totalUsage.completionTokens,
+            reasoning: totalUsage.reasoningTokens ?? 0,
+            total: totalUsage.totalTokens,
+            ms: Date.now() - startedAt,
+          });
+        }
         set({ busy: false, status: '', streamContent: '', streamReasoning: '' });
       } catch (error) {
         if (activeController.signal.aborted) {

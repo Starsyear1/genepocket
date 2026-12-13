@@ -7,6 +7,14 @@
 
 ---
 
+## 2.6.1
+
+### AI Assistant
+
+- New "Token usage": Settings → AI Assistant → Token usage aggregates consumption by provider + model, showing the total, request count, input / output / reasoning tokens, today's usage and when that model was last used.
+- Every send records one entry: time, provider and API host, model, thinking effort, context size, data mode (A attach / B read), request steps and duration; the latest 500 entries are kept.
+- Only numbers and model parameters are stored, never questions or images; the on-device history can be cleared in one tap without touching conversations.
+
 ## 2.6.0
 
 ### AI Assistant

@@ -53,6 +53,7 @@ import NumberSliderField from '../components/NumberSliderField';
 import SegmentedControl from '../components/SegmentedControl';
 import LanguageSheet from '../dialogs/LanguageSheet';
 import { AiSettingsDialog } from '../ai/AiSettingsDialog';
+import { AiUsageDialog } from '../ai/AiUsageDialog';
 import TopBar from '../components/TopBar';
 import type { Language, ThemeMode } from '../../types';
 
@@ -110,6 +111,7 @@ export function SettingsPage(): JSX.Element {
   );
   const [trashOpen, setTrashOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [aiUsageOpen, setAiUsageOpen] = useState(false);
   const aiActive = useAiStore((state) => state.active);
   const aiModel = useAiStore((state) => {
     const provider = state.providers.find((item) => item.id === state.activeProviderId);
@@ -600,6 +602,16 @@ export function SettingsPage(): JSX.Element {
                 : T('settings.ai.inactive', '未配置', 'Not configured'),
               () => setAiOpen(true),
             )}
+            <Divider />
+            {linkRow(
+              T('settings.aiUsage', '用量统计', 'Token usage'),
+              T(
+                'settings.aiUsage.value',
+                '按服务商 / 模型查看 token 消耗与时间',
+                'Tokens and time by provider / model',
+              ),
+              () => setAiUsageOpen(true),
+            )}
           </>,
         )}
 
@@ -665,6 +677,7 @@ export function SettingsPage(): JSX.Element {
 
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
       <AiSettingsDialog open={aiOpen} onClose={() => setAiOpen(false)} />
+      <AiUsageDialog open={aiUsageOpen} onClose={() => setAiUsageOpen(false)} />
       <EnzymeDataManagerSheet open={enzymeMgrOpen} onClose={() => setEnzymeMgrOpen(false)} />
       <FeatureLibraryManagerSheet open={featureLibOpen} onClose={() => setFeatureLibOpen(false)} />
       <PrimerLibraryManagerSheet open={primerLibOpen} onClose={() => setPrimerLibOpen(false)} />
