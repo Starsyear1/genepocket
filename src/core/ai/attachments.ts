@@ -115,6 +115,54 @@ export function makeImageAttachment(file: File, dataUrl: string): AiAttachment {
   };
 }
 
+/** 长边上限：视觉模型在这个尺寸下 token 最省且细节够用 */
+const IMAGE_MAX_SIDE = 1568;
+/** 小于这个体积且尺寸不大时原样发送，避免二次压缩损失 */
+const IMAGE_SKIP_BYTES = 1_200_000;
+
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      resolve(typeof reader.result === 'string' ? reader.result : '');
+    };
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * 发送前压缩图片：长边 1568、JPEG 0.82。
+ * 手机原图动辄 4000px，视觉模型按分辨率计 token，压完通常能省一半以上。
+ */
+export async function fileToImageDataUrl(file: File): Promise<string> {
+  const raw = await readAsDataUrl(file);
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, IMAGE_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    if (scale >= 1 && file.size <= IMAGE_SKIP_BYTES) {
+      bitmap.close();
+      return raw;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext('2d');
+    if (context === null) {
+      bitmap.close();
+      return raw;
+    }
+    // 透明 PNG 转 JPEG 会变黑，先铺白底
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } catch {
+    return raw;
+  }
+}
+
 export function makeFileAttachment(file: File, text: string): AiAttachment {
   return {
     id: makeId('file'),

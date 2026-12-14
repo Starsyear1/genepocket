@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.6.5",
+      "tag": "v2.6.5",
+      "body": "### AI 助手\n- 联网搜索扩展到通义（enable_search）与 OpenRouter（web 插件），加上原有智谱。\n- 新增 OpenRouter 预设，免费开源模型可直接用（meta/muse-ember-1.1:free 等）。\n- 图片发送前自动压缩（长边 1568、JPEG 0.82），图像 token 省一半以上。\n- 历史按 token 预算裁剪；超过 24 条自动摘要较早内容。\n- 用量统计新增费用估算（人民币 / 美元），未收录单价明确标注。\n- 错误提示精简，429 / 503 / 401 / 404 统一为中文可操作提示。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.6.5",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.6.5/GenePocket-2.6.5.apk",
+      "bodyEn": "### AI Assistant\n- Web search extended to DashScope (enable_search) and OpenRouter (web plugin), alongside Zhipu.\n- Added an OpenRouter preset so free open-weight models work out of the box (meta/muse-ember-1.1:free and more).\n- Images are compressed before sending (1568 px, JPEG 0.82), halving image tokens.\n- History is trimmed by token budget; past 24 messages the older part is summarized automatically.\n- Token usage now shows a cost estimate in CNY / USD, with unpriced models marked explicitly.\n- Cleaner errors: 429 / 503 / 401 / 404 become actionable messages."
+    },
+    {
       "version": "2.6.4",
       "tag": "v2.6.4",
       "body": "### AI 助手\n- 模型清单更新：DeepSeek 改为 deepseek-flash / deepseek-v4-pro（旧 deepseek-chat、deepseek-reasoner 已停用）；OpenAI 补上 gpt-6.3-astra、gpt-5.6-sol / luna；硅基流动补上 DeepSeek-V4.1-Flash、GLM-5.3、Qwen3.8；智谱补上 glm-5.4 与免费的 glm-4.7-flash。\n- 附件不再截断：文本文件与当前序列完整发送；引物库列表保留上限。\n- 移除氨基酸表附件；内切酶附件改为只读常用酶名单。\n- 对话记录统一存到 Download/GenePocket/AI chat/conversations.json，卸载重装后直接读取。\n- OpenAI reasoning_effort 支持 none / low / high / xhigh，gpt-5.4 之后可真正关闭思考。\n- 新增 Google Gemini 与 xAI Grok 预设，走 OpenAI 兼容层，思考强度用 reasoning_effort。",

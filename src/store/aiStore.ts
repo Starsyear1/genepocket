@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { useDocStore } from './docStore';
 import { useUiStore } from './uiStore';
 import {
+  chatCompletion,
   listModels,
   maxTokensFor,
   testConnection,
@@ -20,6 +21,8 @@ import {
   type ThinkingEffort,
 } from '../core/ai/client';
 import { chatCompletionStream, type PartialReply } from '../core/ai/stream';
+import { friendlyError } from '../core/ai/errors';
+import { historyBudget, trimToBudget } from '../core/ai/tokens';
 import { AI_TOOLS, runTool } from '../core/ai/tools';
 import type { AiAttachment } from '../core/ai/attachments';
 import { appendUsage, hostOf } from '../core/ai/usageLog';
@@ -85,6 +88,10 @@ export interface AiConversation {
   messages: AiChatMessage[];
   createdAt: number;
   updatedAt: number;
+  /** 较早消息的摘要（长对话自动生成），后续请求用它代替原文 */
+  summary?: string;
+  /** 摘要已覆盖到第几条消息（0 = 未摘要） */
+  summaryCount?: number;
 }
 
 interface AiState {
@@ -352,10 +359,44 @@ function addUsage(current: ChatUsage | undefined, next: ChatUsage | undefined): 
   };
 }
 
-function trimConversations(list: AiConversation[]): AiConversation[] {  return [...list]
+/** 把较早的一段对话压成摘要；失败时返回空串，不阻断本次发送 */
+async function summarizeMessages(
+  config: AiConfig,
+  chunk: readonly AiChatMessage[],
+  signal: AbortSignal,
+): Promise<string> {
+  const transcript = chunk
+    .map((item) => `${item.role === 'user' ? '用户' : '助手'}：${item.content}`)
+    .join('\n')
+    .slice(0, 12000);
+  try {
+    const reply = await chatCompletion(
+      config,
+      [
+        {
+          role: 'system',
+          content:
+            '把下面的对话压缩成不超过 200 字的中文摘要，保留结论、关键数据（序列名、坐标、数值）和未完成的问题，不要加入新内容。',
+        },
+        { role: 'user', content: transcript },
+      ],
+      { signal, maxTokens: 600, thinkingEffort: 'off' },
+    );
+    return reply.content.trim().slice(0, 800);
+  } catch {
+    return '';
+  }
+}
+
+function trimConversations(list: AiConversation[]): AiConversation[] {
+  return [...list]
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 30)
-    .map((item) => ({ ...item, messages: item.messages.slice(-80) }));
+    .map((item) =>
+      item.messages.length > 80
+        ? { ...item, messages: item.messages.slice(-80), summary: undefined, summaryCount: 0 }
+        : item,
+    );
 }
 
 const storedConversations = trimConversations(
@@ -681,10 +722,39 @@ export const useAiStore = create<AiState>((set, get) => {
       if (labels.length > 0) {
         userMessage.attachments = labels;
       }
+      const priorMessages = state.messages;
       const history = [...state.messages, userMessage];
       set({ messages: history, busy: true, status: '' });
 
       const large = state.contextSize === 'large';
+      controller = new AbortController();
+      const activeController = controller;
+
+      // 长对话：把较早的消息压成摘要，之后每轮只带摘要 + 最近若干条
+      const conversation = state.conversations.find(
+        (item) => item.id === state.activeConversationId,
+      );
+      let summary = conversation?.summary ?? '';
+      let summaryCount = conversation?.summaryCount ?? 0;
+      if (conversation !== undefined && priorMessages.length - summaryCount >= 24) {
+        const chunk = priorMessages.slice(summaryCount, priorMessages.length - 10);
+        if (chunk.length > 0) {
+          set({ status: '正在整理较早的对话…' });
+          const digest = await summarizeMessages(config, chunk, activeController.signal);
+          if (digest !== '') {
+            summary = digest;
+            summaryCount += chunk.length;
+            const target = conversation.id;
+            set((current) => ({
+              conversations: current.conversations.map((item) =>
+                item.id === target
+                  ? { ...item, summary, summaryCount, updatedAt: Date.now() }
+                  : item,
+              ),
+            }));
+          }
+        }
+      }
 
       // 组装发送给模型的上下文
       const contextParts: string[] = [];
@@ -707,7 +777,15 @@ export const useAiStore = create<AiState>((set, get) => {
       if (contextParts.length > 0) {
         apiMessages.push({ role: 'system', content: contextParts.join('\n\n') });
       }
-      for (const item of state.messages.slice(large ? -24 : -10)) {
+      if (summary !== '') {
+        apiMessages.push({
+          role: 'system',
+          content: `以下是较早对话的摘要，供参考：\n${summary}`,
+        });
+      }
+      const recent = priorMessages.slice(summaryCount);
+      // 按 token 预算从最近往前取，避免长回答把上下文撑爆
+      for (const item of trimToBudget(recent, historyBudget(large))) {
         apiMessages.push({ role: item.role, content: item.content });
       }
       const images = attachments.filter((item) => item.imageDataUrl !== undefined);
@@ -720,9 +798,6 @@ export const useAiStore = create<AiState>((set, get) => {
       } else {
         apiMessages.push({ role: 'user', content: trimmed });
       }
-
-      controller = new AbortController();
-      const activeController = controller;
       const toolLabels: string[] = [];
       let liveContent = '';
       let liveReasoning = '';
@@ -850,7 +925,7 @@ export const useAiStore = create<AiState>((set, get) => {
             : liveReasoning;
         const failedContent = partial?.content ?? '';
         const failedUsage = partial?.usage;
-        const reasonText = error instanceof Error ? error.message : '未知错误';
+        const reasonText = friendlyError(error instanceof Error ? error.message : '未知错误');
         const nextMessages: AiChatMessage[] = [
           ...history,
           {

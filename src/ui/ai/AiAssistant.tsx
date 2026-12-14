@@ -49,6 +49,7 @@ import {
   createDataAttachment,
   makeFileAttachment,
   makeImageAttachment,
+  fileToImageDataUrl,
   type AiAttachment,
   type AiAttachmentKind,
 } from '../../core/ai/attachments';
@@ -1264,13 +1265,9 @@ export function AiAssistant(): JSX.Element | null {
           if (file === undefined) {
             return;
           }
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (typeof reader.result === 'string') {
-              setAttachments((prev) => [...prev, makeImageAttachment(file, reader.result as string)]);
-            }
-          };
-          reader.readAsDataURL(file);
+          void fileToImageDataUrl(file).then((dataUrl) => {
+            setAttachments((prev) => [...prev, makeImageAttachment(file, dataUrl)]);
+          });
           setAttachOpen(false);
         }}
       />

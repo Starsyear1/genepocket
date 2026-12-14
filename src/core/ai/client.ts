@@ -209,6 +209,7 @@ export type AiVendor =
   | 'openai'
   | 'gemini'
   | 'grok'
+  | 'openrouter'
   | 'other';
 
 /** 按服务地址识别服务商：不同厂商的思考 / 联网参数并不通用 */
@@ -238,12 +239,16 @@ export function detectVendor(baseUrl: string): AiVendor {
   if (url.includes('api.x.ai') || url.includes('x.ai/v1')) {
     return 'grok';
   }
+  if (url.includes('openrouter.ai')) {
+    return 'openrouter';
+  }
   return 'other';
 }
 
-/** 联网搜索只有智谱的 web_search 工具是确定可用的，其它厂商不下发 */
+/** 联网搜索：智谱用 web_search 工具，通义用 enable_search，OpenRouter 用 web 插件 */
 export function supportsWebSearch(baseUrl: string): boolean {
-  return detectVendor(baseUrl) === 'zhipu';
+  const vendor = detectVendor(baseUrl);
+  return vendor === 'zhipu' || vendor === 'dashscope' || vendor === 'openrouter';
 }
 
 /**
@@ -390,14 +395,22 @@ function buildBody(
     options.webSearch === true &&
     supportsWebSearch(config.baseUrl)
   ) {
-    const existing = Array.isArray(body.tools) ? (body.tools as unknown[]) : [];
-    body.tools = [
-      ...existing,
-      {
-        type: 'web_search',
-        web_search: { enable: true, search_engine: 'search_pro', search_result: true },
-      },
-    ];
+    if (vendor === 'dashscope') {
+      // 通义：请求体开关，默认 turbo 策略，不额外下发 search_options 以免参数不兼容
+      body.enable_search = true;
+    } else if (vendor === 'openrouter') {
+      // OpenRouter：web 插件按次额外计费，模型 ID 不用改
+      body.plugins = [{ id: 'web' }];
+    } else {
+      const existing = Array.isArray(body.tools) ? (body.tools as unknown[]) : [];
+      body.tools = [
+        ...existing,
+        {
+          type: 'web_search',
+          web_search: { enable: true, search_engine: 'search_pro', search_result: true },
+        },
+      ];
+    }
     sent.webSearch = true;
   }
   if (!drop.thinking && options.thinkingEffort !== undefined) {

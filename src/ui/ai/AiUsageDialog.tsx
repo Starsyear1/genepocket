@@ -25,6 +25,7 @@ import {
   todayUsage,
   type UsageRecord,
 } from '../../core/ai/usageLog';
+import { costOfRecord, costOfTotal, formatCost, sumCost } from '../../core/ai/pricing';
 
 export interface AiUsageDialogProps {
   open: boolean;
@@ -67,6 +68,13 @@ export function AiUsageDialog(props: AiUsageDialogProps): JSX.Element {
   const today = todayUsage(records);
   const groups = groupUsage(records);
   const recent = [...records].reverse().slice(0, 30);
+  const cost = sumCost(records);
+  const costText = [
+    cost.CNY > 0 ? formatCost({ amount: cost.CNY, currency: 'CNY' }) : '',
+    cost.USD > 0 ? formatCost({ amount: cost.USD, currency: 'USD' }) : '',
+  ]
+    .filter((item) => item !== '')
+    .join(' / ');
 
   const handleClear = (): void => {
     openConfirm({
@@ -133,6 +141,7 @@ export function AiUsageDialog(props: AiUsageDialogProps): JSX.Element {
           </Typography>
           <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.25 }}>
             {T(`今日 ${fmt(today.total)} tokens`, `Today ${fmt(today.total)} tokens`)}
+            {costText === '' ? ` · ${T('未收录单价', 'no prices on file')}` : ` · ${T('累计', 'total')} ${costText}`}
           </Typography>
         </Box>
 
@@ -160,11 +169,15 @@ export function AiUsageDialog(props: AiUsageDialogProps): JSX.Element {
                     {fmt(group.total)}
                   </Typography>
                 </Box>
-                <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }}>
+                  <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }}>
                   {T(
                     `${group.calls} 次 · 输入 ${fmt(group.prompt)} / 输出 ${fmt(group.completion)} / 思考 ${fmt(group.reasoning)} · 最近 ${stamp(group.lastAt)}`,
                     `${group.calls} calls · in ${fmt(group.prompt)} / out ${fmt(group.completion)} / reasoning ${fmt(group.reasoning)} · last ${stamp(group.lastAt)}`,
                   )}
+                  {(() => {
+                    const unit = costOfTotal(group.model, group.prompt, group.completion);
+                    return unit === null ? '' : ` · ${T('约', '≈')} ${formatCost(unit)}`;
+                  })()}
                 </Typography>
                 <Divider sx={{ mt: 0.75 }} />
               </Box>
@@ -182,7 +195,13 @@ export function AiUsageDialog(props: AiUsageDialogProps): JSX.Element {
                   <Typography sx={{ fontSize: 12, flex: '1 1 auto', minWidth: 0 }} noWrap>
                     {record.model}
                   </Typography>
-                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>{fmt(record.total)}</Typography>
+                  <Typography sx={{ fontSize: 12, fontWeight: 600 }}>
+                    {fmt(record.total)}
+                    {(() => {
+                      const unit = costOfRecord(record);
+                      return unit === null ? '' : ` · ${formatCost(unit)}`;
+                    })()}
+                  </Typography>
                 </Box>
                 <Typography sx={{ fontSize: 10, color: tokens.text.secondary }}>
                   {[

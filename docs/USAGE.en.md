@@ -475,6 +475,7 @@ The Base URL only needs the version path (usually `/v1`, `/api/paas/v4` for Zhip
 | OpenAI | `https://api.openai.com/v1` | `gpt-6.3-astra` (flagship, 1.05M context, $8/$40), `gpt-5.6-sol`, `gpt-5.6-luna` | platform.openai.com → API keys | Credit card required |
 | Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.1-pro-preview`, `gemini-3-flash-preview` | aistudio.google.com → API keys | Free quota, then per token |
 | xAI Grok | `https://api.x.ai/v1` | `grok-4.7`, `grok-4.6`, `grok-4.5` | console.x.ai → API keys | Top up first; billed per token |
+| OpenRouter | `https://openrouter.ai/api/v1` | Free: `meta/muse-ember-1.1:free`, `nvidia/nemotron-3.5-lightning:free`, `google/gemma-4-31b-it:free`, `openrouter/free`; paid: full slug | openrouter.ai → Keys | Free models have daily caps and upstream rate limits; Gemini / GPT / Claude are restricted on some accounts |
 | Self-hosted / relay | Any OpenAI-compatible URL | Defined by the gateway | Defined by the gateway | Depends on the gateway; only counted when it returns `usage` |
 
 > Model IDs change over time and the field accepts free text; use "Fetch" when unsure.
@@ -485,7 +486,7 @@ The Base URL only needs the version path (usually `/v1`, `/api/paas/v4` for Zhip
 - **Reasoning models** (Zhipu glm-5 family, OpenAI o-series) always think on the server. Choosing "off" has no effect and the sheet says so; picking "light" does not reduce their reasoning much either. OpenAI models from gpt-5.4 on (including `gpt-6.3-astra`) accept `reasoning_effort: none`, so thinking can really be turned off.
 - **Output cap**: reasoning and answer share one budget, used to stop runaway thinking. Zhipu 16384 (thinking off) / 32768 (thinking on); DeepSeek, Moonshot, DashScope, SiliconFlow and compatible gateways 8192; not sent to OpenAI.
 - **Context size**: Standard = last 10 messages and the first 12,000 characters of the current file; Larger = 24 messages and 40,000 characters. It only changes what is sent, never the file itself.
-- **Web search**: currently Zhipu only (`web_search`); other providers are marked unavailable.
+- **Web search**: supported for Zhipu (`web_search` tool), DashScope (`enable_search`) and OpenRouter (`web` plugin, billed per search); OpenAI and Gemini only offer it through their Responses / native APIs, which this app does not use; DeepSeek and Moonshot expose no such parameter.
 
 ### 7.4 Two Data Modes
 
@@ -508,6 +509,7 @@ Every tool in mode B is read-only: it cannot modify, delete or write any file, a
 | Image | Picked through the system picker, sent inline as base64 | Keep each image ≤ 5 MB |
 
 - Uploaded files and the current sequence are sent in full, with no length truncation; only list-style attachments keep a cap so a few thousand entries cannot flood the context.
+- Images are compressed before sending: longest side 1568 px, JPEG quality 0.82, which usually halves the image tokens and stops large photos from hitting 413.
 - The amino-acid table is no longer an attachment (the model already knows codons and residues); the enzyme attachment now reads only your starred list in Settings → Enzyme library data, not all 428 enzymes.
 - Images are sent only with that request and never written to disk; the conversation keeps just the file-name label.
 
@@ -516,6 +518,8 @@ Every tool in mode B is read-only: it cannot modify, delete or write any file, a
 - All conversations live in `Download/GenePocket/AI chat/conversations.json`, visible to you and easy to copy with a file manager.
 - The file survives uninstall: the next install reads it directly, with no moving between private storage and Download.
 - Only deleting a conversation inside the app really deletes it, and the file is rewritten immediately.
+- History is sent on a token budget: about 8000 for the standard context and 24000 for the larger one, counted backwards from the newest message, so one long answer cannot push everything else out.
+- Past 24 messages, the older part is condensed into a summary (one extra model call); later turns send "summary + the most recent messages" instead of the full transcript.
 - The share button exports `.md` or `.txt` including the answer, the reasoning, attachment labels and tool reads, with the title and time in the file name.
 
 ### 7.7 Token Usage (Settings → AI Assistant → Token usage)
@@ -525,6 +529,8 @@ Every tool in mode B is read-only: it cannot modify, delete or write any file, a
 | Totals | Total tokens, request count, input / output / reasoning tokens, today |
 | By provider / model | One row per model with the total, then count, input / output / reasoning and last use, sorted by consumption |
 | Recent requests | Last 30: time, model, tokens plus provider, host, thinking effort, context size, A/B mode, steps and elapsed time |
+
+Cost estimate: built-in official prices convert tokens into CNY or USD for both totals and single requests. Models without a listed price (some DashScope, Kimi and Gemini IDs) are marked "no price on file" instead of guessing.
 
 - Failed requests are counted too, as long as the provider reported `usage` — those tokens were already billed.
 - Only requests made after installation are recorded; past conversations are not imported. Nothing is recorded when a gateway returns no `usage`.
