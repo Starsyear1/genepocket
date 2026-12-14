@@ -16,7 +16,7 @@
 - Images are compressed before sending: longest side 1568 px, JPEG 0.82, usually halving image tokens and avoiding 413 errors on large photos.
 - History is now trimmed by token budget (about 8000 standard, 24000 large) so one long answer cannot crowd out the rest; past 24 messages the older part is condensed into a summary and later turns send "summary + recent messages".
 - Token usage adds a cost estimate: built-in official prices convert tokens into CNY / USD for totals and single requests; models without a listed price are marked "no price on file" instead of guessing.
-- Cleaner errors: no more full HTML pages or raw JSON in the bubble; 429 / 503 / 401 / 404 / insufficient balance become actionable Chinese messages.
+- Cleaner errors: no more full HTML pages or raw JSON in the bubble; 429 / 503 / 401 / 404 / insufficient balance become actionable messages that follow the interface language.
 
 ## 2.6.4
 

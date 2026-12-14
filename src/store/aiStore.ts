@@ -739,7 +739,7 @@ export const useAiStore = create<AiState>((set, get) => {
       if (conversation !== undefined && priorMessages.length - summaryCount >= 24) {
         const chunk = priorMessages.slice(summaryCount, priorMessages.length - 10);
         if (chunk.length > 0) {
-          set({ status: '正在整理较早的对话…' });
+          set({ status: language() === 'en' ? 'Summarizing earlier messages…' : '正在整理较早的对话…' });
           const digest = await summarizeMessages(config, chunk, activeController.signal);
           if (digest !== '') {
             summary = digest;
@@ -925,7 +925,11 @@ export const useAiStore = create<AiState>((set, get) => {
             : liveReasoning;
         const failedContent = partial?.content ?? '';
         const failedUsage = partial?.usage;
-        const reasonText = friendlyError(error instanceof Error ? error.message : '未知错误');
+        const reasonText = friendlyError(
+          error instanceof Error ? error.message : language() === 'en' ? 'unknown error' : '未知错误',
+          language(),
+        );
+        const failedPrefix = language() === 'en' ? 'Request failed: ' : '请求失败：';
         const nextMessages: AiChatMessage[] = [
           ...history,
           {
@@ -933,8 +937,8 @@ export const useAiStore = create<AiState>((set, get) => {
             role: 'assistant',
             content:
               failedContent.trim() === ''
-                ? `请求失败：${reasonText}`
-                : `${failedContent}\n\n请求失败：${reasonText}`,
+                ? `${failedPrefix}${reasonText}`
+                : `${failedContent}\n\n${failedPrefix}${reasonText}`,
             reasoning: failedReasoning === '' ? undefined : failedReasoning,
             usage: failedUsage,
             error: true,
