@@ -23,14 +23,10 @@ import { chatCompletionStream, type PartialReply } from '../core/ai/stream';
 import { AI_TOOLS, runTool } from '../core/ai/tools';
 import type { AiAttachment } from '../core/ai/attachments';
 import { appendUsage, hostOf } from '../core/ai/usageLog';
-import { getStorageRoot } from '../native/fileTools';
 import {
-  deleteBackupFile,
-  loadBackupConversations,
-  loadPrivateConversations,
-  savePrivateConversations,
+  loadConversations,
+  saveConversations,
   serializeConversations,
-  writeBackupText,
   type AiConversationDisk,
 } from './aiChatFiles';
 
@@ -593,25 +589,10 @@ export const useAiStore = create<AiState>((set, get) => {
       }
       set({ hydrated: true });
       try {
-        const disk = await loadPrivateConversations();
+        // 对话统一存在 Download/GenePocket/AI chat，卸载重装后直接读取，无需搬移
+        const disk = await loadConversations();
         if (disk !== null) {
           applyDisk(disk);
-          return;
-        }
-        // 私有目录为空（多半是卸载重装）：从 Download 备份恢复
-        const root = await getStorageRoot();
-        if (root === null) {
-          // 还没完成 Download 目录授权，本次先不恢复
-          return;
-        }
-        const backup = await loadBackupConversations();
-        if (backup !== null) {
-          applyDisk(backup);
-          // 恢复到私有目录后删除 Download 副本（移动而不是复制）
-          await savePrivateConversations(
-            serializeConversations(backup.conversations, backup.activeId),
-          );
-          await deleteBackupFile();
         }
       } catch {
         // 磁盘不可用时继续用 localStorage
@@ -956,11 +937,11 @@ useAiStore.subscribe((state) => {
   const text = serializeConversations(state.conversations, state.activeConversationId);
   persistTimer = setTimeout(() => {
     persistTimer = null;
-    void savePrivateConversations(text);
+    void saveConversations(text);
   }, 600);
 });
 
-/** 立即落盘并更新 Download 备份（App 退到后台时调用） */
+/** 立即落盘（App 退到后台时调用） */
 export async function flushAiConversations(): Promise<void> {
   const state = useAiStore.getState();
   if (!state.hydrated) {
@@ -971,6 +952,5 @@ export async function flushAiConversations(): Promise<void> {
     persistTimer = null;
   }
   const text = serializeConversations(state.conversations, state.activeConversationId);
-  await savePrivateConversations(text);
-  await writeBackupText(text);
+  await saveConversations(text);
 }

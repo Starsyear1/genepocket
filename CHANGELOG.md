@@ -7,6 +7,17 @@
 
 ---
 
+## 2.6.4
+
+### AI 助手
+
+- 模型清单更新到各厂商当前版本：DeepSeek 改为 `deepseek-flash` / `deepseek-v4-pro`（旧的 `deepseek-chat`、`deepseek-reasoner` 已停用）；OpenAI 补上 `gpt-6.3-astra`（1.05M 上下文）与 `gpt-5.6-sol` / `gpt-5.6-luna`；硅基流动补上 `DeepSeek-V4.1-Flash`、`DeepSeek-V4-Pro`、`GLM-5.3`、`Qwen3.8`；智谱补上 `glm-5.4` 与免费的 `glm-4.7-flash` / `glm-4.6v-flash`。
+- 附件不再截断：上传的文本文件与当前序列按原文完整发送；只有引物库这类列表保留上限，避免一次塞进上千条。
+- 附件列表移除氨基酸表（模型本身掌握密码子与氨基酸），内切酶附件改为只读取「常用酶」名单，不再发送全部 428 个酶。
+- 对话记录统一保存到 `Download/GenePocket/AI chat/conversations.json`，不再写应用私有目录、不再双份备份；卸载重装后直接读取。
+- OpenAI 思考档位适配：`reasoning_effort` 支持 `none` / `low` / `high` / `xhigh`，gpt-5.4 之后型号（含 `gpt-6.3-astra`）可以真正关闭思考；强制思考判定不再包含 gpt-5 系列。
+- 新增 Google Gemini（`generativelanguage.googleapis.com/v1beta/openai`）与 xAI Grok（`api.x.ai/v1`）预设，走各自的 OpenAI 兼容层，思考强度用 `reasoning_effort`。
+
 ## 2.6.3
 
 ### AI 助手

@@ -207,6 +207,8 @@ export type AiVendor =
   | 'dashscope'
   | 'siliconflow'
   | 'openai'
+  | 'gemini'
+  | 'grok'
   | 'other';
 
 /** 按服务地址识别服务商：不同厂商的思考 / 联网参数并不通用 */
@@ -230,6 +232,12 @@ export function detectVendor(baseUrl: string): AiVendor {
   if (url.includes('openai.com') || url.includes('azure.com')) {
     return 'openai';
   }
+  if (url.includes('generativelanguage.googleapis.com') || url.includes('googleapis.com/openai')) {
+    return 'gemini';
+  }
+  if (url.includes('api.x.ai') || url.includes('x.ai/v1')) {
+    return 'grok';
+  }
   return 'other';
 }
 
@@ -239,9 +247,10 @@ export function supportsWebSearch(baseUrl: string): boolean {
 }
 
 /**
- * 推理型模型（智谱 GLM-5 系列、OpenAI o 系列 / gpt-5）由服务端强制思考，
+ * 强制思考的模型（智谱 GLM-5 系列、OpenAI o 系列）由服务端强制开启，
  * 下发「关闭」会被拒绝或忽略：这里直接不下发，省掉一次 400 重试，
  * 界面上也要提示用户「关闭」对它们无效。
+ * 注：OpenAI gpt-5.4 / 5.5 支持 reasoning_effort=none，可以真正关闭，不在此列。
  */
 export function forcesThinking(baseUrl: string, model: string): boolean {
   return forcesThinkingVendor(detectVendor(baseUrl), model);
@@ -253,7 +262,7 @@ function forcesThinkingVendor(vendor: AiVendor, model: string): boolean {
     return /^glm-5/.test(name);
   }
   if (vendor === 'openai') {
-    return /^o[1-9]/.test(name) || /^gpt-5/.test(name);
+    return /^o[1-9]/.test(name);
   }
   return false;
 }
@@ -306,9 +315,33 @@ function applyThinkingParams(
       body.enable_thinking = effort !== 'off';
       return true;
     case 'openai':
-      // OpenAI 只认 reasoning_effort，且不接受 max；关闭思考无法表达
+      // OpenAI 只认 reasoning_effort；gpt-5.4 / 5.5 支持 none 真正关闭思考
+      if (effort === 'off') {
+        body.reasoning_effort = 'none';
+        return true;
+      }
       if (effort === 'low') {
         body.reasoning_effort = 'low';
+        return true;
+      }
+      if (effort === 'high') {
+        body.reasoning_effort = 'high';
+        return true;
+      }
+      if (effort === 'max') {
+        body.reasoning_effort = 'xhigh';
+        return true;
+      }
+      return false;
+    case 'gemini':
+    case 'grok':
+      // Gemini（OpenAI 兼容层）与 Grok 只认 reasoning_effort；关闭没有统一取值，直接不下发
+      if (effort === 'low') {
+        body.reasoning_effort = 'low';
+        return true;
+      }
+      if (effort === 'high') {
+        body.reasoning_effort = 'high';
         return true;
       }
       if (effort === 'max') {

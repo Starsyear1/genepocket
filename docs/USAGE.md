@@ -454,7 +454,7 @@ AI 助手由手机直接连接你配置的模型服务，不经过任何中转�
 | 模型芯片 | 「AI 助手」标题下方，蓝色描边 | 打开模型与参数面板：服务商 → 模型版本 → 思考强度 → 上下文大小 |
 | 对话记录 | 标题右侧的记录图标 | 在标题下方内联展开，可切换、重命名、删除对话 |
 | 分享 | 右上角分享图标 | 导出 Markdown / 纯文本，或调起系统分享 |
-| 附件 | 输入框左侧「+」 | 附带当前序列、引物库、通用引物库、内切酶、氨基酸、图片、文本文件 |
+| 附件 | 输入框左侧「+」 | 附带当前序列、引物库、通用引物库、常用酶、图片、文本文件 |
 | 状态行 | 输入框上方 | 「思考：…」「上下文：…」为状态显示，不可点击；「联网搜索」是开关（目前仅智谱支持） |
 
 ### 7.2 配置服务商（设置 → AI 助手 → AI 助手设置）
@@ -468,20 +468,22 @@ Base URL 只写到版本路径即可（多数是 `/v1`，智谱是 `/api/paas/v4
 
 | 服务商 | Base URL | 常见模型 | Key 获取位置 | 计费提示 |
 |---|---|---|---|---|
-| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.5-flash`、`glm-5.3-flash`、`glm-5.3-flashx` | bigmodel.cn → API Keys | 新用户有赠送资源包（见官网「资源包管理」）；免费型号不产生费用 |
-| DeepSeek | `https://api.deepseek.com` | `deepseek-chat`、`deepseek-reasoner` | platform.deepseek.com → API keys | 需先充值，按 token 计费 |
+| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-5.4`、`glm-5.3-flash`、`glm-4.7-flash`（免费，200K）、`glm-4.6v-flash`（免费视觉） | bigmodel.cn → API Keys | 新用户有赠送资源包（见官网「资源包管理」）；`glm-4.7-flash` 与 `glm-4.6v-flash` 免费 |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-flash`（V4.1-Flash）、`deepseek-v4-pro` | platform.deepseek.com → API keys | 需先充值；`deepseek-chat` / `deepseek-reasoner` 已停用 |
 | 月之暗面 Kimi | `https://api.moonshot.cn/v1` | `kimi-k2-0905-preview` 等 | platform.moonshot.cn → API Key | 按 token 计费，以控制台为准 |
 | 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus`、`qwen3-max` | 百炼控制台 → API-KEY | 有免费额度，超出按 token 计费 |
-| 硅基流动 | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V3`、`Qwen/Qwen3-235B-A22B` 等 | cloud.siliconflow.cn → API 密钥 | 注册赠送额度，按 token 计费 |
-| OpenAI | `https://api.openai.com/v1` | `gpt-4.1-mini`、`gpt-5-mini` | platform.openai.com → API keys | 需绑卡，按 token 计费 |
+| 硅基流动 | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V4.1-Flash`、`deepseek-ai/DeepSeek-V4-Pro`、`zai-org/GLM-5.3`、`Qwen/Qwen3.8-27B` | cloud.siliconflow.cn → API 密钥 | 按 token 计费，02:00–08:00 为低价时段 |
+| OpenAI | `https://api.openai.com/v1` | `gpt-6.3-astra`（旗舰，1.05M 上下文，$8/$40）、`gpt-5.6-sol`、`gpt-5.6-luna` | platform.openai.com → API keys | 需绑卡，按 token 计费 |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.1-pro-preview`、`gemini-3-flash-preview` | aistudio.google.com → API keys | 有免费额度，超出按 token 计费 |
+| xAI Grok | `https://api.x.ai/v1` | `grok-4.7`、`grok-4.6`、`grok-4.5` | console.x.ai → API keys | 需充值，按 token 计费 |
 | 自建 / 中转 | 任意 OpenAI 兼容地址 | 由网关决定 | 由网关决定 | 取决于网关，能返回 `usage` 才会记账 |
 
 > 模型 ID 随厂商更新，输入框可手动填写；不确定时点「获取模型」读取最新列表。
 
 ### 7.3 模型、思考强度与上下文
 
-- **思考强度**：关闭 / 轻 / 高 / 极高。参数按厂商下发——智谱、DeepSeek、月之暗面用 `thinking`，通义、硅基流动用 `enable_thinking`，OpenAI 用 `reasoning_effort`，其他服务商不下发，避免 400。
-- **推理型模型**（智谱 glm-5 系列、OpenAI o 系列 / gpt-5 系列）由服务端强制思考，选「关闭」不会生效，面板会直接提示并说明原因；这类型号选「轻」也不会减少多少思考量。
+- **思考强度**：关闭 / 轻 / 高 / 极高。参数按厂商下发——智谱、DeepSeek、月之暗面用 `thinking`，通义、硅基流动用 `enable_thinking`，OpenAI、Gemini、Grok 用 `reasoning_effort`（Gemini 与 Grok 的「关闭」不下发，走服务商默认），其他服务商不下发，避免 400。
+- **推理型模型**（智谱 glm-5 系列、OpenAI o 系列）由服务端强制思考，选「关闭」不会生效，面板会直接提示并说明原因；这类型号选「轻」也不会明显减少思考量。OpenAI 的 gpt-5.4 之后型号（含 `gpt-6.3-astra`）支持 `reasoning_effort: none`，可以真正关闭。
 - **输出上限**：思考与正文共用同一预算，用于防止思考无限膨胀。智谱 16384（思考关闭）/ 32768（思考开启），DeepSeek、月之暗面、通义、硅基流动与自建网关 8192，OpenAI 不下发该参数。
 - **上下文**：标准＝历史 10 条、当前文件前 12,000 字符；更大＝历史 24 条、当前文件前 40,000 字符。只影响发送给模型的内容长度，不改文件内容。
 - **联网搜索**：目前只有智谱支持（`web_search`），其他服务商会标注不可用。
@@ -499,21 +501,22 @@ B 模式下的工具全部只读：不能修改、删除、写入任何文件，
 
 | 附件 | 内容 | 长度上限 |
 |---|---|---|
-| 当前序列 | 名称、长度、拓扑与序列 | 16,000 字符 |
+| 当前序列 | 名称、长度、拓扑与完整序列 | 不截断 |
+| 文本文件 | 原样按纯文本读取 | 不截断 |
 | 引物库 | 名称 + 序列，最多 300 条 | 16,000 字符 |
 | 通用引物库 | 每个库最多 200 条 | 16,000 字符 |
-| 内切酶库 | 名称: 识别序列，最多 500 个 | 20,000 字符 |
-| 氨基酸表 | 单字母 / 三字母 / 中文名 / 密码子 | 12,000 字符 |
+| 常用酶 | 只读取你点亮五角星的常用酶名单 | 不截断 |
 | 图片 | 通过系统选择器选取，转 base64 内联发送 | 建议单图 ≤ 5 MB |
-| 文本文件 | 按纯文本读取 | 超出部分截断并标注 |
 
+- 上传的文件与当前序列都原样发送，不再做长度截断；只有引物库这类列表保留上限，避免一次塞进几千条。
+- 氨基酸表已从附件里移除（模型本身掌握密码子与氨基酸对应关系）；常用酶按「设置 → 酶库数据管理」里点亮的名单读取，不再发送全部 428 个酶。
 - 图片只在本次请求中传输，不写入磁盘，对话记录里只留文件名标签。
-- 内切酶库、氨基酸表属于模型本身已知的内容，非必要不勾选，能省下大量输入 token。
 
 ### 7.6 对话记录、导出与备份
 
-- 实时写入应用私有目录 `Android/data/cn.genepocket.app/files/ai-chat/`；退到后台时另写一份备份到 `Download/GenePocket/AI chat/`。
-- 卸载后备份仍在，重装首次启动自动恢复并移回私有目录；只有在 App 内手动删除对话才会真正删除，两处同步。
+- 所有对话统一保存在 `Download/GenePocket/AI chat/conversations.json`，用户可见，可直接用文件管理器拷走备份。
+- 卸载重装后文件仍在，首次启动直接读取，不再在应用私有目录之间搬移。
+- 只有在 App 内手动删除对话才会真正删除，删除会立即写入该文件。
 - 分享按钮可导出 `.md` 或 `.txt`，内容含正文、思考过程、附件标签与工具读取记录，文件名带对话标题与时间。
 
 ### 7.7 用量统计（设置 → AI 助手 → 用量统计）
@@ -532,13 +535,13 @@ B 模式下的工具全部只读：不能修改、删除、写入任何文件，
 
 **官网能查到什么**：智谱开放平台只有「资源包管理」的剩余额度和「费用账单」的付费明细，**没有逐次调用的 token 明细**，免费型号连账单都不产生。逐次消耗请看 App 内的「用量统计」。
 
-**省 token 的做法**：日常问答选非推理型号（如 `glm-4.5-flash`、`deepseek-chat`），推理模型的思考 token 同样计费；不勾选酶库、氨基酸表这类模型已知的内容；长对话及时新开一轮；发图前先裁剪。
+**省 token 的做法**：日常问答选非推理或免费型号（如 `glm-4.7-flash`、`deepseek-flash`），推理模型的思考 token 同样计费；不勾选酶库这类模型已知的内容；长对话及时新开一轮；发图前先裁剪。
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 请求超时，思考已上万 token | 推理模型在难题上长时间推理，正文迟迟不产出 | 换非推理型号，或把问题拆小 |
 | 一直思考不结束 | 同上，推理型模型 + 开放式问题 | 「有思考、没正文」超过 2 分钟会自动停止；仍反复出现就换型号 |
-| 关闭深度思考后仍在思考 | 该型号是强制思考的推理模型 | 换 `glm-4.5-flash`、`deepseek-chat` 等非推理型号 |
+| 关闭深度思考后仍在思考 | 该型号是强制思考的推理模型 | 换 `glm-4.7-flash`、`deepseek-flash` 等可关闭思考的型号 |
 | 提示余额不足 / 429 | 资源包用完或触发限流 | 官网充值或换免费型号，稍后重试 |
 | 图片发送失败 | 单图超过服务商限制 | 压缩到 5 MB 以内再发 |
 | 请求失败时气泡里还有思考和 token | 正常行为：失败前的内容与消耗都会保留 | 直接看气泡即可判断想到哪一步、花了多少 |
@@ -650,7 +653,7 @@ A：不会。计算器保存的反应体系、选区与计算记录存放在应�
 A：App 内看：设置 → AI 助手 → 用量统计，能看到每次请求的时间、模型、参数和输入 / 输出 / 思考 token。厂商官网只提供资源包剩余额度和付费账单，没有逐次明细；用免费型号时连账单都不产生，所以官网上永远是 0。注意统计只记录安装后新产生的请求。
 
 **Q13：我已经把深度思考关了，AI 为什么还在思考？**
-A：你用的可能是强制思考的推理型模型（智谱 glm-5 系列、OpenAI o 系列 / gpt-5 系列），服务端不接受关闭，面板里选「关闭」时也会直接提示。想真正不思考就换非推理型号，如 `glm-4.5-flash`、`deepseek-chat`。
+A：你用的可能是强制思考的推理型模型（智谱 glm-5 系列、OpenAI o 系列），服务端不接受关闭，面板里选「关闭」时也会直接提示。想真正不思考就换可关闭思考的型号，如 `glm-4.7-flash`（免费）、`deepseek-flash`，或 OpenAI gpt-5.4 之后的型号。
 
 ---
 

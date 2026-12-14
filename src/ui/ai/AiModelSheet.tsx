@@ -310,8 +310,8 @@ export function AiModelSheet(props: AiModelSheetProps): JSX.Element | null {
             <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, mb: 1.5, lineHeight: 1.55 }}>
               {T(
                 'ai.effort.hint',
-                '关闭最省时间。智谱 / DeepSeek / 月之暗面只有「思考开关」，轻、高、极高效果相同（智谱带强度参数会不返回思考内容）；OpenAI 支持轻与极高；通义 / 硅基流动用开关；其他服务商不下发参数。注意：推理型模型（GLM-5 系列、o 系列）由服务端强制思考，选「关闭」不会生效，此时也不会再下发关闭参数。',
-                'Off is fastest. Zhipu / DeepSeek / Moonshot only support an on/off switch (low/high/max behave the same); OpenAI supports low/max; DashScope/SiliconFlow use a switch; unknown providers get no parameter. Reasoning models (GLM-5, o-series) always think on the server: "off" is ignored and no switch is sent.',
+                '关闭最省时间。智谱 / DeepSeek / 月之暗面只有「思考开关」，轻、高、极高效果相同（智谱带强度参数会不返回思考内容）；OpenAI 用 reasoning_effort，关闭下发 none、轻 low、高 high、极高 xhigh；通义 / 硅基流动用开关；其他服务商不下发参数。注意：推理型模型（GLM-5 系列、o 系列）由服务端强制思考，选「关闭」不会生效，此时也不会再下发关闭参数。',
+                'Off is fastest. Zhipu / DeepSeek / Moonshot only support an on/off switch (low/high/max behave the same); OpenAI uses reasoning_effort — none / low / high / xhigh; DashScope/SiliconFlow use a switch; unknown providers get no parameter. Reasoning models (GLM-5, o-series) always think on the server: "off" is ignored and no switch is sent.',
               )}
             </Typography>
 

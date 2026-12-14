@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "2.6.4",
+      "tag": "v2.6.4",
+      "body": "### AI 助手\n- 模型清单更新：DeepSeek 改为 deepseek-flash / deepseek-v4-pro（旧 deepseek-chat、deepseek-reasoner 已停用）；OpenAI 补上 gpt-6.3-astra、gpt-5.6-sol / luna；硅基流动补上 DeepSeek-V4.1-Flash、GLM-5.3、Qwen3.8；智谱补上 glm-5.4 与免费的 glm-4.7-flash。\n- 附件不再截断：文本文件与当前序列完整发送；引物库列表保留上限。\n- 移除氨基酸表附件；内切酶附件改为只读常用酶名单。\n- 对话记录统一存到 Download/GenePocket/AI chat/conversations.json，卸载重装后直接读取。\n- OpenAI reasoning_effort 支持 none / low / high / xhigh，gpt-5.4 之后可真正关闭思考。\n- 新增 Google Gemini 与 xAI Grok 预设，走 OpenAI 兼容层，思考强度用 reasoning_effort。",
+      "htmlUrl": "https://github.com/Starsyear1/genepocket/releases/tag/v2.6.4",
+      "apkUrl": "https://github.com/Starsyear1/genepocket/releases/download/v2.6.4/GenePocket-2.6.4.apk",
+      "bodyEn": "### AI Assistant\n- Model lists updated: DeepSeek moves to deepseek-flash / deepseek-v4-pro (deepseek-chat and deepseek-reasoner are retired); OpenAI adds gpt-6.3-astra, gpt-5.6-sol / luna; SiliconFlow adds DeepSeek-V4.1-Flash, GLM-5.3 and Qwen3.8; Zhipu adds glm-5.4 and the free glm-4.7-flash.\n- Attachments are no longer truncated: text files and the current sequence are sent in full; list-style attachments keep a cap.\n- The amino-acid attachment is removed; the enzyme attachment now reads only starred common enzymes.\n- Conversations are stored only in Download/GenePocket/AI chat/conversations.json and are read back directly after a reinstall.\n- OpenAI reasoning_effort supports none / low / high / xhigh, so models from gpt-5.4 on can really disable thinking.\n- Added Google Gemini and xAI Grok presets through their OpenAI compatibility layers, with reasoning_effort for thinking control."
+    },
+    {
       "version": "2.6.3",
       "tag": "v2.6.3",
       "body": "### AI 助手\n- 修正 2.6.2 的输出上限过小：推理型模型光思考就可能上万 token，4096 / 8192 会在思考阶段就被截断、正文一个字都出不来。\n- 改为按厂商设定：智谱 16384（关闭思考）/ 32768（开启思考），DeepSeek、月之暗面、通义、硅基流动与自建兼容网关 8192，OpenAI 不下发该参数。\n- 思考看门狗保留：只在「有思考、没正文」且超过 2 分钟时中止，正常的长回答不受影响。\n- 请求失败时不再只剩一行报错：失败前的思考过程、已生成的部分回答与该次已消耗的 token 一并保留在气泡里，并按实际用量计入「用量统计」。",

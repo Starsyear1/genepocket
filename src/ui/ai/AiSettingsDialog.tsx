@@ -40,6 +40,8 @@ const PRESETS: Array<{ name: string; baseUrl: string }> = [
   { name: '通义千问', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1' },
   { name: '硅基流动', baseUrl: 'https://api.siliconflow.cn/v1' },
   { name: 'OpenAI', baseUrl: 'https://api.openai.com/v1' },
+  { name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai' },
+  { name: 'xAI Grok', baseUrl: 'https://api.x.ai/v1' },
 ];
 
 export function AiSettingsDialog(props: AiSettingsDialogProps): JSX.Element {

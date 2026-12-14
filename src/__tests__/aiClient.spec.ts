@@ -91,19 +91,19 @@ describe('思考参数按厂商适配', () => {
     expect(bodies[0].reasoning_effort).toBeUndefined();
   });
 
-  it('OpenAI：不下发 thinking，极高映射成 reasoning_effort=high', async () => {
+  it('OpenAI：不下发 thinking，极高映射成 reasoning_effort=xhigh', async () => {
     const bodies = stubFetch([okResponse('ok')]);
     const config: AiConfig = {
       baseUrl: 'https://api.openai.com/v1',
       apiKey: 'test-key',
-      model: 'gpt-5',
+      model: 'gpt-6.3-astra',
     };
     await chatCompletion(config, [{ role: 'user', content: 'hi' }], {
       thinkingEffort: 'max',
       signal,
     });
     expect(bodies[0].thinking).toBeUndefined();
-    expect(bodies[0].reasoning_effort).toBe('high');
+    expect(bodies[0].reasoning_effort).toBe('xhigh');
   });
 
   it('通义 / 硅基流动：用 enable_thinking 开关', async () => {

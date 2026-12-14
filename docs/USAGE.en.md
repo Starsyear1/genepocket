@@ -453,7 +453,7 @@ The assistant connects your phone directly to the model service you configure. R
 | Model chip | Below the "AI Assistant" title, blue outline | Opens the model & parameter sheet: provider → model → thinking effort → context size |
 | Chat history | History icon next to the title | Expands inline below the title; switch, rename or delete conversations |
 | Share | Share icon at top right | Export Markdown / plain text, or open the system share sheet |
-| Attachments | "+" left of the input | Attach the current sequence, primer library, universal primers, enzymes, amino acids, an image or a text file |
+| Attachments | "+" left of the input | Attach the current sequence, primer library, universal primers, common enzymes, an image or a text file |
 | Status row | Above the input | "Thinking" and "Context" are read-only status; "Web search" is a toggle (Zhipu only for now) |
 
 ### 7.2 Configuring a Provider (Settings → AI Assistant → AI assistant settings)
@@ -467,20 +467,22 @@ The Base URL only needs the version path (usually `/v1`, `/api/paas/v4` for Zhip
 
 | Provider | Base URL | Common models | Where to get a key | Billing notes |
 |---|---|---|---|---|
-| Zhipu GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.5-flash`, `glm-5.3-flash`, `glm-5.3-flashx` | bigmodel.cn → API Keys | New accounts get free resource packs (see "Resource packs"); free models produce no charges |
-| DeepSeek | `https://api.deepseek.com` | `deepseek-chat`, `deepseek-reasoner` | platform.deepseek.com → API keys | Top up first; billed per token |
+| Zhipu GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-5.4`, `glm-5.3-flash`, `glm-4.7-flash` (free, 200K), `glm-4.6v-flash` (free vision) | bigmodel.cn → API Keys | New accounts get free resource packs (see "Resource packs"); `glm-4.7-flash` and `glm-4.6v-flash` are free |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-flash` (V4.1-Flash), `deepseek-v4-pro` | platform.deepseek.com → API keys | Top up first; `deepseek-chat` / `deepseek-reasoner` are retired |
 | Moonshot Kimi | `https://api.moonshot.cn/v1` | `kimi-k2-0905-preview` and others | platform.moonshot.cn → API Key | Billed per token, see their console |
 | DashScope (Qwen) | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus`, `qwen3-max` | Bailian console → API-KEY | Free quota, then per token |
-| SiliconFlow | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V3`, `Qwen/Qwen3-235B-A22B`, ... | cloud.siliconflow.cn → API key | Sign-up quota, then per token |
-| OpenAI | `https://api.openai.com/v1` | `gpt-4.1-mini`, `gpt-5-mini` | platform.openai.com → API keys | Credit card required |
+| SiliconFlow | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V4.1-Flash`, `deepseek-ai/DeepSeek-V4-Pro`, `zai-org/GLM-5.3`, `Qwen/Qwen3.8-27B` | cloud.siliconflow.cn → API key | Billed per token; 02:00–08:00 is the cheap window |
+| OpenAI | `https://api.openai.com/v1` | `gpt-6.3-astra` (flagship, 1.05M context, $8/$40), `gpt-5.6-sol`, `gpt-5.6-luna` | platform.openai.com → API keys | Credit card required |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.1-pro-preview`, `gemini-3-flash-preview` | aistudio.google.com → API keys | Free quota, then per token |
+| xAI Grok | `https://api.x.ai/v1` | `grok-4.7`, `grok-4.6`, `grok-4.5` | console.x.ai → API keys | Top up first; billed per token |
 | Self-hosted / relay | Any OpenAI-compatible URL | Defined by the gateway | Defined by the gateway | Depends on the gateway; only counted when it returns `usage` |
 
 > Model IDs change over time and the field accepts free text; use "Fetch" when unsure.
 
 ### 7.3 Model, Thinking Effort and Context
 
-- **Thinking effort**: off / light / high / extra high. Parameters are adapted per vendor — `thinking` for Zhipu, DeepSeek and Moonshot; `enable_thinking` for DashScope and SiliconFlow; `reasoning_effort` for OpenAI; nothing for unknown gateways, which avoids 400 errors.
-- **Reasoning models** (Zhipu glm-5 family, OpenAI o-series / gpt-5 family) always think on the server. Choosing "off" has no effect and the sheet says so; picking "light" does not reduce their reasoning much either.
+- **Thinking effort**: off / light / high / extra high. Parameters are adapted per vendor — `thinking` for Zhipu, DeepSeek and Moonshot; `enable_thinking` for DashScope and SiliconFlow; `reasoning_effort` for OpenAI, Gemini and Grok (for Gemini and Grok, "off" is not sent and the provider default applies); nothing for unknown gateways, which avoids 400 errors.
+- **Reasoning models** (Zhipu glm-5 family, OpenAI o-series) always think on the server. Choosing "off" has no effect and the sheet says so; picking "light" does not reduce their reasoning much either. OpenAI models from gpt-5.4 on (including `gpt-6.3-astra`) accept `reasoning_effort: none`, so thinking can really be turned off.
 - **Output cap**: reasoning and answer share one budget, used to stop runaway thinking. Zhipu 16384 (thinking off) / 32768 (thinking on); DeepSeek, Moonshot, DashScope, SiliconFlow and compatible gateways 8192; not sent to OpenAI.
 - **Context size**: Standard = last 10 messages and the first 12,000 characters of the current file; Larger = 24 messages and 40,000 characters. It only changes what is sent, never the file itself.
 - **Web search**: currently Zhipu only (`web_search`); other providers are marked unavailable.
@@ -498,21 +500,22 @@ Every tool in mode B is read-only: it cannot modify, delete or write any file, a
 
 | Attachment | Content | Limit |
 |---|---|---|
-| Current sequence | Name, length, topology and sequence | 16,000 characters |
+| Current sequence | Name, length, topology and the full sequence | No truncation |
+| Text file | Read as plain text, as-is | No truncation |
 | Primer library | Name + sequence, up to 300 entries | 16,000 characters |
 | Universal primers | Up to 200 entries per library | 16,000 characters |
-| Enzyme library | Name: recognition site, up to 500 enzymes | 20,000 characters |
-| Amino-acid table | One-letter / three-letter / name / codons | 12,000 characters |
+| Common enzymes | Only the enzymes you starred as common | No truncation |
 | Image | Picked through the system picker, sent inline as base64 | Keep each image ≤ 5 MB |
-| Text file | Read as plain text | Truncated with a note when too long |
 
+- Uploaded files and the current sequence are sent in full, with no length truncation; only list-style attachments keep a cap so a few thousand entries cannot flood the context.
+- The amino-acid table is no longer an attachment (the model already knows codons and residues); the enzyme attachment now reads only your starred list in Settings → Enzyme library data, not all 428 enzymes.
 - Images are sent only with that request and never written to disk; the conversation keeps just the file-name label.
-- The enzyme library and amino-acid table are things the model already knows; skip them unless needed, it saves a lot of input tokens.
 
 ### 7.6 Conversations, Export and Backup
 
-- Written in real time to the app-private directory `Android/data/cn.genepocket.app/files/ai-chat/`, with a second copy under `Download/GenePocket/AI chat/` whenever the app goes to the background.
-- Uninstalling keeps the backup: on the next install it is restored and moved back to private storage. Only deleting a conversation inside the app really deletes it, and both copies are updated.
+- All conversations live in `Download/GenePocket/AI chat/conversations.json`, visible to you and easy to copy with a file manager.
+- The file survives uninstall: the next install reads it directly, with no moving between private storage and Download.
+- Only deleting a conversation inside the app really deletes it, and the file is rewritten immediately.
 - The share button exports `.md` or `.txt` including the answer, the reasoning, attachment labels and tool reads, with the title and time in the file name.
 
 ### 7.7 Token Usage (Settings → AI Assistant → Token usage)
@@ -531,13 +534,13 @@ Every tool in mode B is read-only: it cannot modify, delete or write any file, a
 
 **What the vendor site shows**: the Zhipu console only offers the remaining balance in "Resource packs" and paid lines in "Billing"; it has **no per-request token detail**, and free models produce no billing lines at all. Use the in-app "Token usage" for per-request numbers.
 
-**Saving tokens**: prefer non-reasoning models (`glm-4.5-flash`, `deepseek-chat`) for everyday questions — reasoning tokens are billed as output; skip the enzyme library and amino-acid table; start a new conversation when a chat gets long; crop images before sending.
+**Saving tokens**: prefer a non-reasoning or free model (`glm-4.7-flash`, `deepseek-flash`) for everyday questions — reasoning tokens are billed as output; skip the enzyme list; start a new conversation when a chat gets long; crop images before sending.
 
 | Symptom | Cause | What to do |
 |---|---|---|
 | Request times out after tens of thousands of reasoning tokens | A reasoning model thinking for a long time without producing an answer | Switch to a non-reasoning model or split the question |
 | Thinking never stops | Same as above with an open-ended question | Requests with reasoning but no answer stop automatically after 2 minutes; switch models if it keeps happening |
-| Still thinking with thinking turned off | The model forces reasoning on the server | Use `glm-4.5-flash`, `deepseek-chat`, etc. |
+| Still thinking with thinking turned off | The model forces reasoning on the server | Use a model that can disable it, e.g. `glm-4.7-flash` or `deepseek-flash` |
 | Insufficient balance / 429 | Resource pack exhausted or rate limited | Top up, switch to a free model, retry later |
 | Image request fails | Image exceeds the provider limit | Compress it below 5 MB |
 | A failed bubble still shows reasoning and tokens | Expected: content and usage before the failure are kept | Read the bubble to see how far it got and what it cost |
@@ -649,7 +652,7 @@ A: No. Saved calculator reactions, selections and calculation records live in th
 A: In the app: Settings → AI Assistant → Token usage, which lists the time, model, parameters and input / output / reasoning tokens of every request. Vendor consoles only expose the remaining resource-pack balance and paid billing lines, with no per-request detail; free models never produce billing lines, which is why the site shows zero. Only requests made after installation are counted.
 
 **Q13: I turned thinking off, but the model still thinks. Why?**
-A: You are probably on a model that forces reasoning on the server (Zhipu glm-5 family, OpenAI o-series / gpt-5 family). The switch cannot override it and the sheet says so when you pick "off". Use a non-reasoning model such as `glm-4.5-flash` or `deepseek-chat` if you want no reasoning at all.
+A: You are probably on a model that forces reasoning on the server (Zhipu glm-5 family, OpenAI o-series). The switch cannot override it and the sheet says so when you pick "off". Use a model that can disable thinking, such as `glm-4.7-flash` (free) or `deepseek-flash`, or an OpenAI model from gpt-5.4 on.
 
 ---
 

@@ -52,8 +52,7 @@ import {
   type AiAttachment,
   type AiAttachmentKind,
 } from '../../core/ai/attachments';
-import { AMINO_ACIDS } from '../../data/aminoAcids';
-import { ENZYMES } from '../../data/enzymes';
+import { useEnzymeCommonStore, commonEnzymeNames } from '../../store/enzymeCommonStore';
 import { supportsWebSearch } from '../../core/ai/client';
 import {
   conversationToMarkdown,
@@ -148,6 +147,9 @@ export function AiAssistant(): JSX.Element | null {
   const primerCount = usePrimerLibraryStore((state) => state.entries.length);
   const universalCount = usePrimerLibraryStore((state) =>
     state.universal.reduce((total, library) => total + library.entries.length, 0),
+  );
+  const commonEnzymeCount = useEnzymeCommonStore((state) =>
+    commonEnzymeNames(state.custom).length,
   );
 
   const [input, setInput] = useState('');
@@ -402,13 +404,8 @@ export function AiAssistant(): JSX.Element | null {
     },
     {
       kind: 'enzymes',
-      label: T('ai.attach.enzymes', `内切酶（${ENZYMES.length}）`, `Enzymes (${ENZYMES.length})`),
-      enabled: true,
-    },
-    {
-      kind: 'amino',
-      label: T('ai.attach.amino', `氨基酸（${AMINO_ACIDS.length}）`, `Amino acids (${AMINO_ACIDS.length})`),
-      enabled: true,
+      label: T('ai.attach.enzymes', `常用酶（${commonEnzymeCount}）`, `Common enzymes (${commonEnzymeCount})`),
+      enabled: commonEnzymeCount > 0,
     },
   ];
 

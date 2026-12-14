@@ -7,6 +7,17 @@
 
 ---
 
+## 2.6.4
+
+### AI Assistant
+
+- Model lists updated to the current line-up: DeepSeek moves to `deepseek-flash` / `deepseek-v4-pro` (`deepseek-chat` and `deepseek-reasoner` are retired); OpenAI adds `gpt-6.3-astra` (1.05M context) plus `gpt-5.6-sol` / `gpt-5.6-luna`; SiliconFlow adds `DeepSeek-V4.1-Flash`, `DeepSeek-V4-Pro`, `GLM-5.3` and `Qwen3.8`; Zhipu adds `glm-5.4` and the free `glm-4.7-flash` / `glm-4.6v-flash`.
+- Attachments are no longer truncated: uploaded text files and the current sequence are sent in full; only list-style attachments keep a cap so thousands of entries cannot flood the context.
+- The amino-acid table is gone from the attachment list (the model already knows codons and residues), and the enzyme attachment now reads only your starred "common enzymes" instead of all 428.
+- Conversations are stored in `Download/GenePocket/AI chat/conversations.json` only, with no app-private copy and no second backup; a reinstall reads it directly.
+- OpenAI thinking levels adapted: `reasoning_effort` supports `none` / `low` / `high` / `xhigh`, so models from gpt-5.4 on (including `gpt-6.3-astra`) can really turn thinking off; the forced-thinking check no longer includes the gpt-5 family.
+- Added Google Gemini (`generativelanguage.googleapis.com/v1beta/openai`) and xAI Grok (`api.x.ai/v1`) presets, using their OpenAI compatibility layers with `reasoning_effort` for thinking control.
+
 ## 2.6.3
 
 ### AI Assistant

@@ -1,10 +1,13 @@
 /**
- * AI 对话可附带的应用内数据（引物库、通用引物库、内切酶、氨基酸、当前序列）。
- * 只做文本摘录，单条限制长度，避免上下文过大。
+ * AI 对话可附带的应用内数据（引物库、通用引物库、常用酶、当前序列）。
+ * 上传的文件与当前序列原样附带，不做长度截断；库类列表保留上限，避免上下文过大。
  */
-import { AMINO_ACIDS } from '../../data/aminoAcids';
 import { ENZYMES } from '../../data/enzymes';
 import { useDocStore } from '../../store/docStore';
+import {
+  commonEnzymeNames,
+  useEnzymeCommonStore,
+} from '../../store/enzymeCommonStore';
 import { usePrimerLibraryStore } from '../../store/primerLibraryStore';
 
 export type AiAttachmentKind =
@@ -12,7 +15,6 @@ export type AiAttachmentKind =
   | 'primers'
   | 'universal'
   | 'enzymes'
-  | 'amino'
   | 'image'
   | 'file';
 
@@ -45,10 +47,7 @@ export function createDataAttachment(kind: AiAttachmentKind): AiAttachment | nul
       id: makeId('seq'),
       kind,
       label: `${doc.name}（${doc.seqLength.toLocaleString()} bp）`,
-      text: cap(
-        `当前文件：${doc.name}\n长度：${doc.seqLength} bp\n拓扑：${topology}\n序列：\n${doc.sequence}`,
-        16000,
-      ),
+      text: `当前文件：${doc.name}\n长度：${doc.seqLength} bp\n拓扑：${topology}\n序列：\n${doc.sequence}`,
     };
   }
   if (kind === 'primers') {
@@ -90,29 +89,18 @@ export function createDataAttachment(kind: AiAttachmentKind): AiAttachment | nul
     };
   }
   if (kind === 'enzymes') {
+    const common = new Set<string>(commonEnzymeNames(useEnzymeCommonStore.getState().custom));
+    const picked = ENZYMES.filter((enzyme) => common.has(enzyme.name.toUpperCase()));
+    if (picked.length === 0) {
+      return null;
+    }
     return {
       id: makeId('enzymes'),
       kind,
-      label: `内切酶库（${ENZYMES.length} 个）`,
-      text: cap(
-        `内切酶库（${ENZYMES.length} 个，格式 名称: 识别序列）：\n${ENZYMES.slice(0, 500)
-          .map((enzyme) => `- ${enzyme.name}: ${enzyme.site}`)
-          .join('\n')}`,
-        20000,
-      ),
-    };
-  }
-  if (kind === 'amino') {
-    return {
-      id: makeId('amino'),
-      kind,
-      label: `氨基酸表（${AMINO_ACIDS.length} 种）`,
-      text: cap(
-        `氨基酸参考（单字母 / 三字母 / 中文名 / 密码子）：\n${AMINO_ACIDS.map(
-          (item) => `- ${item.aa} / ${item.aa3} / ${item.cn} / ${item.codons.join(' ')}`,
-        ).join('\n')}`,
-        12000,
-      ),
+      label: `常用酶（${picked.length} 个）`,
+      text: `常用内切酶（${picked.length} 个，格式 名称: 识别序列）：\n${picked
+        .map((enzyme) => `- ${enzyme.name}: ${enzyme.site}`)
+        .join('\n')}`,
     };
   }
   return null;
@@ -132,6 +120,6 @@ export function makeFileAttachment(file: File, text: string): AiAttachment {
     id: makeId('file'),
     kind: 'file',
     label: file.name,
-    text: cap(`文件：${file.name}\n${text}`, 20000),
+    text: `文件：${file.name}\n${text}`,
   };
 }
