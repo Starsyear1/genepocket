@@ -28,8 +28,10 @@ Molecular-biology tools have long been scarce on phones: desktops have mature so
 | Primer library | **Automatically collects** primers from all imported files: name, 5′-3′ sequence, length, creation date, source file; deduplicates identical names/sequences across files and merges sources; read-only library with "View location" to jump to the source sequence (multi-file / multi-site picker) and Excel / FASTA export |
 | Universal primer library | Import multiple universal-primer Excel sets by sequencing vendor; annotations show a "Universal" badge, are not written to GenBank and do not enter the primer library; identical sequences merge sources across libraries, name conflicts are selectable, and the source can be switched in details; universal primers are edited only in the universal library |
 | Auto-annotation | Built-in tag and primer-library annotations; nothing selected by default, with select-all / select-none / invert; gene-type tags match by amino acid (synonymous codons, non-ATG starts, any stop codon), everything else matches DNA exactly; annotation table exportable as Excel / FASTA |
+| AI assistant | Built-in molecular-biology Q&A entry (floating robot at the bottom right; long-press hides it as a right-edge handle, auto-hidden after 60 seconds): works with Zhipu / DeepSeek / Moonshot / DashScope / SiliconFlow / OpenAI and any OpenAI-compatible gateway, several at once with instant switching; native SSE streams reasoning and answers; two data modes — A attaches the current file and picked data, B reads on demand through read-only tools (file list / sequence range / annotations / primers / restriction sites); attachments include sequences, primer libraries, universal primers, enzymes, amino acids, images and text files; conversations are written to disk in real time, backed up to `Download/GenePocket/AI chat` when the app goes to the background, survive uninstall and restore automatically, and export as Markdown / plain text or through the system share sheet |
+| AI token usage | Settings → AI Assistant → Token usage: total tokens, request count, input / output / reasoning tokens, today's usage; grouped by provider and model; the last 30 requests with time, model, parameters (thinking effort, context size, A/B mode, steps, elapsed) and cost; failed requests that already consumed tokens are counted too |
 | Export | GenBank, FASTA, copy sequence, system share (WeChat/email); **never overwrites the imported original file** |
-| Settings | Light / dark / follow system; Chinese / English; Tm parameters; enzyme-library scope; export line width; check for updates (automatic at startup + manual, cross-version release notes, direct APK download) |
+| Settings | Light / dark / follow system; Chinese / English; Tm parameters; enzyme-library scope; export line width; AI assistant settings and token usage; check for updates (automatic at startup + manual, cross-version release notes, direct APK download) |
 
 ## Screenshots
 
@@ -128,7 +130,8 @@ China network tip: `services.gradle.org` often times out. You can download `grad
 - No account, no telemetry, no third-party analytics SDK
 - Imported files and edits are written only to local IndexedDB; uninstalling the app deletes everything
 - Core features are fully offline: parsing, Tm, digestion, primers and alignment all run locally; no sequence is uploaded
-- The only network activity is "Check for updates": at most one automatic query per day at startup, or a manual check in Settings. It only reads public GitHub Release version information and sends no local data. The app works fully offline.
+- The only automatic network activity is "Check for updates": at most one automatic query per day at startup, or a manual check in Settings. It only reads public GitHub Release version information and sends no local data. The app works fully offline.
+- The AI assistant only goes online when you send a message, and sends it to the model provider you configured yourself; the API key stays on this device. There is no relay server and no telemetry.
 
 ## License
 

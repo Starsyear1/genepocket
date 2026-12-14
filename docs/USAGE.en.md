@@ -14,11 +14,12 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 4. [Sequence Page](#4-sequence-page)
 5. [Map Page](#5-map-page)
 6. [Tools Page](#6-tools-page)
-7. [Settings](#7-settings)
-8. [Export and Sharing](#8-export-and-sharing)
-9. [Back Key and Exit](#9-back-key-and-exit)
-10. [FAQ](#10-faq)
-11. [Glossary](#11-glossary)
+7. [AI Assistant](#7-ai-assistant)
+8. [Settings](#8-settings)
+9. [Export and Sharing](#9-export-and-sharing)
+10. [Back Key and Exit](#10-back-key-and-exit)
+11. [FAQ](#11-faq)
+12. [Glossary](#12-glossary)
 
 ---
 
@@ -34,7 +35,7 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 1.2 Installation and Upgrade
 
-1. Download `GenePocket-2.5.2.apk` and tap to install;
+1. Download the latest `GenePocket-x.y.z.apk` from the releases page and tap to install;
 2. On first install you must allow "Install unknown apps" (the normal prompt for a self-signed APK);
 3. Installing over an existing version upgrades it, keeping your files and settings; downgrading requires uninstalling first;
 4. After that you can get new versions directly in the app under "Settings → Check for updates" (see 1.4).
@@ -114,7 +115,8 @@ GenePocket (Pocket Gene) is a plasmid and sequence tool for your phone: open `.g
 
 ### 3.4 Duplicate Names and Deduplication
 
-Importing a file with an existing name does not overwrite it; it automatically becomes `filename(2).gb`, `filename(3).gb`, and so on; to overwrite, use `⋮ → Save` on the sequence page.
+Importing a file whose name exists but whose content differs never overwrites it; the app renames it to `filename(2).gb`, `filename(3).gb`, and so on; to overwrite, use `⋮ → Save` on the sequence page.
+Importing the same file again (same name and identical sequence) no longer creates a copy: the existing entry is reused. After upgrading to 2.6.0, the first launch merges legacy duplicates with the same name and sequence, keeping only the newest record; the recent list is deduplicated the same way, so the same file no longer appears three times.
 If the file is already in `Download/GenePocket` when imported, its real path is registered directly with no extra copy; if the destination already has a file with the same name and identical content, that file is reused as well, with no redundant `(2)` copy.
 Entering the files page also scans `Download/GenePocket` automatically: **however many sequence files are on disk, that many rows appear in the files page** (including copies such as `filename (2).gb`); only contents are read and bound to the real path, without copying or rewriting disk files. Entries whose real path is already registered are skipped and never imported twice.
 After you delete a file in the system file manager, re-entering the files page (or bringing the app back to the foreground) automatically removes the corresponding record, keeping the list exactly consistent with the disk.
@@ -438,7 +440,111 @@ Privacy: sequences are uploaded to pLannotate's third-party servers, so do not u
 
 ---
 
-## 7. Settings
+## 7. AI Assistant
+
+The assistant connects your phone directly to the model service you configure. Requests never pass through a relay server and the API key stays on this device; what gets attached is decided by you each time you send.
+
+### 7.1 Entry and Layout
+
+| Element | Position | Notes |
+|---|---|---|
+| Floating robot | Bottom right, available on the main pages | Tap to open the panel; long-press to hide |
+| Hidden handle | Right screen edge | Rounded handle, draggable vertically, same height as the robot; auto-hides after 60 seconds, tap to bring it back |
+| Model chip | Below the "AI Assistant" title, blue outline | Opens the model & parameter sheet: provider → model → thinking effort → context size |
+| Chat history | History icon next to the title | Expands inline below the title; switch, rename or delete conversations |
+| Share | Share icon at top right | Export Markdown / plain text, or open the system share sheet |
+| Attachments | "+" left of the input | Attach the current sequence, primer library, universal primers, enzymes, amino acids, an image or a text file |
+| Status row | Above the input | "Thinking" and "Context" are read-only status; "Web search" is a toggle (Zhipu only for now) |
+
+### 7.2 Configuring a Provider (Settings → AI Assistant → AI assistant settings)
+
+1. Tap "Add provider" and pick a preset (Zhipu / DeepSeek / Moonshot / DashScope / SiliconFlow / OpenAI); the Base URL is filled in for you. For a self-hosted or relay gateway, type it yourself.
+2. Enter the API key.
+3. Enter the model name, or tap "Fetch" to read the models available to that key.
+4. Tap "Add & activate". A lightweight request is sent first; the provider is saved and enabled only when it passes.
+
+The Base URL only needs the version path (usually `/v1`, `/api/paas/v4` for Zhipu); the app appends `/chat/completions`. Several providers can be stored at once: tap "Use" to switch, "Disable" to remove the floating entry, or delete to remove the provider and its key.
+
+| Provider | Base URL | Common models | Where to get a key | Billing notes |
+|---|---|---|---|---|
+| Zhipu GLM | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.5-flash`, `glm-5.3-flash`, `glm-5.3-flashx` | bigmodel.cn → API Keys | New accounts get free resource packs (see "Resource packs"); free models produce no charges |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-chat`, `deepseek-reasoner` | platform.deepseek.com → API keys | Top up first; billed per token |
+| Moonshot Kimi | `https://api.moonshot.cn/v1` | `kimi-k2-0905-preview` and others | platform.moonshot.cn → API Key | Billed per token, see their console |
+| DashScope (Qwen) | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus`, `qwen3-max` | Bailian console → API-KEY | Free quota, then per token |
+| SiliconFlow | `https://api.siliconflow.cn/v1` | `deepseek-ai/DeepSeek-V3`, `Qwen/Qwen3-235B-A22B`, ... | cloud.siliconflow.cn → API key | Sign-up quota, then per token |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4.1-mini`, `gpt-5-mini` | platform.openai.com → API keys | Credit card required |
+| Self-hosted / relay | Any OpenAI-compatible URL | Defined by the gateway | Defined by the gateway | Depends on the gateway; only counted when it returns `usage` |
+
+> Model IDs change over time and the field accepts free text; use "Fetch" when unsure.
+
+### 7.3 Model, Thinking Effort and Context
+
+- **Thinking effort**: off / light / high / extra high. Parameters are adapted per vendor — `thinking` for Zhipu, DeepSeek and Moonshot; `enable_thinking` for DashScope and SiliconFlow; `reasoning_effort` for OpenAI; nothing for unknown gateways, which avoids 400 errors.
+- **Reasoning models** (Zhipu glm-5 family, OpenAI o-series / gpt-5 family) always think on the server. Choosing "off" has no effect and the sheet says so; picking "light" does not reduce their reasoning much either.
+- **Output cap**: reasoning and answer share one budget, used to stop runaway thinking. Zhipu 16384 (thinking off) / 32768 (thinking on); DeepSeek, Moonshot, DashScope, SiliconFlow and compatible gateways 8192; not sent to OpenAI.
+- **Context size**: Standard = last 10 messages and the first 12,000 characters of the current file; Larger = 24 messages and 40,000 characters. It only changes what is sent, never the file itself.
+- **Web search**: currently Zhipu only (`web_search`); other providers are marked unavailable.
+
+### 7.4 Two Data Modes
+
+| Mode | Behaviour | Best for |
+|---|---|---|
+| A Attach data | No tools. The first message attaches the current file (first 12,000 / 40,000 characters) plus whatever you pick | A focused question answered in one go |
+| B Read with permission | The model reads on demand through read-only tools: file list, sequence range (up to 8000 bp per call), annotations, primers, restriction sites | Reading across files, or not wanting to send a whole sequence |
+
+Every tool in mode B is read-only: it cannot modify, delete or write any file, and it never touches your gallery, contacts or other apps. Out-of-range reads tell the model to narrow the request.
+
+### 7.5 Attachments and Images
+
+| Attachment | Content | Limit |
+|---|---|---|
+| Current sequence | Name, length, topology and sequence | 16,000 characters |
+| Primer library | Name + sequence, up to 300 entries | 16,000 characters |
+| Universal primers | Up to 200 entries per library | 16,000 characters |
+| Enzyme library | Name: recognition site, up to 500 enzymes | 20,000 characters |
+| Amino-acid table | One-letter / three-letter / name / codons | 12,000 characters |
+| Image | Picked through the system picker, sent inline as base64 | Keep each image ≤ 5 MB |
+| Text file | Read as plain text | Truncated with a note when too long |
+
+- Images are sent only with that request and never written to disk; the conversation keeps just the file-name label.
+- The enzyme library and amino-acid table are things the model already knows; skip them unless needed, it saves a lot of input tokens.
+
+### 7.6 Conversations, Export and Backup
+
+- Written in real time to the app-private directory `Android/data/cn.genepocket.app/files/ai-chat/`, with a second copy under `Download/GenePocket/AI chat/` whenever the app goes to the background.
+- Uninstalling keeps the backup: on the next install it is restored and moved back to private storage. Only deleting a conversation inside the app really deletes it, and both copies are updated.
+- The share button exports `.md` or `.txt` including the answer, the reasoning, attachment labels and tool reads, with the title and time in the file name.
+
+### 7.7 Token Usage (Settings → AI Assistant → Token usage)
+
+| Section | Content |
+|---|---|
+| Totals | Total tokens, request count, input / output / reasoning tokens, today |
+| By provider / model | One row per model with the total, then count, input / output / reasoning and last use, sorted by consumption |
+| Recent requests | Last 30: time, model, tokens plus provider, host, thinking effort, context size, A/B mode, steps and elapsed time |
+
+- Failed requests are counted too, as long as the provider reported `usage` — those tokens were already billed.
+- Only requests made after installation are recorded; past conversations are not imported. Nothing is recorded when a gateway returns no `usage`.
+- "Clear" resets the statistics only, never the conversations.
+
+### 7.8 Billing, Saving Tokens and Troubleshooting
+
+**What the vendor site shows**: the Zhipu console only offers the remaining balance in "Resource packs" and paid lines in "Billing"; it has **no per-request token detail**, and free models produce no billing lines at all. Use the in-app "Token usage" for per-request numbers.
+
+**Saving tokens**: prefer non-reasoning models (`glm-4.5-flash`, `deepseek-chat`) for everyday questions — reasoning tokens are billed as output; skip the enzyme library and amino-acid table; start a new conversation when a chat gets long; crop images before sending.
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| Request times out after tens of thousands of reasoning tokens | A reasoning model thinking for a long time without producing an answer | Switch to a non-reasoning model or split the question |
+| Thinking never stops | Same as above with an open-ended question | Requests with reasoning but no answer stop automatically after 2 minutes; switch models if it keeps happening |
+| Still thinking with thinking turned off | The model forces reasoning on the server | Use `glm-4.5-flash`, `deepseek-chat`, etc. |
+| Insufficient balance / 429 | Resource pack exhausted or rate limited | Top up, switch to a free model, retry later |
+| Image request fails | Image exceeds the provider limit | Compress it below 5 MB |
+| A failed bubble still shows reasoning and tokens | Expected: content and usage before the failure are kept | Read the bubble to see how far it got and what it cost |
+
+---
+
+## 8. Settings
 
 | Group | Item | Description |
 |---|---|---|
@@ -449,6 +555,8 @@ Privacy: sequences are uploaded to pLannotate's third-party servers, so do not u
 | | Tm calculation parameters | Primer concentration, Na⁺, Mg²⁺, dNTP, restorable to defaults (default 0.25 µM / 50 mM / 0 / 0, SantaLucia 1998) |
 | Molecular Biology | Primer library | Automatically collects primers from all sequences on the files page, deduplicated by "name + sequence" and keeping the earliest creation date; shows index, name, sequence, length, creation date and source sequence (stacked across files); the library is read-only, and names and sequences update automatically with the files; tapping "View position" or the source file jumps to the sequence view and selects that primer, with a picker when there are multiple files / multiple sites; can export to Excel or FASTA; "Auto-annotate" in the primer table skips sequences that have already been annotated; supports sorting by name / modified time (ascending or descending) |
 | | Universal primer library | Imports a sequencing company's universal primer Excel (multiple libraries and custom library names are supported, and worksheets containing sequences are detected automatically); "Universal primer" annotations in the primer table carry a "Universal" marker and are only viewable inside the app, never written into GenBank; identical sequences across libraries have their sources merged, name conflicts are resolved by the user, and details let you switch which source is shown; universal primers can only be edited in the universal primer library, and renaming / deleting syncs the annotations in all files; sequences already present in the primer library count as annotated; supports sorting by name / modified time (ascending or descending) |
+| AI Assistant | AI assistant settings | Add / edit / delete providers (name, Base URL, API key, model), fetch the model list and activate after validation; keep several providers and switch or disable them |
+| | Token usage | Totals for tokens, request count, input / output / reasoning tokens and today's usage; grouped by provider and model; the last 30 requests with model, parameters, time and cost; failed requests included; clearing resets statistics only |
 | Enzyme Library | Enzyme library data management | Data source, check for updates, restore built-in; in enzyme details you can tap the star to mark a favorite enzyme (the list shows a star, and defaults can be restored); type IIS enzymes also have a "Golden Gate" toggle on the same title row to mark / unmark them; the search box and enzyme pool / preset filter bar stick to the top so they stay available while scrolling the enzyme list (effective only on this page, without changing map or sequence settings); enzymes can be "archived and hidden", after which they no longer appear in the enzyme picker / restriction analysis lists and can be unarchived at any time; manuals are named by "enzyme + supplier + product form" (such as `EcoRI-Yugong Biotech-LightNing-Manual.pdf`); "PDF import" under "Import content" automatically scans `Android/data/cn.genepocket.app/files` (including the manuals directory), and you can pick a file manually when no match is found |
 | | Downloaded manuals | Collects all downloaded / imported manuals, searchable by enzyme name, file name, supplier and specification; supports viewing, single deletion and batch deletion (which also cleans up the local files) |
 | Files | Default open method | Jumps to system settings so `.gb` / `.fasta` / `.dna` open with GenePocket |
@@ -463,7 +571,7 @@ Privacy: sequences are uploaded to pLannotate's third-party servers, so do not u
 
 ---
 
-## 8. Export and Sharing
+## 9. Export and Sharing
 
 Export items in the sequence page `⋮`:
 
@@ -487,7 +595,7 @@ Export items in the sequence page `⋮`:
 
 ---
 
-## 9. Back Key and Exit
+## 10. Back Key and Exit
 
 - **Back key priority**: overlays / in-page dialogs (including the usage guide, bottom sheets and menus) / search / secondary pages / selection → closed layer by layer; only when none of these applies is it considered "on the main page".
 - For example, pressing back in "Settings → Usage guide" only returns to the Settings page; when a dialog is open, pressing back only closes the dialog.
@@ -502,7 +610,7 @@ Export items in the sequence page `⋮`:
 
 ---
 
-## 10. FAQ
+## 11. FAQ
 
 **Q1: Installation reports "There was a problem parsing the package" / "App not installed".**
 A: This is usually an incomplete download or a system older than Android 8.0. Download again; check the system version; if a build with the same package name but a different signature was installed before, uninstall the old version first.
@@ -529,7 +637,7 @@ A: Use multi-line mode; turn off amino acid translation and the four-color bases
 A: Candidates are filtered strictly by the three settings of length / Tm / GC% (even extreme settings such as 100% GC are supported). First tap "Relax" to automatically relax in the order Tm → GC → length → product; if there are still no results, check whether the product length exceeds the target sequence or the target sequence is too short (it must at least fit two primers).
 
 **Q9: Do I need a network connection? Are sequences uploaded?**
-A: Core features work fully offline, need no network, and never upload sequences. Parsing, calculation and alignment are all done locally; only when you actively share does it go through the system share sheet. The only network action is "Check for updates": one automatic query each time you enter the app, or a manual query in Settings, which only reads version information from the public GitHub API (falling back to jsDelivr when it fails) and sends no local data. Without a network, the automatic check is skipped silently and does not affect use.
+A: Core features work fully offline, need no network, and never upload sequences. Parsing, calculation and alignment are all done locally; only when you actively share does it go through the system share sheet. There are only two network actions: "Check for updates", one automatic query each time you enter the app (or a manual query in Settings), which only reads version information from the public GitHub API (falling back to jsDelivr when it fails) and sends no local data; and the **AI assistant** you configure yourself, which only sends the current message content to the provider you chose, and only when you send it. Without a network, the automatic check is skipped silently and does not affect use.
 
 **Q10: Can it design sgRNA / simulate cloning / show AB1 chromatograms?**
 A: Sequencing alignment supports .ab1 / .abi chromatograms; for cloning simulation, CRISPR and NGS please use professional desktop software.
@@ -537,9 +645,15 @@ A: Sequencing alignment supports .ab1 / .abi chromatograms; for cloning simulati
 **Q11: Will updating, killing the app from recents or system cache cleaning lose calculator records?**
 A: No. Saved calculator reactions, selections and calculation records live in the persistent directory `Android/data/cn.genepocket.app/files/` and are only deleted when the app is uninstalled or its data is cleared; data left in `cache/` by versions before 2.4.6 is migrated automatically on first launch. App updates, swiping the app away from recents and system cache cleaning do not affect them.
 
+**Q12: Where can I see how many tokens the AI used, and why is the vendor site always zero?**
+A: In the app: Settings → AI Assistant → Token usage, which lists the time, model, parameters and input / output / reasoning tokens of every request. Vendor consoles only expose the remaining resource-pack balance and paid billing lines, with no per-request detail; free models never produce billing lines, which is why the site shows zero. Only requests made after installation are counted.
+
+**Q13: I turned thinking off, but the model still thinks. Why?**
+A: You are probably on a model that forces reasoning on the server (Zhipu glm-5 family, OpenAI o-series / gpt-5 family). The switch cannot override it and the sheet says so when you pick "off". Use a non-reasoning model such as `glm-4.5-flash` or `deepseek-chat` if you want no reasoning at all.
+
 ---
 
-## 11. Glossary
+## 12. Glossary
 
 | Term | Meaning |
 |---|---|
