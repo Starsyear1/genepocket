@@ -503,6 +503,72 @@ function countEdgeBases(seq: string, base: string, fromStart: boolean): number {
   return count === seq.length ? 0 : count;
 }
 
+/** 完全匹配时的定位结果 */
+interface ExactHit {
+  /** 参考上的 0-based 起点（环状可能 ≥ 参考长度） */
+  start0: number;
+  strand: Strand;
+}
+
+/** 在参考（环状已补尾）里找整条读段；找不到返回 null */
+function findExactHit(
+  refScan: string,
+  refLength: number,
+  query: string,
+  alphabet: AlignAlphabet,
+  allowReverse: boolean,
+): ExactHit | null {
+  if (query.length > refScan.length) {
+    return null;
+  }
+  const at = refScan.indexOf(query);
+  if (at >= 0) {
+    return { start0: at, strand: 1 };
+  }
+  if (alphabet === 'dna' && allowReverse) {
+    const rc = reverseComplement(query);
+    if (rc !== query) {
+      const rcAt = refScan.indexOf(rc);
+      if (rcAt >= 0) {
+        return { start0: rcAt, strand: -1 };
+      }
+    }
+  }
+  return null;
+}
+
+/** 100% 匹配时的结果（无 diffs，单个 M 操作） */
+function exactResult(
+  refLength: number,
+  start0: number,
+  length: number,
+  strand: Strand,
+  clippedStart: number,
+  clippedEnd: number,
+  t0: number,
+): AlignResult {
+  const start = start0;
+  const endRaw = start0 + length;
+  return {
+    strand,
+    refRange: { start, end: endRaw },
+    queryRange: { start: 0, end: length },
+    identity: 100,
+    matchCount: length,
+    mismatchCount: 0,
+    insertionCount: 0,
+    deletionCount: 0,
+    alignedLength: length,
+    cigar: [{ kind: 'M', length }],
+    diffs: [],
+    diagonal: start0,
+    seedVotes: 0,
+    elapsedMs: nowMs() - t0,
+    clippedStart,
+    clippedEnd,
+  };
+}
+
 /**
  * 一条读段 vs 参考。找不到满足阈值的最佳匹配区段时返回 null（UI 显示「未找到匹配区段」）。
  */
@@ -540,9 +606,26 @@ export function alignPair(
     return null;
   }
 
+  /**
+   * 快速通道：整条读段（或整条序列）完整落在参考里时直接给 100%，
+   * 跳过种子与 DP。10 kb 级别的 consensus 与参考相同时，DP 在手机上要十几秒，
+   * 这一步能把它降到毫秒级；有差异时仍走完整算法。
+   */
   // 环状参考补尾巴，否则跨原点读段会被判「无匹配」
   const padLen = effectiveTopo === 'circular' ? Math.min(m + opts.k, n) : 0;
   const refScan = padLen > 0 ? ref + ref.slice(0, padLen) : ref;
+
+  if (m >= opts.k) {
+    // 快速通道只处理「足够长、无软剪切」的整条匹配；短读段仍交给完整算法做阈值判定
+    const minAligned = Math.max(opts.k * 2, opts.minAlignedLength);
+    if (clippedStart === 0 && clippedEnd === 0 && m >= minAligned) {
+      const hit = findExactHit(refScan, n, query0, alphabet, opts.tryReverseComplement);
+      if (hit !== null) {
+        return exactResult(n, hit.start0, m, hit.strand, clippedStart, clippedEnd, t0);
+      }
+    }
+  }
+
   const refCode = encodeSequence(refScan, alphabet);
   const minIdPct = opts.minIdentity <= 1 ? opts.minIdentity * 100 : opts.minIdentity;
 

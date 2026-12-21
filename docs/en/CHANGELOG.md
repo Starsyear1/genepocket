@@ -7,6 +7,15 @@
 
 ---
 
+## 2.6.6
+
+### Files and Alignment
+
+- Sequencing reads, alignment files and multiple-sequence-alignment inputs can now be picked as a `.zip` archive directly: entries such as `.ab1` / `.abi` / `.fasta` / `.fa` / `.fna` / `.txt` / `.gb` inside the archive are read automatically, while directories, `__MACOSX` and `._` resource-fork files are skipped, so nothing has to be unzipped on the phone first.
+- Multiple sequence alignment adds "read template from file": the first sequence of a FASTA file or a zip entry can serve as the reference template, alongside the existing paste-a-template option.
+- Reads that match the reference exactly now take a fast path (a k-mer hit locates the read without running the banded DP): a 10 kb consensus self-alignment drops from about 4.6 s to under 200 ms in desktop measurements, so long sequences no longer look frozen.
+- Multiple-alignment results refresh one by one, so the interface stays responsive while long sequences are aligned and each finished row appears immediately.
+
 ## 2.6.5
 
 ### AI Assistant

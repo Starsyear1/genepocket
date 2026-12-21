@@ -20,6 +20,7 @@ import { useMemo, useRef, useState } from 'react';
 import { alignPair, type AlignAlphabet } from '../../core/align';
 import { formatBase, formatRange, groupThousands } from '../../core/format';
 import { parseFastaRecords, type FastaRecordRaw } from '../../io/fasta';
+import { entryText, FASTA_FILE, isZipName, readZip } from '../../core/zipRead';
 import { gpT } from '../../i18n/gp';
 import { useMultiAlignHistoryStore } from '../../store/multiAlignHistoryStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
@@ -78,6 +79,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
   const inputRef = useRef<HTMLInputElement>(null);
+  const templateInputRef = useRef<HTMLInputElement>(null);
   const [records, setRecords] = useState<MultiRecord[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -140,9 +142,70 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     if (file === undefined) {
       return;
     }
+    // 压缩包：直接读包内的 FASTA，不需要用户先解压
+    if (isZipName(file.name)) {
+      const entries = readZip(new Uint8Array(await file.arrayBuffer()));
+      if (entries === null) {
+        props.onToast(gpT('gp.multi.zipFailed', '压缩包读取失败', 'Could not read the archive'));
+        return;
+      }
+      const raws: FastaRecordRaw[] = [];
+      for (const entry of entries) {
+        if (!FASTA_FILE.test(entry.name)) {
+          continue;
+        }
+        const baseName = entry.name.split('/').pop() ?? entry.name;
+        const parsed = parseFastaRecords(entryText(entry));
+        if (parsed.length === 0) {
+          continue;
+        }
+        if (parsed.length === 1) {
+          raws.push({ ...parsed[0], name: parsed[0].name || baseName });
+        } else {
+          raws.push(...parsed);
+        }
+      }
+      addRecords(raws);
+      if (inputRef.current !== null) {
+        inputRef.current.value = '';
+      }
+      return;
+    }
     addRecords(parseFastaRecords(await file.text()));
     if (inputRef.current !== null) {
       inputRef.current.value = '';
+    }
+  };
+
+  /** 没有打开文件时，也可以直接选一个 FASTA / 压缩包当模板 */
+  const handleTemplateFile = async (files: FileList | null): Promise<void> => {
+    const file = files?.[0];
+    if (file === undefined) {
+      return;
+    }
+    let text = '';
+    let label = file.name;
+    if (isZipName(file.name)) {
+      const entries = readZip(new Uint8Array(await file.arrayBuffer()));
+      const first = entries?.find((entry) => FASTA_FILE.test(entry.name));
+      if (first !== undefined) {
+        text = entryText(first);
+        label = first.name.split('/').pop() ?? first.name;
+      }
+    } else {
+      text = await file.text();
+    }
+    const record = parseFastaRecords(text)[0];
+    if (record === undefined || record.sequence === '') {
+      props.onToast(gpT('gp.multi.templateReadFailed', '没有读到模板序列', 'No template sequence found'));
+      return;
+    }
+    setCustomTemplate(record.sequence.toUpperCase());
+    setTemplateMode('custom');
+    setRecords((current) => current.map((item) => ({ ...item, result: null, error: undefined })));
+    props.onToast(gpT('gp.multi.templateLoaded', `已载入模板：${label}`, `Template loaded: ${label}`));
+    if (templateInputRef.current !== null) {
+      templateInputRef.current.value = '';
     }
   };
 
@@ -171,10 +234,13 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     }
     setRunning(true);
     await new Promise((resolve) => setTimeout(resolve, 30));
-    const next = records.map((record) => {
+    const next: MultiRecord[] = [];
+    for (let index = 0; index < records.length; index += 1) {
+      const record = records[index];
       const recordAlphabet = kindMode === 'auto' ? detectAlphabet(record.sequence) : kindMode;
+      let updated: MultiRecord;
       if (recordAlphabet !== templateAlphabet) {
-        return {
+        updated = {
           ...record,
           result: null,
           error: gpT(
@@ -183,24 +249,36 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             `Type mismatch: template is ${templateAlphabet === 'protein' ? 'protein' : 'nucleic acid'}`,
           ),
         };
+      } else {
+        try {
+          const result = alignPair(templateSequence, record.sequence, effectiveTopology, {
+            alphabet: templateAlphabet,
+          });
+          updated = {
+            ...record,
+            result,
+            error:
+              result === null
+                ? gpT('gp.multi.noMatch', '未找到匹配', 'No match')
+                : undefined,
+          };
+        } catch (error) {
+          console.error('[gp:multi-align] failed', error);
+          updated = {
+            ...record,
+            result: null,
+            error: gpT('gp.multi.error', '比对失败', 'Alignment failed'),
+          };
+        }
       }
-      try {
-        const result = alignPair(templateSequence, record.sequence, effectiveTopology, {
-          alphabet: templateAlphabet,
-        });
-        return {
-          ...record,
-          result,
-          error:
-            result === null
-              ? gpT('gp.multi.noMatch', '未找到匹配', 'No match')
-              : undefined,
-        };
-      } catch (error) {
-        console.error('[gp:multi-align] failed', error);
-        return { ...record, result: null, error: gpT('gp.multi.error', '比对失败', 'Alignment failed') };
+      next.push(updated);
+      // 逐条刷新，长序列（几 kb 以上）时界面不会一直卡在「比对中」没有任何反馈
+      if (records.length > 1) {
+        setRecords([...next]);
+        setSelectedId(updated.id);
       }
-    });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     setRecords(next);
     setSelectedId(next.find((record) => record.result !== null)?.id ?? next[0]?.id ?? null);
     // 一次比对存成一条历史记录，里面包含本次导入的全部序列
@@ -261,6 +339,14 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
               {gpT('gp.multi.templateCustom', '自定义序列', 'Custom sequence')}
             </ToggleButton>
           </ToggleButtonGroup>
+          <Button
+            size="small"
+            variant="text"
+            onClick={() => templateInputRef.current?.click()}
+            sx={{ px: 0.5, fontSize: 11.5, minWidth: 0 }}
+          >
+            {gpT('gp.multi.templateFromFile', '从文件读模板（支持 zip）', 'Load template from file (zip ok)')}
+          </Button>
           <Typography sx={{ fontSize: 15, fontWeight: 700 }} noWrap>
             {templateName}
           </Typography>
@@ -358,10 +444,19 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <input
             ref={inputRef}
             type="file"
-            accept=".fasta,.fa,.fna,.fas,.txt,text/plain,chemical/seq-na-fasta"
+            accept=".fasta,.fa,.fna,.fas,.txt,.zip,text/plain,application/zip,chemical/seq-na-fasta"
             hidden
             onChange={(event) => {
               void handleFile(event.target.files);
+            }}
+          />
+          <input
+            ref={templateInputRef}
+            type="file"
+            accept=".fasta,.fa,.fna,.fas,.txt,.zip,application/zip"
+            hidden
+            onChange={(event) => {
+              void handleTemplateFile(event.target.files);
             }}
           />
         </Box>

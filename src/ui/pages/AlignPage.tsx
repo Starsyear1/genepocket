@@ -21,6 +21,7 @@ import { parseAb1 } from '../../core/ab1';
 import { alignPair } from '../../core/align';
 import { formatLength, formatRange } from '../../core/format';
 import { parseFastaRecords } from '../../io/fasta';
+import { ALIGN_FILE, isZipName, readZip } from '../../core/zipRead';
 import { SUPPORTED_EXTENSIONS } from '../../io/naming';
 import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
@@ -50,10 +51,12 @@ const SEQ_ACCEPT = [
   '.ab1',
   '.abi',
   '.txt',
+  '.zip',
   'text/plain',
   'chemical/seq-na-fasta',
   'text/x-fasta',
   'application/x-fasta',
+  'application/zip',
   'application/octet-stream',
 ].join(',');
 
@@ -174,15 +177,16 @@ export function AlignPage(): JSX.Element {
     }
     const added: ReadItem[] = [];
     let failed = 0;
-    for (const file of Array.from(files)) {
-      const buffer = await file.arrayBuffer();
-      const head = new TextDecoder().decode(buffer.slice(0, 4));
-      if (head === 'ABIF' || /\.ab[1i]$/i.test(file.name)) {
+
+    /** 单个文件（或压缩包内的单个条目）转成读段 */
+    const addBuffer = (name: string, buffer: ArrayBuffer): void => {
+      const head = new TextDecoder().decode(new Uint8Array(buffer.slice(0, 4)));
+      if (head === 'ABIF' || /\.ab[1i]$/i.test(name)) {
         try {
           const trace = parseAb1(buffer);
           added.push({
             id: nextReadId(),
-            fileName: file.name,
+            fileName: name,
             sequence: trace.bases.toUpperCase(),
             trace,
             result: null,
@@ -192,24 +196,45 @@ export function AlignPage(): JSX.Element {
           console.error('[gp:align] AB1 parse failed', error);
           failed += 1;
         }
-        continue;
+        return;
       }
       const records = parseFastaRecords(new TextDecoder().decode(buffer));
       if (records.length === 0) {
         failed += 1;
-        continue;
+        return;
       }
       records.forEach((record, index) => {
         added.push({
           id: nextReadId(),
-          fileName:
-            records.length > 1 ? `${file.name} · ${record.name || index + 1}` : file.name,
+          fileName: records.length > 1 ? `${name} · ${record.name || index + 1}` : name,
           sequence: record.sequence.toUpperCase(),
           trace: null,
           result: null,
           status: 'idle',
         });
       });
+    };
+
+    for (const file of Array.from(files)) {
+      const buffer = await file.arrayBuffer();
+      // 压缩包：直接读包内的 ab1 / abi / fasta，不需要先解压
+      if (isZipName(file.name)) {
+        const entries = readZip(new Uint8Array(buffer));
+        if (entries === null) {
+          failed += 1;
+          continue;
+        }
+        for (const entry of entries) {
+          if (!ALIGN_FILE.test(entry.name)) {
+            continue;
+          }
+          const baseName = entry.name.split('/').pop() ?? entry.name;
+          const copy = new Uint8Array(entry.data);
+          addBuffer(baseName, copy.buffer as ArrayBuffer);
+        }
+        continue;
+      }
+      addBuffer(file.name, buffer);
     }
     if (inputRef.current !== null) {
       inputRef.current.value = '';
