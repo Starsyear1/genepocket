@@ -401,7 +401,7 @@ Privacy: sequences are uploaded to pLannotate's third-party servers, so do not u
 
 1. Tools Page → "Sequencing Alignment". The template defaults to the current file; use "Pick from recent files" or "Choose template file" to switch, and all reads are recalculated automatically.
 2. "Choose sequencing files" supports multi-select of `.fasta / .fa / .fna / .fas / .txt / .ab1 / .abi`, and also `.zip`: the app reads ab1 / abi / fasta entries inside the archive, no manual unzip needed. Multiple records in one FASTA become separate reads.
-3. Reads are aligned automatically after import; tap "Start alignment" to recalculate everything. The read list shows file name, length, AB1 badge and identity. A read identical to the template returns 100% immediately without the full DP, so 10 kb sequences come back at once.
+3. After picking files an "Aligning…" state appears immediately: the import button and the bottom primary button both spin, and results show only when alignment finishes; switching templates re-aligns the same way. The read list shows file name, length, AB1 badge and identity. A read identical to the template returns 100% immediately without the full DP, so 10 kb sequences come back at once.
 4. Results are stacked vertically: template track (mismatch / insertion / deletion coloring) → variant marker track (`×` mismatch, `+` insertion, `−` deletion) → AB1 chromatogram track (A green / T red / G amber / C blue) → read track → quality / difference bar; the top marks reference coordinates every 50 bp.
 5. Drag horizontally to browse; the left track names stay fixed. Use `−` / `+` at the top right to zoom (60%–260%).
 6. The summary shows identity, mismatch / insertion / deletion counts, covered range and strand; when the template is the current file you can "Locate in map".
@@ -411,11 +411,11 @@ Privacy: sequences are uploaded to pLannotate's third-party servers, so do not u
 ### 6.9 Multiple Sequence Alignment
 
 1. Tools Page → "Multiple Sequence Alignment". The template can be the current file, or a "Custom sequence" pasted as FASTA with a title line; with no file open you can also tap "Load template from file" and pick a FASTA or zip.
-2. Import multiple FASTA sequences at once (up to 24); `.zip` is accepted directly (FASTA / txt inside are read automatically), and sequences can also be pasted; each sequence is aligned to the template, never to each other.
+2. Import multiple FASTA sequences at once (up to 24); `.zip` is accepted directly (FASTA / txt inside are read automatically), and sequences can also be pasted; alignment starts right after import, and "Align all to template" re-runs it with a spinning "Aligning…" button. Each sequence is aligned to the template, never to each other.
 3. Nucleic acid / protein is detected automatically, and short peptides can be set manually. Nucleic templates check both strands and keep the better hit; proteins are scored with BLOSUM62. Nucleic and protein sequences cannot be mixed, and a clear message is shown when types differ.
 4. The result list shows identity, strand, covered range and mismatch / insertion / deletion counts; open an entry for the side-by-side view, where each difference shows ±30 bp of template / symbols / read.
 5. Sequences identical to the template (for example a sequencing consensus against its reference) are scored 100% without running the full DP; with several sequences each result appears as soon as it is ready, so long sequences no longer freeze the page.
-6. Switching the template clears old results and recalculates; all sequences in the run are saved as one history record, reopenable or deletable from the top right.
+6. Switching the template or using "Load template from file" clears old results and re-runs automatically (with the same "Aligning…" state); all sequences in the run are saved as one history record, reopenable or deletable from the top right.
 
 ### 6.10 ORF Prediction
 

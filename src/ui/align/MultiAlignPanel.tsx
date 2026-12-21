@@ -10,6 +10,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
 import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -25,7 +26,7 @@ import { gpT } from '../../i18n/gp';
 import { useMultiAlignHistoryStore } from '../../store/multiAlignHistoryStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
-import type { AlignResult, SequenceDoc } from '../../types';
+import type { AlignResult, SequenceDoc, Topology } from '../../types';
 import { projectAlignment, sliceAlignWindow } from './alignProjection';
 
 const WINDOW = 30;
@@ -122,10 +123,10 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     });
   }, [templateSequence, selected]);
 
-  const addRecords = (raws: readonly FastaRecordRaw[]): void => {
+  const addRecords = (raws: readonly FastaRecordRaw[]): MultiRecord[] | null => {
     if (raws.length === 0) {
       props.onToast(gpT('gp.multi.empty', '没有读到序列', 'No sequence found'));
-      return;
+      return null;
     }
     const incoming = raws.slice(0, MAX_RECORDS).map((raw, index) => recordFromRaw(raw, index));
     setRecords(incoming);
@@ -135,6 +136,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
         gpT('gp.multi.limit', `一次最多比对 ${MAX_RECORDS} 条，已取前 ${MAX_RECORDS} 条`, `Up to ${MAX_RECORDS} sequences; kept the first ${MAX_RECORDS}`),
       );
     }
+    return incoming;
   };
 
   const handleFile = async (files: FileList | null): Promise<void> => {
@@ -165,15 +167,22 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           raws.push(...parsed);
         }
       }
-      addRecords(raws);
+      const addedRecords = addRecords(raws);
       if (inputRef.current !== null) {
         inputRef.current.value = '';
       }
+      if (addedRecords !== null) {
+        // 选完文件立即比对，先亮「比对中…」再算
+        void runAll(addedRecords);
+      }
       return;
     }
-    addRecords(parseFastaRecords(await file.text()));
+    const addedRecords = addRecords(parseFastaRecords(await file.text()));
     if (inputRef.current !== null) {
       inputRef.current.value = '';
+    }
+    if (addedRecords !== null) {
+      void runAll(addedRecords);
     }
   };
 
@@ -200,12 +209,22 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
       props.onToast(gpT('gp.multi.templateReadFailed', '没有读到模板序列', 'No template sequence found'));
       return;
     }
-    setCustomTemplate(record.sequence.toUpperCase());
+    const sequence = record.sequence.toUpperCase();
+    setCustomTemplate(sequence);
     setTemplateMode('custom');
     setRecords((current) => current.map((item) => ({ ...item, result: null, error: undefined })));
     props.onToast(gpT('gp.multi.templateLoaded', `已载入模板：${label}`, `Template loaded: ${label}`));
     if (templateInputRef.current !== null) {
       templateInputRef.current.value = '';
+    }
+    if (records.length > 0) {
+      // 换模板后立即重算，与导入文件时一致
+      void runAll(records, {
+        sequence,
+        alphabet: kindMode === 'auto' ? detectAlphabet(sequence) : kindMode,
+        topology: 'linear',
+        name: label,
+      });
     }
   };
 
@@ -223,9 +242,17 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     setPasteText('');
   };
 
-  const runAll = async (): Promise<void> => {
-    if (records.length === 0 || running || templateLength === 0) {
-      if (templateLength === 0) {
+  const runAll = async (
+    list?: readonly MultiRecord[],
+    override?: { sequence: string; alphabet: AlignAlphabet; topology: Topology; name: string },
+  ): Promise<void> => {
+    const items = list ?? records;
+    const sequence = override?.sequence ?? templateSequence;
+    const alphabet = override?.alphabet ?? templateAlphabet;
+    const topology = override?.topology ?? effectiveTopology;
+    const name = override?.name ?? templateName;
+    if (items.length === 0 || running || sequence.length === 0) {
+      if (sequence.length === 0) {
         props.onToast(
           gpT('gp.multi.needTemplate', '请先输入自定义模板序列', 'Enter a custom template first'),
         );
@@ -235,24 +262,24 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     setRunning(true);
     await new Promise((resolve) => setTimeout(resolve, 30));
     const next: MultiRecord[] = [];
-    for (let index = 0; index < records.length; index += 1) {
-      const record = records[index];
+    for (let index = 0; index < items.length; index += 1) {
+      const record = items[index];
       const recordAlphabet = kindMode === 'auto' ? detectAlphabet(record.sequence) : kindMode;
       let updated: MultiRecord;
-      if (recordAlphabet !== templateAlphabet) {
+      if (recordAlphabet !== alphabet) {
         updated = {
           ...record,
           result: null,
           error: gpT(
             'gp.multi.typeMismatch',
-            `类型不一致：模板为${templateAlphabet === 'protein' ? '蛋白' : '核酸'}`,
-            `Type mismatch: template is ${templateAlphabet === 'protein' ? 'protein' : 'nucleic acid'}`,
+            `类型不一致：模板为${alphabet === 'protein' ? '蛋白' : '核酸'}`,
+            `Type mismatch: template is ${alphabet === 'protein' ? 'protein' : 'nucleic acid'}`,
           ),
         };
       } else {
         try {
-          const result = alignPair(templateSequence, record.sequence, effectiveTopology, {
-            alphabet: templateAlphabet,
+          const result = alignPair(sequence, record.sequence, topology, {
+            alphabet,
           });
           updated = {
             ...record,
@@ -273,8 +300,8 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
       }
       next.push(updated);
       // 逐条刷新，长序列（几 kb 以上）时界面不会一直卡在「比对中」没有任何反馈
-      if (records.length > 1) {
-        setRecords([...next]);
+      if (items.length > 1) {
+        setRecords([...next, ...items.slice(next.length)]);
         setSelectedId(updated.id);
       }
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -283,10 +310,10 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
     setSelectedId(next.find((record) => record.result !== null)?.id ?? next[0]?.id ?? null);
     // 一次比对存成一条历史记录，里面包含本次导入的全部序列
     useMultiAlignHistoryStore.getState().add({
-      templateName,
-      templateSequence,
-      templateTopology: effectiveTopology,
-      alphabet: templateAlphabet,
+      templateName: name,
+      templateSequence: sequence,
+      templateTopology: topology,
+      alphabet,
       records: next.map((record) => ({
         name: record.name,
         sequence: record.sequence,
@@ -342,6 +369,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <Button
             size="small"
             variant="text"
+            disabled={running}
             onClick={() => templateInputRef.current?.click()}
             sx={{ px: 0.5, fontSize: 11.5, minWidth: 0 }}
           >
@@ -418,6 +446,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <Button
             size="small"
             variant="outlined"
+            disabled={running}
             startIcon={<UploadFileIcon fontSize="small" />}
             onClick={() => inputRef.current?.click()}
             sx={{ minHeight: 44 }}
@@ -427,6 +456,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <Button
             size="small"
             variant="outlined"
+            disabled={running}
             onClick={() => setPasteOpen((value) => !value)}
             sx={{ minHeight: 44 }}
           >
@@ -486,8 +516,8 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
             <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary, mt: 0.5, lineHeight: 1.55 }}>
               {gpT(
                 'gp.multi.noQueryHint',
-                '支持多记录 FASTA（核酸或蛋白）；导入后点“开始比对”，每条序列都会与当前模板单独比对。',
-                'Supports multi-record FASTA (DNA or protein). After import, run alignment; each sequence is aligned to the current template independently.',
+                '支持多记录 FASTA（核酸或蛋白）；导入后自动开始比对，每条序列都会与当前模板单独比对。',
+                'Supports multi-record FASTA (DNA or protein). Alignment starts right after import; each sequence is aligned to the current template independently.',
               )}
             </Typography>
           </Box>
@@ -675,6 +705,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           variant="contained"
           disabled={records.length === 0 || running || templateLength === 0}
           onClick={() => void runAll()}
+          startIcon={running ? <CircularProgress size={16} color="inherit" /> : undefined}
           sx={{ minHeight: 48 }}
         >
           {running

@@ -13,6 +13,7 @@ import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
+import CircularProgress from '@mui/material/CircularProgress';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -97,6 +98,8 @@ export function AlignPage(): JSX.Element {
   const inputRef = useRef<HTMLInputElement>(null);
   const [recentOpen, setRecentOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  /** 正在比对：按钮换成转圈 +「比对中…」，期间禁止重复触发 */
+  const [aligning, setAligning] = useState(false);
 
   // 会话与测序记录：按当前文件隔离，切换 Tab / 二级页后仍保留（含 AB1 峰图）
   const storeDocId = useAlignStore((state) => state.docId);
@@ -149,12 +152,30 @@ export function AlignPage(): JSX.Element {
     return projectAlignment(template.sequence, selectedRead.sequence, selectedRead.result);
   }, [template, selectedRead]);
 
-  const alignReads = (items: ReadItem[], source: TemplateSource): ReadItem[] => {
+  /** 逐条比对，每条之间让出主线程，长序列时「比对中…」不会一直转不动 */
+  const alignItems = async (items: ReadItem[], source: TemplateSource): Promise<ReadItem[]> => {
     useAlignStore.getState().rememberTemplate(source);
-    return items.map((item) => {
+    const aligned: ReadItem[] = [];
+    for (const item of items) {
       const result = alignOne(source, item.sequence);
-      return { ...item, result, status: result === null ? 'nomatch' : 'ok' } as ReadItem;
-    });
+      aligned.push({ ...item, result, status: result === null ? 'nomatch' : 'ok' } as ReadItem);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    return aligned;
+  };
+
+  /** 统一入口：先把「比对中…」画出来，再开始算 */
+  const runAlign = async (items: ReadItem[], source: TemplateSource): Promise<ReadItem[]> => {
+    if (items.length === 0) {
+      return items;
+    }
+    setAligning(true);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    try {
+      return await alignItems(items, source);
+    } finally {
+      setAligning(false);
+    }
   };
 
   /** 一次比对存成一条历史记录，里面包含本次参与比对的所有测序文件 */
@@ -240,8 +261,8 @@ export function AlignPage(): JSX.Element {
       inputRef.current.value = '';
     }
     if (added.length > 0) {
-      // 导入即算好结果；点「保存测序记录」再写入历史，避免每次导入都产生一条记录
-      const aligned = template === null ? added : alignReads(added, template);
+      // 导入后立即比对；先亮「比对中…」，算完再落结果
+      const aligned = template === null ? added : await runAlign(added, template);
       setReads((current) => [...current, ...aligned]);
       setSelectedId((current) => current ?? aligned[0]?.id ?? null);
     }
@@ -257,20 +278,19 @@ export function AlignPage(): JSX.Element {
   };
 
   /** 比对在导入时已完成；这里只把当前结果保存成一条测序记录 */
-  const saveRecord = (): void => {
-    if (template === null || reads.length === 0) {
+  const saveRecord = async (): Promise<void> => {
+    if (template === null || reads.length === 0 || aligning) {
       return;
     }
     const source = template;
-    const aligned = reads.map((item) =>
-      item.result === null
-        ? (() => {
-            const result = alignOne(source, item.sequence);
-            return { ...item, result, status: result === null ? 'nomatch' : 'ok' } as ReadItem;
-          })()
-        : item,
-    );
-    setReads(aligned);
+    const missing = reads.filter((item) => item.result === null);
+    let aligned = reads;
+    if (missing.length > 0) {
+      const fixed = await runAlign(missing, source);
+      const byId = new Map(fixed.map((item) => [item.id, item]));
+      aligned = reads.map((item) => byId.get(item.id) ?? item);
+      setReads(aligned);
+    }
     recordHistory(aligned, source);
     showToast({
       message: gpT('gp.align.recordSaved', '已保存测序记录', 'Sequencing record saved'),
@@ -288,7 +308,7 @@ export function AlignPage(): JSX.Element {
 
   const chooseRecentTemplate = (docId: string): void => {
     const entry = recent.find((item) => item.docId === docId);
-    void readSequenceOf(docId).then((result) => {
+    void readSequenceOf(docId).then(async (result) => {
       if (result === null) {
         showToast({ message: t('err.file.notFound') });
         return;
@@ -299,14 +319,14 @@ export function AlignPage(): JSX.Element {
         topology: entry?.topology ?? 'linear',
       };
       setTemplateOverride(next);
-      const aligned = alignReads(useAlignStore.getState().reads, next);
-      setReads(aligned);
       setRecentOpen(false);
+      const aligned = await runAlign(useAlignStore.getState().reads, next);
+      setReads(aligned);
     });
   };
 
-  const useCurrentTemplate = (): void => {
-    if (doc === null || templateOverride === null) {
+  const useCurrentTemplate = async (): Promise<void> => {
+    if (doc === null || templateOverride === null || aligning) {
       return;
     }
     setTemplateOverride(null);
@@ -315,7 +335,7 @@ export function AlignPage(): JSX.Element {
       sequence: doc.sequence,
       topology: doc.topology,
     };
-    const aligned = alignReads(useAlignStore.getState().reads, source);
+    const aligned = await runAlign(useAlignStore.getState().reads, source);
     setReads(aligned);
   };
 
@@ -470,7 +490,7 @@ export function AlignPage(): JSX.Element {
               <Button
                 size="small"
                 variant="text"
-                onClick={useCurrentTemplate}
+                onClick={() => void useCurrentTemplate()}
                 sx={{ minHeight: 44, flex: '0 0 auto' }}
               >
                 {gpT('gp.align.useCurrent', '用当前文件', 'Use current')}
@@ -489,11 +509,16 @@ export function AlignPage(): JSX.Element {
             <Button
               size="small"
               variant="outlined"
-              startIcon={<UploadFileIcon fontSize="small" />}
+              disabled={aligning}
+              startIcon={
+                aligning ? <CircularProgress size={16} color="inherit" /> : <UploadFileIcon fontSize="small" />
+              }
               onClick={() => inputRef.current?.click()}
               sx={{ minHeight: 44 }}
             >
-              {gpT('gp.align.pickFiles', '选择测序文件', 'Choose sequencing files')}
+              {aligning
+                ? gpT('gp.align.aligning', '比对中…', 'Aligning…')
+                : gpT('gp.align.pickFiles', '选择测序文件', 'Choose sequencing files')}
             </Button>
             <Button
               size="small"
@@ -522,6 +547,15 @@ export function AlignPage(): JSX.Element {
               'Select multiple .fasta / .fa / .ab1 files at once. Each result is saved to History automatically and can be reopened or deleted individually.',
             )}
           </Typography>
+
+          {aligning && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
+              <CircularProgress size={14} />
+              <Typography sx={{ fontSize: 11.5, color: tokens.text.secondary }}>
+                {gpT('gp.align.aligningHint', '正在与模板比对，完成后自动显示结果…', 'Aligning against the template…')}
+              </Typography>
+            </Box>
+          )}
 
           {!hydrated ? (
             <Box sx={{ mt: 1.25, p: 1.5, borderRadius: 1.5, border: `1px dashed ${tokens.border}` }}>
@@ -674,8 +708,8 @@ export function AlignPage(): JSX.Element {
         <Button
           fullWidth
           variant="contained"
-          onClick={saveRecord}
-          disabled={reads.length === 0 || template === null}
+          onClick={() => void saveRecord()}
+          disabled={reads.length === 0 || template === null || aligning}
           sx={{ minHeight: 48 }}
         >
           {t('align.saveRecord')}
