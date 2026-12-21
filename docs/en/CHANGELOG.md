@@ -11,6 +11,7 @@
 
 ### Files and Alignment
 
+- Fixed Android file pickers greying out `.fasta` / `.ab1` as "BIN" so taps did nothing: "Import multi-FASTA" and "Load template from file" in multiple alignment no longer filter by type on the phone, so every file is selectable.
 - Sequencing reads, alignment files and multiple-sequence-alignment inputs can now be picked as a `.zip` archive directly: entries such as `.ab1` / `.abi` / `.fasta` / `.fa` / `.fna` / `.txt` / `.gb` inside the archive are read automatically, while directories, `__MACOSX` and `._` resource-fork files are skipped, so nothing has to be unzipped on the phone first.
 - After a file is picked, an "Aligning…" state appears at once: the import button shows a spinner while the primary button stays disabled, and results appear only when alignment finishes, so picking a file never looks like it did nothing. The same applies to switching templates, saving a sequencing record, and every multiple-alignment entry (import / template change / Align all).
 - Multiple sequence alignment adds "read template from file": the first sequence of a FASTA file or a zip entry can serve as the reference template, alongside the existing paste-a-template option; importing sequences or changing the template now starts alignment automatically.

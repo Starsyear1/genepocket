@@ -5,6 +5,7 @@
  * `alignPair`，序列之间不互相比较。这样结果可解释、可并行，也符合
  * “以一条为模板”的实验习惯。
  */
+import { Capacitor } from '@capacitor/core';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import Box from '@mui/material/Box';
@@ -474,7 +475,9 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <input
             ref={inputRef}
             type="file"
-            accept=".fasta,.fa,.fna,.fas,.txt,.zip,text/plain,application/zip,chemical/seq-na-fasta"
+            // Android 上 .fasta / .ab1 没有标准 MIME，DocumentsUI 会把它们当成 BIN，
+            // 一旦按类型过滤就变成灰显点不动，因此原生端不传 accept，由代码按内容判断
+            accept={Capacitor.isNativePlatform() ? undefined : '.fasta,.fa,.fna,.fas,.txt,.zip,text/plain,application/zip,chemical/seq-na-fasta'}
             hidden
             onChange={(event) => {
               void handleFile(event.target.files);
@@ -483,7 +486,7 @@ export function MultiAlignPanel(props: MultiAlignPanelProps): JSX.Element {
           <input
             ref={templateInputRef}
             type="file"
-            accept=".fasta,.fa,.fna,.fas,.txt,.zip,application/zip"
+            accept={Capacitor.isNativePlatform() ? undefined : '.fasta,.fa,.fna,.fas,.txt,.zip,application/zip'}
             hidden
             onChange={(event) => {
               void handleTemplateFile(event.target.files);
