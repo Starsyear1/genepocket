@@ -8,9 +8,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   chatCompletion,
   detectVendor,
+  modelSupportsVision,
   supportsWebSearch,
   type AiConfig,
 } from '../core/ai/client';
+import { friendlyError } from '../core/ai/errors';
 
 const ZHIHU: AiConfig = {
   baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
@@ -66,6 +68,28 @@ describe('服务商识别', () => {
     expect(supportsWebSearch(ZHIHU.baseUrl)).toBe(true);
     expect(supportsWebSearch('https://api.deepseek.com')).toBe(false);
     expect(supportsWebSearch('https://api.openai.com/v1')).toBe(false);
+  });
+
+  it('读图能力按厂商 + 模型名判断（glm-4.6 不能读图）', () => {
+    expect(modelSupportsVision(ZHIHU.baseUrl, 'glm-4.6')).toBe(false);
+    expect(modelSupportsVision(ZHIHU.baseUrl, 'glm-4.6v')).toBe(true);
+    expect(modelSupportsVision(ZHIHU.baseUrl, 'glm-4v-flash')).toBe(true);
+    expect(modelSupportsVision('https://api.deepseek.com', 'deepseek-chat')).toBe(false);
+    expect(
+      modelSupportsVision('https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-vl-max'),
+    ).toBe(true);
+    expect(modelSupportsVision('https://api.openai.com/v1', 'gpt-4o')).toBe(true);
+    expect(modelSupportsVision('https://example.com/v1', 'whatever-model')).toBe(true);
+  });
+});
+
+describe('错误提示归类', () => {
+  it('图片内容被拒（code 1210）提示改用视觉模型', () => {
+    const raw =
+      'HTTP 400 {"error":{"code":"1210","message":"messages.content.type 参数非法，取值范围 [\'text\']"}}';
+    const zh = friendlyError(raw, 'zh');
+    expect(zh).toContain('不支持读图');
+    expect(friendlyError(raw, 'en')).toContain('cannot read images');
   });
 });
 

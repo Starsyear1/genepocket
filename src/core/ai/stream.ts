@@ -56,11 +56,11 @@ export interface PartialReply {
 
 const STREAM_TIMEOUT_MS = 300000;
 /**
- * 只思考不给答案的看门狗：推理型模型（GLM-5 系列等）偶尔会无限思考，
- * 一直不产出正文，最后撞上 300 秒总超时。这里在 120 秒时先中止，
- * 让用户尽快得到可读的提示，而不是干等五分钟。
+ * 只思考不给答案的看门狗：推理型模型偶尔会一直思考、不产出正文，最后撞上 300 秒总超时。
+ * 长篇推理（例如逐段扫描上万 bp 的序列）两分钟常常还没说完，这里给到 3 分钟再中止，
+ * 让用户尽快拿到可读提示，又不至于把正常的深度思考误杀。
  */
-const THINKING_ONLY_LIMIT_MS = 120000;
+const THINKING_ONLY_LIMIT_MS = 180000;
 
 function endpointOf(baseUrl: string): string {
   const base = baseUrl.trim().replace(/\/+$/, '');
@@ -228,7 +228,7 @@ export async function chatCompletionStream(
       void AiStream.stop({ id });
       finish(
         new Error(
-          '模型思考超过 2 分钟仍未开始回答，已自动中止。可换用不支持思考的模型，或把问题拆小后重试。',
+          `模型思考超过 ${Math.round(THINKING_ONLY_LIMIT_MS / 60000)} 分钟仍未开始回答，已自动中止。可换用响应更快的模型，或把问题拆小后重试。`,
         ),
       );
     }, 5000);

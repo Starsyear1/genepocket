@@ -34,6 +34,12 @@ const KNOWN: KnownError[] = [
     en: 'Invalid or expired API key. Please enter it again.',
   },
   {
+    // 纯文本模型收到 image_url 时智谱会返回 1210：messages.content.type 参数非法
+    test: /content\.type|"code"\s*:\s*1210|多模态|multimodal.*not/i,
+    zh: '当前模型不支持读图（图片内容被拒绝）。请换用支持视觉的模型（例如智谱 glm-4.6v、通义 qwen-vl），或去掉图片后重试',
+    en: 'This model cannot read images. Switch to a vision model (e.g. GLM-4.6V, Qwen-VL) or retry without the image.',
+  },
+  {
     test: /"code"\s*:\s*404|model.*not.*found|no such model/i,
     zh: '模型不存在或已下线，请检查模型 ID',
     en: 'Model not found or retired. Check the model ID.',

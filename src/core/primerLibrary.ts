@@ -58,7 +58,36 @@ export interface PrimerBinding {
   strand: 1 | -1;
 }
 
-/** 在模板上查找引物的所有结合位点（正链 + 反向互补链） */
+/** 3' 端最少精确配对的碱基数（低于这个长度误报太多） */
+const MIN_ANCHOR = 15;
+
+/** 引物允许 5' 端有尾巴时，3' 端至少要占整条引物的比例 */
+const MIN_ANCHOR_RATIO = 0.5;
+
+/** 在（可能补过一圈的）模板串里找出 needle 的全部起点，只保留落在原序列内的 */
+function findStarts(search: string, limit: number, needle: string): number[] {
+  const out: number[] = [];
+  let from = 0;
+  while (from <= search.length - needle.length) {
+    const index = search.indexOf(needle, from);
+    if (index < 0) {
+      break;
+    }
+    if (index < limit) {
+      out.push(index);
+    }
+    from = index + 1;
+  }
+  return out;
+}
+
+/**
+ * 在模板上查找引物的所有结合位点（正链 + 反向互补链）。
+ *
+ * 先按整条引物精确匹配；整条找不到时再按「3' 端锚点 + 向左/右延伸」匹配，
+ * 允许 5' 端带接头尾巴（Golden Gate / Gibson 引物常见，尾巴不退火）。
+ * 这种情况下返回的区间只覆盖真正配对的部分。
+ */
 export function findPrimerBindings(
   template: string,
   primerSequence: string,
@@ -69,25 +98,80 @@ export function findPrimerBindings(
     return [];
   }
   const seq = template.toUpperCase();
-  const search = topology === 'circular' ? seq + seq.slice(0, Math.max(0, primer.length - 1)) : seq;
-  const out: PrimerBinding[] = [];
-  const pushHits = (needle: string, strand: 1 | -1): void => {
-    let from = 0;
-    while (from <= search.length - needle.length) {
-      const index = search.indexOf(needle, from);
-      if (index < 0) {
+  const length = seq.length;
+  const circular = topology === 'circular';
+  const search =
+    topology === 'circular' ? seq + seq.slice(0, Math.max(0, primer.length - 1)) : seq;
+  const rc = reverseComplementPrimer(primer);
+
+  const collect = (needle: string, strand: 1 | -1): PrimerBinding[] =>
+    findStarts(search, length, needle).map((start) => ({
+      start,
+      end: start + needle.length,
+      strand,
+    }));
+
+  const exact = [...collect(primer, 1), ...collect(rc, -1)];
+  if (exact.length > 0 || primer.length <= MIN_ANCHOR) {
+    return dedupeBindings(exact);
+  }
+
+  // 5' 端有尾巴：只用 3' 端锚点定位，再按引物剩余碱基向外延伸（尾巴不参与配对）
+  const anchor = primer.slice(primer.length - MIN_ANCHOR);
+  const minMatched = Math.max(MIN_ANCHOR, Math.ceil(primer.length * MIN_ANCHOR_RATIO));
+  const baseAt = (index: number): string | null => {
+    if (index >= 0 && index < length) {
+      return seq[index];
+    }
+    if (circular) {
+      const wrapped = ((index % length) + length) % length;
+      return seq[wrapped];
+    }
+    return null;
+  };
+
+  const loose: PrimerBinding[] = [];
+  // 正向：锚点在低坐标侧，5' 端继续往低坐标延伸
+  for (const start of findStarts(search, length, anchor)) {
+    let matched = MIN_ANCHOR;
+    while (matched < primer.length) {
+      const base = baseAt(start - (matched - MIN_ANCHOR) - 1);
+      if (base === null || base !== primer[primer.length - 1 - matched]) {
         break;
       }
-      if (index < seq.length) {
-        out.push({ start: index, end: index + needle.length, strand });
-      }
-      from = index + 1;
+      matched += 1;
     }
-  };
-  pushHits(primer, 1);
-  pushHits(reverseComplementPrimer(primer), -1);
+    if (matched >= minMatched) {
+      const from = Math.max(0, start - (matched - MIN_ANCHOR));
+      loose.push({ start: from, end: start + MIN_ANCHOR, strand: 1 });
+    }
+  }
+  // 反向：锚点的反向互补在低坐标侧，5' 端继续往高坐标延伸
+  const rcAnchor = reverseComplementPrimer(anchor);
+  for (const start of findStarts(search, length, rcAnchor)) {
+    let matched = MIN_ANCHOR;
+    while (matched < primer.length) {
+      const base = baseAt(start + matched);
+      const want = COMPLEMENT[primer[primer.length - 1 - matched]] ?? 'N';
+      if (base === null || base !== want) {
+        break;
+      }
+      matched += 1;
+    }
+    if (matched >= minMatched) {
+      loose.push({
+        start,
+        end: Math.min(search.length, start + matched),
+        strand: -1,
+      });
+    }
+  }
+  return dedupeBindings(loose);
+}
+
+function dedupeBindings(items: PrimerBinding[]): PrimerBinding[] {
   const seen = new Set<string>();
-  return out.filter((item) => {
+  return items.filter((item) => {
     const key = `${item.start}|${item.end}|${item.strand}`;
     if (seen.has(key)) {
       return false;
@@ -143,7 +227,7 @@ export function matchPrimerLibrary(
   }
   const seen = new Set<string>();
   return out.filter((item) => {
-    const key = `${item.entry.id}|${item.start}|${item.strand}`;
+    const key = `${item.entry.id}|${item.entry.sequence}|${item.start}|${item.end}|${item.strand}`;
     if (seen.has(key)) {
       return false;
     }

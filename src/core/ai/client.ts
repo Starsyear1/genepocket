@@ -252,6 +252,41 @@ export function supportsWebSearch(baseUrl: string): boolean {
 }
 
 /**
+ * 模型是否支持读图（OpenAI 兼容的 image_url 内容块）。
+ *
+ * 纯文本模型（智谱 glm-4.6、DeepSeek 全系等）收到 image_url 会直接拒绝：
+ * HTTP 400 {"code":1210,"message":"messages.content.type 参数非法，取值范围 ['text']"}。
+ * 所以发送前先按「厂商 + 模型名」判断，不支持时降级为纯文本，避免整轮对话失败。
+ * 认不出的厂商 / 模型返回 true，保持原有行为，交给服务端判断。
+ */
+export function modelSupportsVision(baseUrl: string, model: string): boolean {
+  const vendor = detectVendor(baseUrl);
+  const name = model.trim().toLowerCase();
+  // 通用写法：带 vision / vl / omni 的基本都是视觉模型
+  const visualWord = /vision|vl|omni/.test(name);
+  switch (vendor) {
+    case 'zhipu':
+      // 智谱只有带 v 后缀的（glm-4v / glm-4.1v / glm-4.5v / glm-4.6v）能读图，glm-4.6 不能
+      return /glm-[\d.]+v/.test(name) || visualWord;
+    case 'deepseek':
+      return visualWord;
+    case 'moonshot':
+      return /vision|kimi-latest/.test(name);
+    case 'dashscope':
+    case 'siliconflow':
+      return visualWord;
+    case 'openai':
+      return /gpt-4o|gpt-4\.1|gpt-4-turbo|gpt-4-vision|gpt-5|^o[1-9]/.test(name);
+    case 'gemini':
+      return true;
+    case 'grok':
+      return /vision|grok-[4-9]/.test(name);
+    default:
+      return true;
+  }
+}
+
+/**
  * 强制思考的模型（智谱 GLM-5 系列、OpenAI o 系列）由服务端强制开启，
  * 下发「关闭」会被拒绝或忽略：这里直接不下发，省掉一次 400 重试，
  * 界面上也要提示用户「关闭」对它们无效。

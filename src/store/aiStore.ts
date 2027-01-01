@@ -13,6 +13,7 @@ import {
   chatCompletion,
   listModels,
   maxTokensFor,
+  modelSupportsVision,
   testConnection,
   type AiConfig,
   type ChatMessage,
@@ -789,7 +790,26 @@ export const useAiStore = create<AiState>((set, get) => {
         apiMessages.push({ role: item.role, content: item.content });
       }
       const images = attachments.filter((item) => item.imageDataUrl !== undefined);
-      if (images.length > 0) {
+      // 纯文本模型不接受 image_url 内容块（服务商直接 400，例如智谱 code 1210），
+      // 这类模型只发文字，并用一条系统消息说明图片没能读取，避免整轮对话失败。
+      const imagesReadable =
+        images.length > 0 && modelSupportsVision(config.baseUrl, config.model);
+      if (images.length > 0 && !imagesReadable) {
+        apiMessages.push({
+          role: 'system',
+          content:
+            language() === 'en'
+              ? `The user attached ${images.length} image(s), but model ${config.model} cannot read images, so the image content is NOT available. If the image matters, ask the user to switch to a vision model (e.g. GLM-4.6V, Qwen-VL).`
+              : `用户附带了 ${images.length} 张图片，但当前模型 ${config.model} 不支持读图，图片内容没有发送。如果必须看图，请提示用户改用支持视觉的模型（例如 glm-4.6v、qwen-vl）。`,
+        });
+        useUiStore.getState().showToast({
+          message:
+            language() === 'en'
+              ? `Model ${config.model} cannot read images. Sent text only — switch to a vision model to read images.`
+              : `当前模型 ${config.model} 不支持读图，已只发送文字。要看图片请换用视觉模型（如 glm-4.6v）。`,
+        });
+      }
+      if (imagesReadable) {
         const parts: ContentPart[] = [{ type: 'text', text: trimmed }];
         for (const image of images) {
           parts.push({ type: 'image_url', image_url: { url: image.imageDataUrl as string } });
