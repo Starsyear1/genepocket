@@ -7,6 +7,62 @@
 
 ---
 
+## 2.6.9
+
+### AI Assistant
+
+- Tool use no longer dies halfway: tool steps per turn went from 5 to 8, and when the steps run out without a conclusion — or the model only produced reasoning and an empty answer — one extra "stop calling tools, give the conclusion" request is made.
+- Thinking has a budget: when the model keeps thinking without writing, that round is truncated at a threshold and the model is asked to summarise confirmed facts first, then conclude, instead of running into a forced timeout.
+- Each step feeds back "step n, what has been read so far"; the same tool with the same arguments runs once and repeats reuse the earlier result.
+- Prompts now say "answer once you have enough; say you are unsure instead of guessing".
+- Fallback is actionable: if no conclusion arrives, the last reasoning and the list of reads are shown, so replying "continue with the conclusion" picks it up.
+
+### Primer Library
+
+- "Primer table → auto-annotate from primer library" now only accepts sites where the whole primer matches: primers with a 5′ tail or only partial annealing (for example 18 of 34 bp) no longer appear, so assembly overhangs are not mistaken for primer annotations.
+
+### Attachments
+
+- **Any file format can be attached**: a local file is converted to text by an extension-based parser before it reaches the model — `.docx` (unzip, paragraphs and tables), `.xlsx/.xlsm/.xls/.ods` (sheet by sheet), `.pptx` (text per slide), `.pdf` (text layer, page by page), `.zip` (text files inside are expanded), all kinds of plain text; legacy `.doc/.ppt` salvages readable strings, unknown formats are tried as text first, and nothing readable produces an explicit note instead of mojibake. Everything runs on device with the existing dependencies (fflate / SheetJS / pdfjs); nothing is uploaded. The main package grows from about 9.6 MB to about 10.6 MB.
+- Context guards: at most 24,000 characters, 30 PDF pages, 300 rows × 30 columns per sheet and 20 expanded text files per archive; the rest is truncated and flagged.
+
+### Plugins
+
+- Import is now "Import file" (`.gpz` / `.zip`), unpacked into the plugin directory according to the manifest inside; the usage guide explains how each file kind is interpreted.
+- The sample-plugin button is gone; the OCR extension entry moved to Settings → AI Assistant.
+
+## 2.6.8
+
+### AI Assistant
+
+- The AI now calls the app's own algorithms: 13 tools (file list / search / info / read range, file primers, annotation search, primer-library search, enzyme lookup, restriction sites, digest fragments, six-frame ORFs, exact sequence search, primer Tm/GC/hairpin/dimer).
+- A memory outline is injected every turn: current file, library overview, primer and enzyme counts, available tools and their rules.
+- The A attach-data / B read-with-permission modes are replaced by a single read-only, on-demand mode with tools always on.
+- Attachments keep only "upload file" and "image"; sequences, primer libraries, universal primers and common enzymes are no longer attached wholesale.
+- Text-only models can run on-device OCR over an attached image before sending; if OCR finds nothing it suggests a vision model.
+- The OCR engine became an optional extension: the main package stays around 10 MB and `GenePocket-Ocr.apk` (about 20 MB) is downloaded from GitHub Releases at Settings → AI Assistant → OCR extension.
+
+### Plugins
+
+- Plugins live in `Download/GenePocket/Plugin/<plugin id>/`, one folder each (`manifest.json` + `index.js`, optional assets); a `.gpz` can also be imported inside the app.
+- The directory is scanned at startup with a manual "rescan" action; installed plugins join the AI tool outline and can be called in natural language.
+- Typing `/` opens a command palette (built-in tools + plugin commands) that runs locally without spending tokens; appending `?` asks the AI to interpret the result.
+- Plugins run in an isolated worker: no network, no `importScripts`, no file writes, host tools only through `api.call` under the manifest's read / compute permissions, with a 20 s timeout.
+
+## 2.6.7
+
+### Primer Library
+
+- Fixed "only one primer found when several share a name": when one of them carried a 5′ tail (common for Golden Gate / Gibson, e.g. 30 bp = 9 bp tail + 21 bp annealing), the old exact-match search missed the partially annealing site. Now a failed full match falls back to 3′-anchored matching (at least 15 bp and no less than 50% of the primer), so both same-name primers are listed.
+- Auto-annotation candidates marked "5′ tail N bp unpaired", and the stored binding range covered only the truly paired part.
+- Universal-primer annotation supports tailed primers as well.
+
+### AI Assistant
+
+- Fixed `HTTP 400 {"code":"1210","message":"messages.content.type 参数非法"}` when attaching an image to a text-only model (such as Zhipu `glm-4.6`): image support is judged by vendor + model name before sending, and unsupported models degrade to text with a hint to switch to a vision model such as `glm-4.6v`.
+- Error messages gained a "model cannot read images" class, so a 1210 response shows an actionable message instead of raw JSON in the bubble.
+- The "thinking without answering" watchdog moved from 2 to 3 minutes so long reasoning is not aborted by mistake.
+
 ## 2.6.6
 
 ### Files and Alignment

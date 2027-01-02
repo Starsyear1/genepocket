@@ -489,30 +489,93 @@ The Base URL only needs the version path (usually `/v1`, `/api/paas/v4` for Zhip
 - **Context size**: Standard = last 10 messages and the first 12,000 characters of the current file; Larger = 24 messages and 40,000 characters. It only changes what is sent, never the file itself.
 - **Web search**: supported for Zhipu (`web_search` tool), DashScope (`enable_search`) and OpenRouter (`web` plugin, billed per search); OpenAI and Gemini only offer it through their Responses / native APIs, which this app does not use; DeepSeek and Moonshot expose no such parameter.
 
-### 7.4 Two Data Modes
+### 7.4 Read-only, On Demand (the Only Mode)
 
-| Mode | Behaviour | Best for |
-|---|---|---|
-| A Attach data | No tools. The first message attaches the current file (first 12,000 / 40,000 characters) plus whatever you pick | A focused question answered in one go |
-| B Read with permission | The model reads on demand through read-only tools: file list, sequence range (up to 8000 bp per call), annotations, primers, restriction sites | Reading across files, or not wanting to send a whole sequence |
+There is no "A attach data / B read with permission" switch any more: the assistant always works this way, with tools always on.
 
-Every tool in mode B is read-only: it cannot modify, delete or write any file, and it never touches your gallery, contacts or other apps. Out-of-range reads tell the model to narrow the request.
+| Behaviour | Detail |
+|---|---|
+| The model looks things up itself | Read-only tools on demand: file list, sequence range (up to 8000 bp per call), annotations, primers, restriction sites, digest fragments, Tm/GC calculations |
+| A tool outline every turn | Current file, library overview, primer and enzyme counts, the available tools and their rules — the model knows what exists and fetches only what it needs |
+| You only upload files | Sequences, the primer library and common enzymes are no longer pushed wholesale into the prompt |
+| Read-only throughout | It cannot modify, delete or write any file, and never touches your gallery, contacts or other apps; out-of-range reads ask the model to narrow the request |
+| Traceable progress | Every read shows up as a "looking at pGM1190…" chip; the same tool with the same arguments runs once, repeats reuse the earlier result |
 
 ### 7.5 Attachments and Images
 
-| Attachment | Content | Limit |
-|---|---|---|
-| Current sequence | Name, length, topology and the full sequence | No truncation |
-| Text file | Read as plain text, as-is | No truncation |
-| Primer library | Name + sequence, up to 300 entries | 16,000 characters |
-| Universal primers | Up to 200 entries per library | 16,000 characters |
-| Common enzymes | Only the enzymes you starred as common | No truncation |
-| Image | Picked through the system picker, sent inline as base64 | Keep each image ≤ 5 MB |
+The "+" menu has just two entries; everything else is fetched by tools.
 
-- Uploaded files and the current sequence are sent in full, with no length truncation; only list-style attachments keep a cap so a few thousand entries cannot flood the context.
-- Images are compressed before sending: longest side 1568 px, JPEG quality 0.82, which usually halves the image tokens and stops large photos from hitting 413.
-- The amino-acid table is no longer an attachment (the model already knows codons and residues); the enzyme attachment now reads only your starred list in Settings → Enzyme library data, not all 428 enzymes.
-- Images are sent only with that request and never written to disk; the conversation keeps just the file-name label.
+| Attachment | Content | Notes |
+|---|---|---|
+| Image | Picked through the system picker, compressed and sent inline | Longest side 1568 px, JPEG quality 0.82; keep each image ≤ 5 MB |
+| Local file (any format) | Converted to text by an extension-based parser (see 7.5.3), then added to this question | Up to 24,000 characters |
+
+- The current sequence, primer library, universal primers and common enzymes are no longer attached wholesale; when needed the model reads them with tools (see 7.5.1).
+- Images travel only with that request and are never written to disk; the conversation keeps just the file-name label.
+- Only vision models can read images: judged by vendor + model name, so text-only models (Zhipu `glm-4.6`, the whole DeepSeek line) skip the image and send text only instead of failing the request with a 400.
+- When a text-only model receives an image, the app first runs on-device OCR (ML Kit, offline, the image never leaves the phone); if OCR also finds nothing it suggests a vision model. Gel bands themselves cannot be read, only printed labels. The OCR engine is not in the main package: install it at Settings → AI Assistant → OCR extension.
+
+### 7.5.1 The AI Can Call the App's Own Algorithms
+
+When a question involves files, sequences, coordinates, digests, Tm or primers, the model calls tools itself instead of you attaching whole libraries:
+
+| Group | Tools | What they do |
+|---|---|---|
+| Files | `list_files` / `find_files` / `get_file_info` / `read_sequence` | List and search files, show length / topology / annotations / primers, read a given range |
+| Inspection | `list_file_primers` / `find_features` / `search_primer_library` | List one file's primers, search annotations by keyword, search the primer library (same name with different sequences is listed separately) |
+| Enzymes | `list_enzymes` / `enzyme_sites` / `digest_fragments` | Look up enzymes, scan sites, compute fragments |
+| Calculation | `find_orfs` / `search_sequence` / `primer_stats` | Six-frame ORFs, exact fragment search, Tm/GC/hairpin/dimer |
+
+Every tool is read-only: nothing can be modified. Each read shows up as a chip in the conversation.
+
+### 7.5.2 How the AI "Reads" a File
+
+The model has no filesystem access and cannot see binary; it only receives text or images. So "the AI reads a file" always goes through one of three channels:
+
+| Channel | Who converts | What the model finally sees |
+|---|---|---|
+| Attachment (uploaded in the chat) | The app reads the bytes, converts them to text and appends that to this question | A block of plain text |
+| Tool (the model asks) | The model says "read positions 3300–3400"; the app takes them from the file library and returns text | A block of plain text |
+| Image | Compressed and sent inline; a vision model sees pixels, a text-only model gets on-device OCR first | The image itself / the recognised text |
+
+**Which parser runs depends only on the entry point plus the extension — no content sniffing:**
+
+| Entry | Formats with a parser | Result |
+|---|---|---|
+| Files page | `.gb/.gbk/.gbff/.genbank/.fa/.fasta/.fna/.fas/.dna` | A structured object (name, length, topology, sequence, annotations); every tool read builds on it |
+| Primer library | `.xlsx/.xls` | Rows of "name + sequence" |
+| Aligner page | `.fasta/.fa/.ab1`, plus `.zip` (unpacked and read one by one) | Sequences / bases with quality values |
+| Chat upload | **Yes** (chosen by extension, see 7.5.3) | Plain text extracted from documents, sheets, PDFs and archives; plain-text files as-is; an explicit note when nothing can be read |
+
+**When nothing can be read:** none of these parsers needs a network connection and none of them writes into the file library. Legacy `.doc/.ppt`, encrypted PDFs, scanned PDFs without a text layer and unknown binaries return an explicit note (for example "may be a scan — please screenshot it") instead of silently handing back mojibake for the model to guess at.
+
+So: to give the AI some reference material, upload it in any format; to have annotations, coordinates or digests take part in a calculation, import it on the Files page as a structured sequence; scans and images go through the OCR extension or a vision model.
+
+### 7.5.3 Format by Format: What the AI Receives
+
+"+" → "Local file (any format)" accepts anything; the app picks a parser by extension, converts the file to text and gives that to the model.
+
+| Format | What the app does | What the AI receives |
+|---|---|---|
+| `.docx` | Unzips, reads `word/document.xml`, extracts paragraphs (`w:p`) and tables (`w:tbl` → rows `w:tr` / cells `w:tc`) in order | Paragraph text + Markdown tables |
+| `.xlsx` `.xlsm` `.xls` `.ods` | Parsed sheet by sheet with SheetJS | One block per sheet: "【Sheet: name】" followed by tab-separated rows |
+| `.pptx` | Unzips, walks `ppt/slides/slideN.xml` and extracts `<a:t>` | "[Slide n]" followed by that slide's text |
+| `.pdf` | Reads the text layer with pdfjs, page by page | "[Page n]" + text; a page without a text layer is flagged as possibly a scan, suggesting a screenshot |
+| `.zip` | Lists entries and expands the text / sheet files inside | File listing + the contents of those files |
+| `.txt` `.md` `.csv` `.tsv` `.json` `.xml` `.html` `.log` and common source files | Read as UTF-8 text | The original text |
+| `.doc` `.ppt` (legacy binary) | No structured parser; readable strings are salvaged | Rough text, formatting / tables / images lost; save as docx instead |
+| Any other extension | Tried as text first; too many control characters falls back to the binary path | As much as can be read, with an explicit note when nothing can |
+| Images (jpg / png / webp…) | Compressed and sent inline; on-device OCR for text-only models | Pixels / recognised text |
+| `.gb` `.fasta` `.ab1` and other sequence files | Read as text in the chat; **import on the Files page for structure** (annotations, coordinates, digests) | Chat: raw text; Files page: a structured sequence object |
+
+Limits, so one attachment cannot flood the context: at most 24,000 characters of text, at most 30 PDF pages, at most 300 rows × 30 columns per sheet, at most 20 text files expanded per archive. Anything beyond is truncated and the attachment is prefixed with "content is long, only the first … kept".
+
+### 7.5.4 General Files vs Molecular-Biology Files
+
+- **General files** (docx / xlsx / pptx / pdf / txt / zip): chat attachments only. They give this one question some reference material; they are not parsed into sequences and are not written into the file library.
+- **Molecular-biology files** (`.gb` `.fasta` `.dna` `.ab1`): imported on the Files / Aligner page, parsed into annotated objects that restriction, ORF, primer-library and AI tools all share.
+- The same `.csv` means different things in the two places: the plasmid annotation page parses fixed columns into annotations, while in the chat it is just text.
+- Sheets (`.xlsx`/`.xlsm`) can serve as AI reference material or be imported through "Primer library → Import Excel", provided the file has "name / sequence" columns.
 
 ### 7.6 Conversations, Export and Backup
 
@@ -529,7 +592,7 @@ Every tool in mode B is read-only: it cannot modify, delete or write any file, a
 |---|---|
 | Totals | Total tokens, request count, input / output / reasoning tokens, today |
 | By provider / model | One row per model with the total, then count, input / output / reasoning and last use, sorted by consumption |
-| Recent requests | Last 30: time, model, tokens plus provider, host, thinking effort, context size, A/B mode, steps and elapsed time |
+| Recent requests | Last 30: time, model, tokens plus provider, host, thinking effort, context size, tool steps and elapsed time |
 
 Cost estimate: built-in official prices convert tokens into CNY or USD for both totals and single requests. Models without a listed price (some DashScope, Kimi and Gemini IDs) are marked "no price on file" instead of guessing.
 
