@@ -13,7 +13,7 @@ import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import { useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { gpT } from '../../i18n/gp';
 import { useThemeMode } from '../../theme/ThemeProvider';
@@ -441,81 +441,96 @@ export interface MarkdownPageProps {
   searchPlaceholder?: string;
 }
 
-/**
- * 把 Markdown 拆成「小节 → 内容块」，只按 `##` / `###` 分层；
- * 文档标题（`# `）不参与检索。
- */
-function splitSections(markdown: string): Array<{ h2: string | null; h3: string | null; blocks: string[] }> {
-  const blocks = markdown.replace(/\r\n/g, '\n').split(/\n{2,}/);
-  const sections: Array<{ h2: string | null; h3: string | null; blocks: string[] }> = [];
-  let current: { h2: string | null; h3: string | null; blocks: string[] } | null = null;
-  for (const raw of blocks) {
-    const trimmed = raw.trim();
-    if (trimmed.length === 0 || trimmed.startsWith('# ')) {
-      continue;
-    }
-    if (trimmed.startsWith('## ')) {
-      current = { h2: trimmed, h3: null, blocks: [] };
-      sections.push(current);
-      continue;
-    }
-    if (trimmed.startsWith('### ')) {
-      current = { h2: current?.h2 ?? null, h3: trimmed, blocks: [] };
-      sections.push(current);
-      continue;
-    }
-    if (current === null) {
-      current = { h2: null, h3: null, blocks: [] };
-      sections.push(current);
-    }
-    current.blocks.push(trimmed);
-  }
-  return sections;
-}
-
-/**
- * 按关键词过滤 Markdown：标题命中保留整节，正文命中只保留命中段落；
- * 结果带上所属的 `##` / `###` 标题，便于定位。
- */
-function filterMarkdown(markdown: string, query: string): { text: string; matches: number } {
-  const q = query.trim().toLowerCase();
-  if (q.length === 0) {
-    return { text: markdown, matches: 0 };
-  }
-  const out: string[] = [];
-  let lastH2: string | null = null;
-  let matches = 0;
-  for (const section of splitSections(markdown)) {
-    const headingHit =
-      (section.h2 ?? '').toLowerCase().includes(q) || (section.h3 ?? '').toLowerCase().includes(q);
-    const body = section.blocks.filter((block) => block.toLowerCase().includes(q));
-    if (!headingHit && body.length === 0) {
-      continue;
-    }
-    if (section.h2 !== null && section.h2 !== lastH2) {
-      out.push(section.h2);
-      lastH2 = section.h2;
-    }
-    if (section.h3 !== null) {
-      out.push(section.h3);
-    }
-    const emitted = headingHit ? section.blocks : body;
-    out.push(...emitted);
-    matches += headingHit ? Math.max(1, emitted.length) : emitted.length;
-  }
-  return { text: out.join('\n\n'), matches };
-}
+/** 高亮匹配用的是原生 <mark>，MarkdownDoc 本身不重渲染（memo）才能保住标记 */
+const StaticDoc = memo(MarkdownDoc);
 
 /** 全屏 Markdown 阅读页（设置 → 使用说明 / 更新日志） */
 export function MarkdownPage(props: MarkdownPageProps): JSX.Element {
   const { resolvedMode } = useThemeMode();
   const tokens = tokensFor(resolvedMode);
   const [query, setQuery] = useState('');
-  const filtered = useMemo(
-    () => (props.searchable === true ? filterMarkdown(props.markdown, query) : { text: props.markdown, matches: 0 }),
-    [props.searchable, props.markdown, query],
-  );
+  const [hits, setHits] = useState(0);
+  const [current, setCurrent] = useState(-1);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
   const searching = props.searchable === true && query.trim().length > 0;
+
+  // 搜索只做标记，不过滤内容：在渲染后的 DOM 上把命中词包成 <mark>
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (root === null) {
+      return;
+    }
+    root.querySelectorAll('mark[data-gp-hit]').forEach((mark) => {
+      const parent = mark.parentNode;
+      if (parent === null) {
+        return;
+      }
+      parent.replaceChild(document.createTextNode(mark.textContent ?? ''), mark);
+      parent.normalize();
+    });
+    setHits(0);
+    setCurrent(-1);
+    const needle = query.trim().toLowerCase();
+    if (needle === '') {
+      return;
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const targets: Text[] = [];
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const value = node.nodeValue ?? '';
+      if (value.toLowerCase().includes(needle)) {
+        targets.push(node as Text);
+      }
+    }
+    let index = 0;
+    for (const node of targets) {
+      const value = node.nodeValue ?? '';
+      const lower = value.toLowerCase();
+      const frag = document.createDocumentFragment();
+      let cursor = 0;
+      let at = lower.indexOf(needle);
+      while (at !== -1) {
+        if (at > cursor) {
+          frag.appendChild(document.createTextNode(value.slice(cursor, at)));
+        }
+        const mark = document.createElement('mark');
+        mark.setAttribute('data-gp-hit', String(index));
+        mark.textContent = value.slice(at, at + needle.length);
+        mark.style.cssText = 'background:#ffe58a;color:inherit;border-radius:2px;padding:0 1px;';
+        frag.appendChild(mark);
+        index += 1;
+        cursor = at + needle.length;
+        at = lower.indexOf(needle, cursor);
+      }
+      if (cursor < value.length) {
+        frag.appendChild(document.createTextNode(value.slice(cursor)));
+      }
+      node.parentNode?.replaceChild(frag, node);
+    }
+    setHits(index);
+    if (index > 0) {
+      setCurrent(0);
+    }
+  }, [query, props.markdown, props.open]);
+
+  // 跳到第 target 个命中（循环），并给它加个框
+  const jump = (target: number): void => {
+    const root = scrollRef.current;
+    if (root === null || hits === 0) {
+      return;
+    }
+    const next = ((target % hits) + hits) % hits;
+    const marks = root.querySelectorAll('mark[data-gp-hit]');
+    marks.forEach((mark, i) => {
+      const el = mark as HTMLElement;
+      el.style.outline = i === next ? '2px solid #ff8f00' : 'none';
+      if (i === next) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    });
+    setCurrent(next);
+  };
+
   return (
     <Dialog
       fullScreen
@@ -561,37 +576,59 @@ export function MarkdownPage(props: MarkdownPageProps): JSX.Element {
               borderBottom: `1px solid ${tokens.border}`,
             }}
           >
-            <TextField
-              fullWidth
-              size="small"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={
-                props.searchPlaceholder ?? gpT('gp.doc.search', '搜索文档', 'Search document')
-              }
-              inputProps={{
-                'aria-label':
-                  props.searchPlaceholder ?? gpT('gp.doc.search', '搜索文档', 'Search document'),
-              }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchIcon fontSize="small" />
-                  </InputAdornment>
-                ),
-              }}
-            />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <TextField
+                fullWidth
+                size="small"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={
+                  props.searchPlaceholder ?? gpT('gp.doc.search', '搜索文档', 'Search document')
+                }
+                inputProps={{
+                  'aria-label':
+                    props.searchPlaceholder ?? gpT('gp.doc.search', '搜索文档', 'Search document'),
+                }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+              <IconButton
+                size="small"
+                aria-label={gpT('gp.doc.prev', '上一个', 'Previous')}
+                disabled={hits === 0}
+                onClick={() => jump(current - 1)}
+              >
+                <ArrowBackIcon fontSize="small" sx={{ transform: 'rotate(90deg)' }} />
+              </IconButton>
+              <IconButton
+                size="small"
+                aria-label={gpT('gp.doc.next', '下一个', 'Next')}
+                disabled={hits === 0}
+                onClick={() => jump(current + 1)}
+              >
+                <ArrowBackIcon fontSize="small" sx={{ transform: 'rotate(-90deg)' }} />
+              </IconButton>
+            </Box>
             {searching && (
               <Typography sx={{ mt: 0.5, fontSize: 11, color: tokens.text.secondary }}>
-                {filtered.matches === 0
+                {hits === 0
                   ? gpT('gp.changelog.noMatch', '未找到匹配内容', 'No match')
-                  : gpT('gp.changelog.matchCount', `匹配 ${filtered.matches} 条`, `${filtered.matches} match(es)`)}
+                  : gpT(
+                      'gp.doc.hitCount',
+                      `第 ${current + 1} / ${hits} 处匹配`,
+                      `${current + 1} / ${hits} match`,
+                    )}
               </Typography>
             )}
           </Box>
         )}
-        <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 2, py: 1.5, pb: 4 }}>
-          <MarkdownDoc markdown={filtered.text} />
+        <Box ref={scrollRef} sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 2, py: 1.5, pb: 4 }}>
+          <StaticDoc markdown={props.markdown} />
         </Box>
       </Box>
     </Dialog>
