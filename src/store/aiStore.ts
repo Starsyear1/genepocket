@@ -820,6 +820,8 @@ export const useAiStore = create<AiState>((set, get) => {
         apiMessages.push({ role: 'user', content: trimmed });
       }
       const toolLabels: string[] = [];
+      const toolOutputs: string[] = [];
+      const toolCache = new Map<string, string>();
       let liveContent = '';
       let liveReasoning = '';
       let liveTimer: number | null = null;
@@ -829,12 +831,27 @@ export const useAiStore = create<AiState>((set, get) => {
           liveTimer = null;
         }
       };
+      let reasoningBudget = 6000;
+      let reasoningOverBudget = false;
+      let stepSignal: AbortController | null = null;
       const onDelta = (delta: { content: string; reasoning: string }): void => {
         if (delta.reasoning !== '') {
           liveReasoning += delta.reasoning;
         }
         if (delta.content !== '') {
           liveContent += delta.content;
+        }
+        // 只顾着想、迟迟不落笔：到预算就掐断这一轮，转去把已经想到的收成结论，
+        // 而不是让它一路想到超时被强行中断。
+        if (
+          !reasoningOverBudget &&
+          liveContent === '' &&
+          liveReasoning.length > reasoningBudget &&
+          stepSignal !== null
+        ) {
+          reasoningOverBudget = true;
+          set({ status: '思考已到上限，先收束成结论…' });
+          stepSignal.abort();
         }
         if (liveTimer === null) {
           // 80ms 合并一次，避免每个 token 都触发整页重渲染
@@ -853,19 +870,40 @@ export const useAiStore = create<AiState>((set, get) => {
         for (let step = 0; step < 8; step += 1) {
           steps += 1;
           set({ status: step === 0 ? '正在思考…' : '正在整理…' });
-          const reply = await chatCompletionStream(
-            config,
-            apiMessages,
-            {
-              tools: aiToolDefinitions(),
-              webSearch: state.webSearch,
-              thinkingEffort: state.thinking,
-              // 输出上限按厂商给：推理模型思考很占额度，给小了会在思考阶段被截断
-              maxTokens: maxTokensFor(config.baseUrl, state.thinking),
-              signal: activeController.signal,
-            },
-            onDelta,
-          );
+          reasoningOverBudget = false;
+          reasoningBudget = 6000;
+          const controller = new AbortController();
+          stepSignal = controller;
+          activeController.signal.addEventListener('abort', () => controller.abort(), { once: true });
+          let reply: Awaited<ReturnType<typeof chatCompletionStream>> | null = null;
+          try {
+            reply = await chatCompletionStream(
+              config,
+              apiMessages,
+              {
+                tools: aiToolDefinitions(),
+                webSearch: state.webSearch,
+                thinkingEffort: state.thinking,
+                // 输出上限按厂商给：推理模型思考很占额度，给小了会在思考阶段被截断
+                maxTokens: maxTokensFor(config.baseUrl, state.thinking),
+                signal: controller.signal,
+              },
+              onDelta,
+            );
+          } catch (error) {
+            clearLiveTimer();
+            if (!reasoningOverBudget) {
+              throw error;
+            }
+            // 思考超预算被我们主动掐断：不再报错，转去「收束成结论」
+            reply = null;
+          }
+          if (activeController.signal.aborted) {
+            return;
+          }
+          if (reply === null) {
+            break;
+          }
           clearLiveTimer();
           totalUsage = addUsage(totalUsage, reply.usage);
           if (activeController.signal.aborted) {
@@ -887,11 +925,26 @@ export const useAiStore = create<AiState>((set, get) => {
           });
           for (const call of reply.toolCalls) {
             set({ status: '正在读取本地数据…' });
+            const cacheKey = `${call.function.name}:${call.function.arguments}`;
+            const cached = toolCache.get(cacheKey);
+            if (cached !== undefined) {
+              // 同一工具同一参数再读一次：不重复执行，直接把上次结果回给模型
+              toolLabels.push(`复用上次结果（${call.function.name}）`);
+              apiMessages.push({
+                role: 'tool',
+                tool_call_id: call.id,
+                name: call.function.name,
+                content: `${cached}\n\n（这次请求与之前完全相同，已省略重复查询；直接用上面的数据作答。）`,
+              });
+              continue;
+            }
             const outcome = await runTool(call.function.name, call.function.arguments);
             if (activeController.signal.aborted) {
               return;
             }
+            toolCache.set(cacheKey, outcome.text);
             toolLabels.push(outcome.label);
+            toolOutputs.push(outcome.text);
             set({ status: `正在${outcome.label}…` });
             apiMessages.push({
               role: 'tool',
@@ -900,35 +953,58 @@ export const useAiStore = create<AiState>((set, get) => {
               content: outcome.text,
             });
           }
+          // 模型记不住上一步的思考过程，把「已读到什么、还剩几步」贴进最后一条工具结果，
+          // 否则它会反复重读同一段序列、一直想下去。
+          const lastToolMsg = apiMessages[apiMessages.length - 1];
+          if (lastToolMsg !== undefined && lastToolMsg.role === 'tool') {
+            lastToolMsg.content += `\n\n【本轮进度】第 ${step + 1}/8 步，已读取：${toolLabels.join(
+              '；',
+            )}。规则：不要重复读取已读过的区间；信息足够就直接给结论；不确定就明确说不确定，不要编造。`;
+          }
         }
         if (finalText.trim() === '') {
-          // 两种情形会走到这里：①模型这轮只吐思考、正文被输出上限截断；
-          // ②工具步数用尽仍没给结论。补一次「禁用工具、只出结论」的请求兜底。
+          // 走到这里说明模型只顾着想、没落笔（或工具步数用尽）。不再直接报错，
+          // 把已经想到的内容交回去，让它先总结事实、再给结论——有始有终。
+          const thoughtTail =
+            finalReasoning.length > 4000 ? finalReasoning.slice(-4000) : finalReasoning;
           apiMessages.push({
             role: 'user',
-            content:
-              '（系统提示）不要再调用任何工具，直接根据上面已读取到的数据回答用户的问题；数据不够就用一句话说明还缺什么。',
+            content: `（系统提示）停止调用工具。你刚才的思考过程如下（节选）：\n${
+              thoughtTail === '' ? '（无）' : thoughtTail
+            }\n\n请先用 2～4 句总结你已经确认的事实，再给出结论；不确定的部分直接说「不确定」并说明还缺什么数据。不要重复思考过程里的原文。`,
           });
-          set({ status: '正在整理结论…', streamContent: '', streamReasoning: finalReasoning });
+          set({ status: '正在收束成结论…', streamContent: '', streamReasoning: finalReasoning });
           liveContent = '';
-          const reply = await chatCompletionStream(
-            config,
-            apiMessages,
-            {
-              tools: [],
-              webSearch: false,
-              thinkingEffort: state.thinking,
-              maxTokens: Math.min(16384, (maxTokensFor(config.baseUrl, state.thinking) ?? 8192) * 2),              signal: activeController.signal,
-            },
-            onDelta,
-          );
-          clearLiveTimer();
-          totalUsage = addUsage(totalUsage, reply.usage);
-          finalText = reply.content;
-          if (reply.reasoning !== '') {
-            finalReasoning =
-              finalReasoning === '' ? reply.reasoning : `${finalReasoning}\n\n${reply.reasoning}`;
+          reasoningOverBudget = false;
+          reasoningBudget = 8000;
+          const controller = new AbortController();
+          stepSignal = controller;
+          activeController.signal.addEventListener('abort', () => controller.abort(), { once: true });
+          try {
+            const reply = await chatCompletionStream(
+              config,
+              apiMessages,
+              {
+                tools: [],
+                webSearch: false,
+                thinkingEffort: state.thinking,
+                maxTokens: Math.min(16384, (maxTokensFor(config.baseUrl, state.thinking) ?? 8192) * 2),
+                signal: controller.signal,
+              },
+              onDelta,
+            );
+            totalUsage = addUsage(totalUsage, reply.usage);
+            finalText = reply.content;
+            if (reply.reasoning !== '') {
+              finalReasoning =
+                finalReasoning === '' ? reply.reasoning : `${finalReasoning}\n\n${reply.reasoning}`;
+            }
+          } catch (error) {
+            if (!reasoningOverBudget) {
+              throw error;
+            }
           }
+          clearLiveTimer();
         }
         const nextMessages: AiChatMessage[] = [
           ...history,
@@ -938,9 +1014,20 @@ export const useAiStore = create<AiState>((set, get) => {
             content:
               finalText.trim() !== ''
                 ? finalText
-                : toolLabels.length > 0
-                  ? `模型这次没有给出结论（已读取：${toolLabels.join('；')}）。可以直接再问一次「接着说结论」，或把问题拆小一点重试。`
-                  : '模型没有返回内容，请换个问法，或换一个响应更快的模型再试。',
+                : finalReasoning.trim() !== ''
+                  ? `模型这次没来得及写完结论。它已经想到的部分（末尾摘录）：\n\n${
+                      finalReasoning.trim().length > 700
+                        ? `…${finalReasoning.trim().slice(-700)}`
+                        : finalReasoning.trim()
+                    }${toolLabels.length > 0 ? `\n\n已读取：${toolLabels.join('；')}` : ''}\n\n可以回一句「接着说结论」让它从这里继续。`
+                  : toolLabels.length > 0
+                    ? `模型这次没有给出结论（已读取：${toolLabels.join(
+                        '；',
+                      )}）。已经取到的数据如下，可据此判断，或直接说「接着说结论」：\n\n${toolOutputs
+                        .slice(-3)
+                        .map((text) => `· ${text.length > 400 ? `${text.slice(0, 400)}…` : text}`)
+                        .join('\n\n')}`
+                    : '模型没有返回内容，请换个问法，或换一个响应更快的模型再试。',
             reasoning: finalReasoning === '' ? undefined : finalReasoning,
             toolLabels: toolLabels.length > 0 ? toolLabels : undefined,
             usage: totalUsage,
