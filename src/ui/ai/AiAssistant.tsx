@@ -51,6 +51,7 @@ import {
   type AiAttachmentKind,
 } from '../../core/ai/attachments';
 import { supportsWebSearch } from '../../core/ai/client';
+import { readAnyDocument } from '../../io/docReader';
 import { toolManifest } from '../../core/ai/tools';
 import { pluginCommands } from '../../core/ai/plugins';
 import {
@@ -1148,7 +1149,7 @@ export function AiAssistant(): JSX.Element | null {
             startIcon={<InsertDriveFileIcon fontSize="small" />}
             sx={{ justifyContent: 'flex-start', fontSize: 13, py: 1 }}
           >
-            {T('ai.attach.file', '本地文件（文本）', 'Local text file')}
+            {T('ai.attach.file', '本地文件（任意格式）', 'Local file (any format)')}
           </Button>
         </Box>
       </Dialog>
@@ -1210,7 +1211,7 @@ export function AiAssistant(): JSX.Element | null {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".txt,.md,.csv,.tsv,.json,.gb,.gbk,.gbff,.genbank,.fa,.fasta,.fna,.fas"
+        accept={undefined}
         hidden
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -1218,14 +1219,22 @@ export function AiAssistant(): JSX.Element | null {
           if (file === undefined) {
             return;
           }
-          const reader = new FileReader();
-          reader.onload = () => {
-            if (typeof reader.result === 'string') {
-              setAttachments((prev) => [...prev, makeFileAttachment(file, reader.result as string)]);
-            }
-          };
-          reader.readAsText(file);
           setAttachOpen(false);
+          void (async () => {
+            const buffer = await file.arrayBuffer();
+            const result = await readAnyDocument(file.name, new Uint8Array(buffer));
+            const text =
+              result.note === undefined ? result.text : `（${result.note}）\n\n${result.text}`;
+            setAttachments((prev) => [
+              ...prev,
+              makeFileAttachment(
+                file,
+                text.trim() === ''
+                  ? (result.note ?? T('ai.attach.empty', '该文件没有读出内容', 'No text could be read'))
+                  : text,
+              ),
+            ]);
+          })();
         }}
       />
     </>
