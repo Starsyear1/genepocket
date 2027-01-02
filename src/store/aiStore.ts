@@ -26,7 +26,7 @@ import { friendlyError } from '../core/ai/errors';
 import { historyBudget, trimToBudget } from '../core/ai/tokens';
 import { aiToolDefinitions, buildToolOutline, runTool, toolManifest } from '../core/ai/tools';
 import { pluginCommands, syncPluginsFromDisk } from '../core/ai/plugins';
-import { recognizeImages, isOcrAvailable } from '../native/ocr';import type { AiAttachment } from '../core/ai/attachments';
+import { recognizeImages } from '../native/ocr';import type { AiAttachment } from '../core/ai/attachments';
 import { appendUsage, hostOf } from '../core/ai/usageLog';
 import {
   loadConversations,

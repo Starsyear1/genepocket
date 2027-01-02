@@ -1,0 +1,70 @@
+/**
+ * OCR 扩展（独立 APK）：可选安装，主包因此不用带 ML Kit（省约 19 MB）。
+ *
+ * 主 App 通过自定义 action `cn.genepocket.ocr.RECOGNIZE` 启动这里的
+ * RecognizeActivity，用 FileProvider URI 传入图片，识别完把文字放进
+ * Intent.EXTRA_TEXT 返回。整个识别在本机离线完成，图片不出设备。
+ */
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def hasReleaseKeystore = keystorePropertiesFile.exists()
+def keystoreProperties = new Properties()
+if (hasReleaseKeystore) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
+android {
+    namespace = "cn.genepocket.ocr"
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId "cn.genepocket.ocr"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0.0"
+        // 与主包一致只保留 arm 两套，避免把 4 个 ABI 的 ML Kit 原生库都塞进来
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+        // 只保留手机在用的两种 ABI，OCR 扩展从 41 MB 降到约 25 MB
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt')
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+dependencies {
+    implementation "com.google.mlkit:text-recognition-chinese:16.0.0"
+}

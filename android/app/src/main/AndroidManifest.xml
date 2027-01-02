@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- OCR 扩展是独立 APK：Android 11+ 需要显式声明才能查询/调用 -->
+    <queries>
+        <package android:name="cn.genepocket.ocr" />
+    </queries>
     <application
         android:allowBackup="true"
         android:enableOnBackInvokedCallback="true"

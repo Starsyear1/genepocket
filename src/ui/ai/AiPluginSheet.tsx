@@ -29,6 +29,7 @@ import {
 } from '../../core/ai/plugins';
 import { tokensFor } from '../../theme/tokens';
 import { useThemeMode } from '../../theme/ThemeProvider';
+import { isOcrInstalled, openOcrDownload } from '../../native/ocr';
 
 interface Props {
   open: boolean;
@@ -54,6 +55,7 @@ export function AiPluginSheet(props: Props): JSX.Element {
   const [pending, setPending] = useState<{ manifest: PluginManifest; code: string; assets: Array<{ name: string; text: string }> } | null>(null);
   const [error, setError] = useState('');
   const [scanning, setScanning] = useState(false);
+  const [ocrInstalled, setOcrInstalled] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const refresh = (): void => setPlugins(listPlugins());
@@ -75,6 +77,7 @@ export function AiPluginSheet(props: Props): JSX.Element {
   useEffect(() => {
     if (props.open) {
       void rescan();
+      void isOcrInstalled().then(setOcrInstalled);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.open]);
@@ -163,6 +166,55 @@ export function AiPluginSheet(props: Props): JSX.Element {
         {error !== '' && (
           <Typography sx={{ fontSize: 12, color: 'error.main', mt: 1 }}>{error}</Typography>
         )}
+
+        {/* OCR 扩展：主包不带 ML Kit，按需安装这个独立 APK */}
+        <Box sx={{ mt: 1.5, p: 1.25, border: `1px solid ${tokens.border}`, borderRadius: '10px' }}>
+          <Typography sx={{ fontSize: 12.5, fontWeight: 700 }}>
+            {T('ai.ocr.title', 'OCR 扩展（可选）', 'OCR extension (optional)')}
+            <Box
+              component="span"
+              sx={{ ml: 0.75, fontSize: 10.5, color: ocrInstalled ? 'success.main' : tokens.text.secondary }}
+            >
+              {ocrInstalled
+                ? T('ai.ocr.installed', '已安装', 'Installed')
+                : T('ai.ocr.missing', '未安装', 'Not installed')}
+            </Box>
+          </Typography>
+          <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, lineHeight: 1.5, mt: 0.25 }}>
+            {T(
+              'ai.ocr.hint',
+              '主包不内置 OCR 引擎（省约 19 MB）。装上扩展后，纯文本模型收到图片会先在本机识别成文字再回答；扩展来自 GitHub Release，约 20 MB，离线可用、图片不出设备。',
+              'The app ships without an OCR engine (saves ~19 MB). With the extension installed, images are OCR’d on-device and sent as text. The extension comes from GitHub Releases (~20 MB), works offline and never uploads images.',
+            )}
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 1, mt: 0.75, flexWrap: 'wrap' }}>
+            {!ocrInstalled && (
+              <Button variant="outlined" size="small" onClick={openOcrDownload}>
+                {T('ai.ocr.download', '下载 OCR 扩展', 'Download OCR extension')}
+              </Button>
+            )}
+            <Button
+              variant="text"
+              size="small"
+              onClick={() => {
+                void isOcrInstalled().then((value) => {
+                  setOcrInstalled(value);
+                  if (!value) {
+                    setError(
+                      T(
+                        'ai.ocr.notDetected',
+                        '还没有检测到 OCR 扩展：下载 APK 后点一下安装，回来再点「检测」。',
+                        'OCR extension not detected yet: install the downloaded APK, then check again.',
+                      ),
+                    );
+                  }
+                });
+              }}
+            >
+              {T('ai.ocr.check', '检测安装状态', 'Check status')}
+            </Button>
+          </Box>
+        </Box>
 
         <Box sx={{ mt: 1.5 }}>
           {plugins.length === 0 ? (
