@@ -37,6 +37,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SupplierWebPlugin.class);
         registerPlugin(PrintPdfPlugin.class);
         registerPlugin(AiStreamPlugin.class);
+        registerPlugin(OcrPlugin.class);
         super.onCreate(savedInstanceState);
         IntentFilePlugin.setPendingIntent(getIntent());
         installKeyboardLayoutGuard();

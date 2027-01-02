@@ -17,7 +17,6 @@ export interface UsageRecord {
   model: string;
   thinking: ThinkingEffort;
   contextSize: 'standard' | 'large';
-  mode: 'push' | 'pull';
   /** 本次发送包含的请求步数（工具调用会多步） */
   steps: number;
   prompt: number;

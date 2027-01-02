@@ -24,8 +24,9 @@ import {
 import { chatCompletionStream, type PartialReply } from '../core/ai/stream';
 import { friendlyError } from '../core/ai/errors';
 import { historyBudget, trimToBudget } from '../core/ai/tokens';
-import { AI_TOOLS, runTool } from '../core/ai/tools';
-import type { AiAttachment } from '../core/ai/attachments';
+import { aiToolDefinitions, buildToolOutline, runTool, toolManifest } from '../core/ai/tools';
+import { pluginCommands, syncPluginsFromDisk } from '../core/ai/plugins';
+import { recognizeImages, isOcrAvailable } from '../native/ocr';import type { AiAttachment } from '../core/ai/attachments';
 import { appendUsage, hostOf } from '../core/ai/usageLog';
 import {
   loadConversations,
@@ -38,8 +39,6 @@ const LEGACY_CONFIG_KEY = 'gp.ai.config.v1';
 const PROVIDERS_KEY = 'gp.ai.providers.v1';
 const ACTIVE_KEY = 'gp.ai.active.v1';
 const HIDDEN_KEY = 'gp.ai.hidden.v1';
-const MODE_KEY = 'gp.ai.mode.v1';
-const PERMISSION_KEY = 'gp.ai.permission.v1';
 const CONVERSATIONS_KEY = 'gp.ai.conversations.v1';
 const THINKING_KEY = 'gp.ai.thinking.v1';
 const EFFORT_KEY = 'gp.ai.effort.v1';
@@ -101,8 +100,6 @@ interface AiState {
   active: boolean;
   panelOpen: boolean;
   hidden: boolean;
-  mode: AiMode;
-  permission: boolean;
   conversations: AiConversation[];
   activeConversationId: string;
   messages: AiChatMessage[];
@@ -131,16 +128,16 @@ interface AiState {
   closePanel: () => void;
   hide: () => void;
   show: () => void;
-  setMode: (mode: AiMode) => void;
   setThinking: (effort: ThinkingEffort) => void;
   setContextSize: (size: ContextSize) => void;
   setWebSearch: (value: boolean) => void;
-  grantPermission: () => void;
   setHistoryOpen: (open: boolean) => void;
   newConversation: () => void;
   openConversation: (id: string) => void;
   deleteConversation: (id: string) => void;
-  send: (text: string, attachCurrent: boolean, attachments?: AiAttachment[]) => Promise<void>;
+  send: (text: string, attachments?: AiAttachment[]) => Promise<void>;
+  /** 斜杠命令：本地直接执行工具，不走模型；返回 false 表示不是命令 */
+  runCommand: (text: string) => Promise<boolean>;
   stop: () => void;
   clear: () => void;
 }
@@ -285,29 +282,25 @@ function language(): 'zh' | 'en' {
   return useUiStore.getState().settings.language;
 }
 
-function systemPrompt(withTools: boolean): string {
+function systemPrompt(): string {
   const zh = [
     '你是 GenePocket（口袋基因）内置的分子生物学助手，帮助用户做引物设计、酶切/连接方案、测序结果分析等工作。',
     '规则：',
-    '1. 涉及具体文件、序列、长度、注释时，先调用工具读取，不要凭空编造。',
-    '2. 酶切位点、Tm、GC、片段长度必须以工具返回或用户给出的数据为准；不确定就说明不确定。',
-    '3. 你只能读取数据，不能修改、删除或写入用户文件。',
+    '1. 涉及具体文件、序列、长度、注释、酶切、Tm 时，先调用工具读取，不要凭空编造。',
+    '2. 工具返回的数据是唯一事实来源；不确定就说明不确定。',
+    '3. 你只能读取数据，不能修改、删除或写入用户文件；需要改动时给出方案让用户自己操作。',
     '4. 回答简洁，给可执行步骤；设计引物时给出序列、Tm、GC 和注意事项。',
-    withTools ? '5. 需要数据时调用工具；一次只查必要范围，避免读取整条长序列。' : '',
-  ]
-    .filter((line) => line !== '')
-    .join('\n');
+    '5. 一次只查必要范围，避免读取整条长序列；先用 get_file_info 看结构再决定读哪段。',
+  ].join('\n');
   const en = [
     'You are the molecular biology assistant built into GenePocket. Help with primer design, restriction/ligation setup and sequencing analysis.',
     'Rules:',
-    '1. When a question depends on the user\'s files, sequences, lengths or annotations, call a tool first; never invent them.',
-    '2. Restriction sites, Tm, GC and fragment lengths must come from tool output or the user; say so when unsure.',
-    '3. You can only read data. You cannot modify, delete or write user files.',
+    '1. When a question depends on files, sequences, lengths, annotations, digests or Tm, call a tool first; never invent them.',
+    '2. Tool output is the only source of truth; say so when unsure.',
+    '3. You can only read data. You cannot modify, delete or write user files; propose steps for the user instead.',
     '4. Be concise and actionable; when designing primers give sequence, Tm, GC and caveats.',
-    withTools ? '5. Call tools when data is needed; read only the necessary range, not whole long sequences.' : '',
-  ]
-    .filter((line) => line !== '')
-    .join('\n');
+    '5. Read only the range you need; call get_file_info first to see the structure.',
+  ].join('\n');
   return language() === 'en' ? en : zh;
 }
 
@@ -477,8 +470,6 @@ export const useAiStore = create<AiState>((set, get) => {
       readBool(ACTIVE_KEY, true),
     panelOpen: false,
     hidden: readBool(HIDDEN_KEY, false),
-    mode: (readJson<AiMode>(MODE_KEY) ?? 'push') as AiMode,
-    permission: readBool(PERMISSION_KEY, false),
     conversations: storedConversations.length === 0 ? [initialConversation] : storedConversations,
     activeConversationId: initialConversation.id,
     messages: initialConversation.messages,
@@ -597,11 +588,6 @@ export const useAiStore = create<AiState>((set, get) => {
       writeBool(HIDDEN_KEY, false);
     },
 
-    setMode: (mode) => {
-      set({ mode });
-      writeJson(MODE_KEY, mode);
-    },
-
     setThinking: (effort) => {
       set({ thinking: effort });
       writeJson(EFFORT_KEY, effort);
@@ -616,11 +602,6 @@ export const useAiStore = create<AiState>((set, get) => {
     setWebSearch: (value) => {
       set({ webSearch: value });
       writeBool(WEB_SEARCH_KEY, value);
-    },
-
-    grantPermission: () => {
-      set({ permission: true });
-      writeBool(PERMISSION_KEY, true);
     },
 
     setHistoryOpen: (open) => set({ historyOpen: open }),
@@ -638,6 +619,12 @@ export const useAiStore = create<AiState>((set, get) => {
         }
       } catch {
         // 磁盘不可用时继续用 localStorage
+      }
+      // 插件目录：Download/GenePocket/Plugin，扫描后写进工具清单与记忆大纲
+      try {
+        await syncPluginsFromDisk();
+      } catch {
+        // 未授权或目录不存在时忽略，下次打开插件页会再扫
       }
     },
 
@@ -709,7 +696,7 @@ export const useAiStore = create<AiState>((set, get) => {
       void flushAiConversations();
     },
 
-    send: async (text, attachCurrent, attachments = []) => {
+    send: async (text, attachments = []) => {
       const trimmed = text.trim();
       const state = get();
       const provider = state.providers.find((item) => item.id === state.activeProviderId);
@@ -759,13 +746,6 @@ export const useAiStore = create<AiState>((set, get) => {
 
       // 组装发送给模型的上下文
       const contextParts: string[] = [];
-      if (state.mode === 'push' && attachCurrent) {
-        const context = buildCurrentContext(large ? 40000 : 12000);
-        if (context.text !== '') {
-          contextParts.push(context.text);
-          userMessage.attachments = [...(userMessage.attachments ?? []), ...context.labels];
-        }
-      }
       for (const attachment of attachments) {
         if (attachment.text !== undefined && attachment.text !== '') {
           contextParts.push(attachment.text);
@@ -773,7 +753,9 @@ export const useAiStore = create<AiState>((set, get) => {
       }
 
       const apiMessages: ChatMessage[] = [
-        { role: 'system', content: systemPrompt(state.mode === 'pull') },
+        { role: 'system', content: systemPrompt() },
+        // 记忆大纲：应用里有什么数据、能调哪些工具（具体数据仍由工具按需读取）
+        { role: 'system', content: buildToolOutline() },
       ];
       if (contextParts.length > 0) {
         apiMessages.push({ role: 'system', content: contextParts.join('\n\n') });
@@ -795,19 +777,38 @@ export const useAiStore = create<AiState>((set, get) => {
       const imagesReadable =
         images.length > 0 && modelSupportsVision(config.baseUrl, config.model);
       if (images.length > 0 && !imagesReadable) {
-        apiMessages.push({
-          role: 'system',
-          content:
-            language() === 'en'
-              ? `The user attached ${images.length} image(s), but model ${config.model} cannot read images, so the image content is NOT available. If the image matters, ask the user to switch to a vision model (e.g. GLM-4.6V, Qwen-VL).`
-              : `用户附带了 ${images.length} 张图片，但当前模型 ${config.model} 不支持读图，图片内容没有发送。如果必须看图，请提示用户改用支持视觉的模型（例如 glm-4.6v、qwen-vl）。`,
-        });
-        useUiStore.getState().showToast({
-          message:
-            language() === 'en'
-              ? `Model ${config.model} cannot read images. Sent text only — switch to a vision model to read images.`
-              : `当前模型 ${config.model} 不支持读图，已只发送文字。要看图片请换用视觉模型（如 glm-4.6v）。`,
-        });
+        // 先用端侧 OCR 把图片转成文字（纯文本模型也能"看图"），识别不到再降级提示
+        set({ status: language() === 'en' ? 'Reading image text…' : '正在识别图片文字…' });
+        const ocr = await recognizeImages(images.map((item) => item.imageDataUrl as string));
+        if (ocr.text !== '') {
+          apiMessages.push({
+            role: 'system',
+            content:
+              language() === 'en'
+                ? `The model cannot read images directly, so ${ocr.used} attached image(s) were OCR'd on-device. Text extracted:\n\n${ocr.text}`
+                : `当前模型不能直接读图，已在本机把 ${ocr.used} 张图片做 OCR，识别出的文字如下：\n\n${ocr.text}`,
+          });
+          useUiStore.getState().showToast({
+            message:
+              language() === 'en'
+                ? `Model ${config.model} cannot read images; OCR text from ${ocr.used} image(s) was sent instead.`
+                : `当前模型不支持读图，已改用本机 OCR 识别的文字（${ocr.used} 张）。`,
+          });
+        } else {
+          apiMessages.push({
+            role: 'system',
+            content:
+              language() === 'en'
+                ? `The user attached ${images.length} image(s), but model ${config.model} cannot read images and on-device OCR found no text. Ask the user to switch to a vision model (e.g. GLM-4.6V, Qwen-VL).`
+                : `用户附带了 ${images.length} 张图片，但当前模型 ${config.model} 不支持读图，本机 OCR 也没有识别出文字。如果必须看图，请提示用户改用支持视觉的模型（例如 glm-4.6v、qwen-vl）。`,
+          });
+          useUiStore.getState().showToast({
+            message:
+              language() === 'en'
+                ? `Model ${config.model} cannot read images and OCR found no text. Switch to a vision model for images.`
+                : `当前模型不支持读图，OCR 也没识别出文字。要看图片请换用视觉模型（如 glm-4.6v）。`,
+          });
+        }
       }
       if (imagesReadable) {
         const parts: ContentPart[] = [{ type: 'text', text: trimmed }];
@@ -855,7 +856,7 @@ export const useAiStore = create<AiState>((set, get) => {
             config,
             apiMessages,
             {
-              tools: state.mode === 'pull' ? AI_TOOLS : undefined,
+              tools: aiToolDefinitions(),
               webSearch: state.webSearch,
               thinkingEffort: state.thinking,
               // 输出上限按厂商给：推理模型思考很占额度，给小了会在思考阶段被截断
@@ -922,7 +923,6 @@ export const useAiStore = create<AiState>((set, get) => {
             model: config.model,
             thinking: state.thinking,
             contextSize: state.contextSize,
-            mode: state.mode,
             steps,
             prompt: totalUsage.promptTokens,
             completion: totalUsage.completionTokens,
@@ -974,7 +974,6 @@ export const useAiStore = create<AiState>((set, get) => {
             model: config.model,
             thinking: state.thinking,
             contextSize: state.contextSize,
-            mode: state.mode,
             steps,
             prompt: failedUsage.promptTokens,
             completion: failedUsage.completionTokens,
@@ -987,6 +986,53 @@ export const useAiStore = create<AiState>((set, get) => {
       } finally {
         controller = null;
       }
+    },
+
+    runCommand: async (text) => {
+      const raw = text.trim();
+      if (!raw.startsWith('/')) {
+        return false;
+      }
+      // 「?」结尾：先本地执行，再把结果交给模型解读
+      const interpret = raw.endsWith('?');
+      const body = (interpret ? raw.slice(1, -1) : raw.slice(1)).trim();
+      if (body === '') {
+        return false;
+      }
+      const space = body.indexOf(' ');
+      const alias = space < 0 ? body : body.slice(0, space);
+      const rest = space < 0 ? '' : body.slice(space + 1).trim();
+      const builtin = toolManifest().find((item) => item.name === alias);
+      const plugin = pluginCommands().find((item) => item.command === alias);
+      const toolName = builtin?.name ?? plugin?.tool ?? null;
+      if (toolName === null) {
+        useUiStore.getState().showToast({
+          message: language() === 'en' ? `Unknown command: /${alias}` : `未知命令：/${alias}`,
+        });
+        return true;
+      }
+      // 参数：JSON 原样传；普通文本按 query 处理（大部分工具都收 query）
+      const argsJson = rest === '' ? '{}' : rest.startsWith('{') ? rest : JSON.stringify({ query: rest });
+      const userMessage: AiChatMessage = { id: newId('msg'), role: 'user', content: raw };
+      const priorMessages = get().messages;
+      set({ messages: [...priorMessages, userMessage], busy: true, status: '' });
+      const outcome = await runTool(toolName, argsJson);
+      const reply: AiChatMessage = {
+        id: newId('msg'),
+        role: 'assistant',
+        content: outcome.text,
+        toolLabels: [outcome.label],
+      };
+      commit([...priorMessages, userMessage, reply]);
+      set({ busy: false, status: '' });
+      if (interpret) {
+        await get().send(
+          language() === 'en'
+            ? 'Interpret the tool result above: highlight the key numbers and suggest next steps.'
+            : '请解读上面这条工具结果：指出关键数据，并给出下一步建议。',
+        );
+      }
+      return true;
     },
 
     stop: () => {

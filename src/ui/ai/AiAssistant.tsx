@@ -1,8 +1,8 @@
 /**
  * AI 助手：可拖动悬浮入口 + 全屏对话面板 + 多段对话记录。
  *
- * - 推模式：提问时附带当前文件与手动选择的应用内数据；
- * - 拉模式：授权后模型通过只读工具读取应用内文件；
+ * - 模型通过只读工具自己查文件、引物库、酶库并调用应用内算法；
+ * - 附件只保留用户上传的文件与图片（序列、引物库不再整库塞进上下文）；
  * - 对话内切换服务商 / 模型版本、思考强度与上下文；
  * - 长按悬浮机器人隐藏，隐藏后右边缘留一个可上下拖动的扁平 ‹ 图标。
  */
@@ -19,8 +19,6 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
 import AddCommentIcon from '@mui/icons-material/AddComment';
 import AddIcon from '@mui/icons-material/Add';
@@ -28,6 +26,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DeleteSweepIcon from '@mui/icons-material/DeleteSweep';
+import ExtensionIcon from '@mui/icons-material/Extension';
 import HistoryIcon from '@mui/icons-material/History';
 import ImageIcon from '@mui/icons-material/Image';
 import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
@@ -40,21 +39,20 @@ import { App as CapacitorApp } from '@capacitor/app';
 
 import { flushAiConversations, useActiveProvider, useAiStore } from '../../store/aiStore';
 import { useDocStore } from '../../store/docStore';
-import { usePrimerLibraryStore } from '../../store/primerLibraryStore';
 import { useUiStore } from '../../store/uiStore';
 import { useThemeMode } from '../../theme/ThemeProvider';
 import { tokensFor } from '../../theme/tokens';
 import { MarkdownDoc } from '../components/MarkdownDoc';
 import {
-  createDataAttachment,
   makeFileAttachment,
   makeImageAttachment,
   fileToImageDataUrl,
   type AiAttachment,
   type AiAttachmentKind,
 } from '../../core/ai/attachments';
-import { useEnzymeCommonStore, commonEnzymeNames } from '../../store/enzymeCommonStore';
 import { supportsWebSearch } from '../../core/ai/client';
+import { toolManifest } from '../../core/ai/tools';
+import { pluginCommands } from '../../core/ai/plugins';
 import {
   conversationToMarkdown,
   conversationToText,
@@ -63,6 +61,7 @@ import {
 } from '../../core/ai/export';
 import { writeExportFile } from '../../store/aiChatFiles';
 import { AiModelSheet } from './AiModelSheet';
+import { AiPluginSheet } from './AiPluginSheet';
 
 const FAB_POS_KEY = 'gp.ai.fabPos.v1';
 /** 悬浮入口尺寸（MUI Fab medium 默认 56） */
@@ -117,8 +116,6 @@ export function AiAssistant(): JSX.Element | null {
   const hidden = useAiStore((state) => state.hidden);
   const panelOpen = useAiStore((state) => state.panelOpen);
   const historyOpen = useAiStore((state) => state.historyOpen);
-  const mode = useAiStore((state) => state.mode);
-  const permission = useAiStore((state) => state.permission);
   const messages = useAiStore((state) => state.messages);
   const conversations = useAiStore((state) => state.conversations);
   const activeConversationId = useAiStore((state) => state.activeConversationId);
@@ -134,32 +131,22 @@ export function AiAssistant(): JSX.Element | null {
   const closePanel = useAiStore((state) => state.closePanel);
   const hide = useAiStore((state) => state.hide);
   const show = useAiStore((state) => state.show);
-  const setMode = useAiStore((state) => state.setMode);
   const setWebSearch = useAiStore((state) => state.setWebSearch);
-  const grantPermission = useAiStore((state) => state.grantPermission);
   const setHistoryOpen = useAiStore((state) => state.setHistoryOpen);
   const newConversation = useAiStore((state) => state.newConversation);
   const openConversation = useAiStore((state) => state.openConversation);
   const deleteConversation = useAiStore((state) => state.deleteConversation);
   const send = useAiStore((state) => state.send);
+  const runCommand = useAiStore((state) => state.runCommand);
   const stop = useAiStore((state) => state.stop);
   const clear = useAiStore((state) => state.clear);
   const currentDoc = useDocStore((state) => state.current);
-  const primerCount = usePrimerLibraryStore((state) => state.entries.length);
-  const universalCount = usePrimerLibraryStore((state) =>
-    state.universal.reduce((total, library) => total + library.entries.length, 0),
-  );
-  const commonEnzymeCount = useEnzymeCommonStore((state) =>
-    commonEnzymeNames(state.custom).length,
-  );
-
   const [input, setInput] = useState('');
-  // 附带当前文件只用于本次对话的首条消息，后续默认不再重复上传
-  const [attachCurrent, setAttachCurrent] = useState(messages.length === 0);
-  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
   const [attachOpen, setAttachOpen] = useState(false);
-  const [modelSheetOpen, setModelSheetOpen] = useState(false);
+  const [attachments, setAttachments] = useState<AiAttachment[]>([]);
   const [exportOpen, setExportOpen] = useState(false);
+  const [modelSheetOpen, setModelSheetOpen] = useState(false);
+  const [pluginSheetOpen, setPluginSheetOpen] = useState(false);
   const [fabPos, setFabPos] = useState<FabPosition | null>(() => readFabPosition());
   const [elapsed, setElapsed] = useState(0);
   const bottomRef = useRef<HTMLDivElement | null>(null);
@@ -212,13 +199,6 @@ export function AiAssistant(): JSX.Element | null {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [busy]);
-
-  // 切换对话时重置「附带当前文件」：新对话默认带上，已有对话默认不带
-  useEffect(() => {
-    setAttachCurrent(messages.length === 0);
-    // 只跟随对话切换，不跟随消息数量变化
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeConversationId]);
 
   // 启动时从私有目录读取对话；退到后台时立即落盘并更新 Download 备份
   useEffect(() => {
@@ -298,9 +278,12 @@ export function AiAssistant(): JSX.Element | null {
     setInput('');
     const current = attachments;
     setAttachments([]);
-    void send(text, attachCurrent, current);
-    // 首条消息发送后关闭自动附带，避免每轮都把整条序列重新上传
-    setAttachCurrent(false);
+    // 斜杠命令：本地直接执行工具，不发给模型（可在末尾加 ? 让 AI 解读）
+    if (text.startsWith('/')) {
+      void runCommand(text);
+      return;
+    }
+    void send(text, current);
   };
 
   /** 导出当前对话到 Download/GenePocket/AI chat */
@@ -365,14 +348,39 @@ export function AiAssistant(): JSX.Element | null {
     }
     if (kind === 'file') {
       fileInputRef.current?.click();
-      return;
-    }
-    const attachment = createDataAttachment(kind);
-    if (attachment !== null) {
-      setAttachments((prev) => [...prev, attachment]);
     }
     setAttachOpen(false);
   };
+
+  // 斜杠命令：输入「/」开头的第一个词时给出内置工具 + 插件命令
+  const slashQuery =
+    input.startsWith('/') && !input.includes('\n') && !input.slice(1).includes(' ')
+      ? input.slice(1)
+      : null;
+  const slashOptions =
+    slashQuery === null
+      ? []
+      : [
+          ...toolManifest().map((tool) => ({
+            command: tool.name,
+            description: tool.description,
+            requiresArgs: tool.requiresArgs,
+            kind: 'builtin' as const,
+            kindLabel:
+              tool.kind === 'read'
+                ? T('ai.slash.read', '只读', 'read')
+                : T('ai.slash.compute', '计算', 'compute'),
+          })),
+          ...pluginCommands().map((item) => ({
+            command: item.command,
+            description: item.description,
+            requiresArgs: false,
+            kind: 'plugin' as const,
+            kindLabel: T('ai.slash.plugin', '插件', 'plugin'),
+          })),
+        ]
+          .filter((item) => item.command.toLowerCase().includes(slashQuery.toLowerCase()))
+          .slice(0, 8);
 
   const suggestions =
     language === 'en'
@@ -387,28 +395,7 @@ export function AiAssistant(): JSX.Element | null {
           '帮我分析这个测序结果和参考序列的差异',
         ];
 
-  const moodChips: Array<{ kind: AiAttachmentKind; label: string; enabled: boolean }> = [
-    {
-      kind: 'sequence',
-      label: T('ai.attach.sequence', '当前序列', 'Current sequence'),
-      enabled: currentDoc !== null,
-    },
-    {
-      kind: 'primers',
-      label: T('ai.attach.primers', `引物库（${primerCount}）`, `Primer library (${primerCount})`),
-      enabled: primerCount > 0,
-    },
-    {
-      kind: 'universal',
-      label: T('ai.attach.universal', `通用引物库（${universalCount}）`, `Universal primers (${universalCount})`),
-      enabled: universalCount > 0,
-    },
-    {
-      kind: 'enzymes',
-      label: T('ai.attach.enzymes', `常用酶（${commonEnzymeCount}）`, `Common enzymes (${commonEnzymeCount})`),
-      enabled: commonEnzymeCount > 0,
-    },
-  ];
+  const moodChips: Array<{ kind: AiAttachmentKind; label: string; enabled: boolean }> = [];
 
   // 隐藏态：右边缘扁平 ‹，与机器人同高，可上下拖动
   if (hidden) {
@@ -627,6 +614,9 @@ export function AiAssistant(): JSX.Element | null {
                 }}
               />
             </Box>
+            <IconButton size="small" aria-label="plugins" onClick={() => setPluginSheetOpen(true)}>
+              <ExtensionIcon fontSize="small" />
+            </IconButton>
             <IconButton size="small" aria-label="history" onClick={() => setHistoryOpen(true)}>
               <HistoryIcon fontSize="small" />
             </IconButton>
@@ -658,112 +648,23 @@ export function AiAssistant(): JSX.Element | null {
               flexDirection: 'column',
             }}
           >
-          <Box sx={{ px: 2, pt: 1.25, pb: 0.5 }}>
-            <ToggleButtonGroup
-              exclusive
-              fullWidth
+          <Box sx={{ px: 2, pt: 1.25, pb: 0.5, display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <Chip
               size="small"
-              value={mode}
-              onChange={(_, value: 'push' | 'pull' | null) => {
-                if (value !== null) {
-                  setMode(value);
-                }
-              }}
-            >
-              <ToggleButton value="push" sx={{ fontSize: 12, py: 0.8 }}>
-                {T('ai.mode.push', 'A · 附带数据', 'A · Attach data')}
-              </ToggleButton>
-              <ToggleButton value="pull" sx={{ fontSize: 12, py: 0.8 }}>
-                {T('ai.mode.pull', 'B · 授权读取', 'B · Let AI read')}
-              </ToggleButton>
-            </ToggleButtonGroup>
+              label={T('ai.readonly', '只读 · 按需读取', 'Read-only · on demand')}
+              color="success"
+              variant="outlined"
+              sx={{ height: 22, fontSize: 10.5 }}
+            />
+            <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }}>
+              {T(
+                'ai.readonly.hint',
+                'AI 自己查文件、引物库与算法，不能修改数据',
+                'The AI queries files, primers and algorithms on demand; it never modifies data',
+              )}
+            </Typography>
           </Box>
 
-          {mode === 'push' ? (
-            <Box
-              sx={{
-                mx: 2,
-                mt: 0.75,
-                px: 1.25,
-                py: 0.75,
-                borderRadius: '10px',
-                bgcolor: tokens.bg.surfaceAlt,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-              }}
-            >
-              <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
-                <Typography sx={{ fontSize: 11.5, fontWeight: 600 }}>
-                  {T('ai.attach.title', '附带当前文件', 'Attach current file')}
-                </Typography>
-                <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
-                  {currentDoc === null
-                    ? T('ai.attach.none', '当前没有打开序列', 'No sequence is open')
-                    : `${currentDoc.name} · ${currentDoc.seqLength.toLocaleString()} bp`}
-                </Typography>
-                {messages.length > 0 && (
-                  <Typography sx={{ fontSize: 10, color: tokens.text.secondary, mt: 0.25 }}>
-                    {T(
-                      'ai.attach.firstOnly',
-                      '首条消息已附带，之后默认不再重复上传',
-                      'Already sent with the first message; not re-uploaded by default',
-                    )}
-                  </Typography>
-                )}
-              </Box>
-              <Switch
-                size="small"
-                checked={attachCurrent && currentDoc !== null}
-                disabled={currentDoc === null}
-                onChange={(event) => setAttachCurrent(event.target.checked)}
-              />
-            </Box>
-          ) : permission ? (
-            <Box sx={{ mx: 2, mt: 0.75, display: 'flex', alignItems: 'center', gap: 0.75 }}>
-              <Chip
-                size="small"
-                label={T('ai.permission.granted', '已授权 · 只读', 'Allowed · read-only')}
-                color="success"
-                variant="outlined"
-                sx={{ height: 22, fontSize: 10.5 }}
-              />
-              <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }}>
-                {T('ai.permission.hint', 'AI 只能读取文件，不能修改', 'The AI can read but never modify files')}
-              </Typography>
-            </Box>
-          ) : (
-            <Box
-              sx={{
-                mx: 2,
-                mt: 0.75,
-                p: 1.25,
-                borderRadius: '10px',
-                border: `1px solid ${tokens.border}`,
-                bgcolor: tokens.bg.surface,
-              }}
-            >
-              <Typography sx={{ fontSize: 12, fontWeight: 700, mb: 0.5 }}>
-                {T('ai.permission.title', '允许 AI 读取本应用的数据？', 'Allow the AI to read this app\'s data?')}
-              </Typography>
-              <Typography sx={{ fontSize: 11, color: tokens.text.secondary, lineHeight: 1.6 }}>
-                {T(
-                  'ai.permission.body',
-                  '授权后，AI 可按需读取你的基因文件列表、序列片段和注释信息，用于回答问题。只读，不能修改或删除；每次读取都会在对话里标出。',
-                  'Once allowed, the AI may read your file list, sequence ranges and annotations to answer questions. Read-only: it cannot modify or delete anything, and every read is shown in the chat.',
-                )}
-              </Typography>
-              <Button
-                size="small"
-                variant="contained"
-                disableElevation
-                onClick={grantPermission}
-                sx={{ mt: 1, borderRadius: '8px', fontSize: 12 }}
-              >
-                {T('ai.permission.allow', '允许读取', 'Allow')}
-              </Button>
-            </Box>
-          )}
 
           <Box sx={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', px: 2, py: 1.25 }}>
             {messages.length === 0 ? (
@@ -1051,6 +952,51 @@ export function AiAssistant(): JSX.Element | null {
                 ))}
               </Box>
             )}
+            {slashQuery !== null && slashOptions.length > 0 && (
+              <Box
+                sx={{
+                  mb: 0.5,
+                  border: `1px solid ${tokens.border}`,
+                  borderRadius: '10px',
+                  bgcolor: tokens.bg.surface,
+                  maxHeight: 190,
+                  overflowY: 'auto',
+                }}
+              >
+                {slashOptions.map((option) => (
+                  <Box
+                    key={option.command}
+                    role="button"
+                    onClick={() => {
+                      if (option.requiresArgs) {
+                        setInput(`/${option.command} `);
+                        return;
+                      }
+                      setInput('');
+                      setAttachments([]);
+                      void runCommand(`/${option.command}`);
+                    }}
+                    sx={{
+                      px: 1.25,
+                      py: 0.7,
+                      borderBottom: `1px solid ${tokens.border}`,
+                      cursor: 'pointer',
+                      '&:last-of-type': { borderBottom: 'none' },
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 12, fontWeight: 700 }}>
+                      /{option.command}
+                      <Box component="span" sx={{ ml: 0.75, fontSize: 10, color: tokens.text.secondary }}>
+                        {option.kind === 'plugin' ? T('ai.slash.plugin', '插件', 'plugin') : option.kindLabel}
+                      </Box>
+                    </Typography>
+                    <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary }} noWrap>
+                      {option.description}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            )}
             <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 0.5 }}>
               <IconButton
                 size="small"
@@ -1171,33 +1117,23 @@ export function AiAssistant(): JSX.Element | null {
           </Box>
 
           <AiModelSheet open={modelSheetOpen} onClose={() => setModelSheetOpen(false)} />
+          <AiPluginSheet open={pluginSheetOpen} onClose={() => setPluginSheetOpen(false)} />
         </Box>
       </Dialog>
 
-      {/* 选择要附带的应用内数据 */}
+      {/* 上传文件 / 图片 */}
       <Dialog open={attachOpen} onClose={() => setAttachOpen(false)} fullWidth maxWidth="xs">
         <Box sx={{ p: 1.5 }}>
           <Typography sx={{ fontSize: 14, fontWeight: 700, mb: 0.5 }}>
-            {T('ai.attachSheet.title', '附带应用内数据', 'Attach app data')}
+            {T('ai.attachSheet.title', '上传文件', 'Upload files')}
           </Typography>
           <Typography sx={{ fontSize: 11, color: tokens.text.secondary, mb: 1 }}>
             {T(
               'ai.attachSheet.body',
-              '数据只在本机读取，随这一次提问发送给模型。',
-              'Data is read on this device and sent with this question only.',
+              '文件只在本机读取，随这一次提问发送给模型；序列、引物库、酶库由 AI 按需自己查。',
+              'Files are read on this device and sent with this question only. The AI queries sequences, primers and enzymes itself.',
             )}
           </Typography>
-          {moodChips.map((item) => (
-            <Button
-              key={item.kind}
-              fullWidth
-              disabled={!item.enabled}
-              onClick={() => addData(item.kind)}
-              sx={{ justifyContent: 'flex-start', fontSize: 13, py: 1 }}
-            >
-              {item.label}
-            </Button>
-          ))}
           <Button
             fullWidth
             onClick={() => addData('image')}

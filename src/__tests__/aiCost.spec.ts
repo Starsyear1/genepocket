@@ -52,7 +52,6 @@ describe('费用换算', () => {
       host: 'example.com',
       thinking: 'off',
       contextSize: 'standard',
-      mode: 'push',
       steps: 1,
       reasoning: 0,
       total: 2000,

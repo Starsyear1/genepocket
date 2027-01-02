@@ -19,9 +19,14 @@ android {
         applicationId "cn.genepocket.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 267
-        versionName "2.6.7"
+        versionCode 268
+        versionName "2.6.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // ML Kit OCR 自带按 ABI 拆分的原生库（每个 ABI 约 6–10 MB），
+        // 只保留手机在用的 arm 两套，APK 体积少一半以上（模拟器 x86 不再支持）
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
         aaptOptions {
             // 与 Capacitor 模板一致：剔除 VCS/隐藏文件，减小体积
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
@@ -80,6 +85,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // 端侧 OCR：纯文本模型读不了图时，用 ML Kit 把图片转成文字（离线、图片不出设备）
+    implementation "com.google.mlkit:text-recognition-chinese:16.0.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

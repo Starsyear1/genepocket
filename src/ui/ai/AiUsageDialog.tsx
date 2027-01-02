@@ -213,7 +213,6 @@ export function AiUsageDialog(props: AiUsageDialogProps): JSX.Element {
                     record.contextSize === 'large'
                       ? T('大上下文', 'large ctx')
                       : T('标准上下文', 'std ctx'),
-                    record.mode === 'pull' ? T('B 授权读取', 'B read') : T('A 附带数据', 'A attach'),
                     record.steps > 1 ? T(`${record.steps} 步`, `${record.steps} steps`) : '',
                     `${(record.ms / 1000).toFixed(1)}s`,
                   ]
