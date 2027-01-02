@@ -19,8 +19,8 @@ android {
         applicationId "cn.genepocket.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 268
-        versionName "2.6.8"
+        versionCode 269
+        versionName "2.6.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // ML Kit OCR 自带按 ABI 拆分的原生库（每个 ABI 约 6–10 MB），
         // 只保留手机在用的 arm 两套，APK 体积少一半以上（模拟器 x86 不再支持）

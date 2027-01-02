@@ -849,7 +849,8 @@ export const useAiStore = create<AiState>((set, get) => {
         let finalText = '';
         let finalReasoning = '';
         let totalUsage: ChatUsage | undefined;
-        for (let step = 0; step < 5; step += 1) {
+        // 读数据常要连查多个文件，5 步不够用；给到 8 步，用尽后强制收尾
+        for (let step = 0; step < 8; step += 1) {
           steps += 1;
           set({ status: step === 0 ? '正在思考…' : '正在整理…' });
           const reply = await chatCompletionStream(
@@ -900,15 +901,46 @@ export const useAiStore = create<AiState>((set, get) => {
             });
           }
         }
+        if (finalText.trim() === '') {
+          // 两种情形会走到这里：①模型这轮只吐思考、正文被输出上限截断；
+          // ②工具步数用尽仍没给结论。补一次「禁用工具、只出结论」的请求兜底。
+          apiMessages.push({
+            role: 'user',
+            content:
+              '（系统提示）不要再调用任何工具，直接根据上面已读取到的数据回答用户的问题；数据不够就用一句话说明还缺什么。',
+          });
+          set({ status: '正在整理结论…', streamContent: '', streamReasoning: finalReasoning });
+          liveContent = '';
+          const reply = await chatCompletionStream(
+            config,
+            apiMessages,
+            {
+              tools: [],
+              webSearch: false,
+              thinkingEffort: state.thinking,
+              maxTokens: Math.min(16384, (maxTokensFor(config.baseUrl, state.thinking) ?? 8192) * 2),              signal: activeController.signal,
+            },
+            onDelta,
+          );
+          clearLiveTimer();
+          totalUsage = addUsage(totalUsage, reply.usage);
+          finalText = reply.content;
+          if (reply.reasoning !== '') {
+            finalReasoning =
+              finalReasoning === '' ? reply.reasoning : `${finalReasoning}\n\n${reply.reasoning}`;
+          }
+        }
         const nextMessages: AiChatMessage[] = [
           ...history,
           {
             id: newId('msg'),
             role: 'assistant',
             content:
-              finalText.trim() === ''
-                ? '模型没有返回内容，请换个问法，或检查当前模型是否支持所选功能。'
-                : finalText,
+              finalText.trim() !== ''
+                ? finalText
+                : toolLabels.length > 0
+                  ? `模型这次没有给出结论（已读取：${toolLabels.join('；')}）。可以直接再问一次「接着说结论」，或把问题拆小一点重试。`
+                  : '模型没有返回内容，请换个问法，或换一个响应更快的模型再试。',
             reasoning: finalReasoning === '' ? undefined : finalReasoning,
             toolLabels: toolLabels.length > 0 ? toolLabels : undefined,
             usage: totalUsage,
