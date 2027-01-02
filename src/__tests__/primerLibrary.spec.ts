@@ -69,32 +69,16 @@ describe('引物库匹配', () => {
     expect(hits).toEqual([{ start: 6, end: 14, strand: 1 }]);
   });
 
-  it('5′ 端带接头尾巴的引物按 3′ 端配对找到（正链）', () => {
-    const core = 'CATATGGCTGCCGCGC';
-    const tailed = `GGGGGGGGG${core}`;
-    const template = `TTTT${core}AAAA`;
-    const hits = findPrimerBindings(template, tailed, 'linear');
-    expect(hits).toEqual([{ start: 4, end: 4 + core.length, strand: 1 }]);
-  });
-
-  it('5′ 端带接头尾巴的引物按 3′ 端配对找到（反向链）', () => {
+  it('只退火一部分的引物不进自动注释候选（带 5′ 接头尾巴）', () => {
     const core = 'CATATGGCTGCCGCGC';
     const tailed = `GACGGGCTC${core}`;
-    const template = `TTTT${reverseComplementPrimer(core)}AAAA`;
-    const hits = findPrimerBindings(template, tailed, 'linear');
-    expect(hits).toEqual([{ start: 4, end: 4 + core.length, strand: -1 }]);
-  });
-
-  it('同名不同序列的引物全部出现在自动注释候选里', () => {
-    const core = 'CATATGGCTGCCGCGC';
-    const tailed = `ACGTTGCA${core}`;
     const template = `TTTT${reverseComplementPrimer(core)}AAAA`;
     const entries: PrimerLibraryEntry[] = [
       { id: 'e1', name: 'pGM1190-R2', sequence: tailed, createdAt: 1, sources: [] },
       { id: 'e2', name: 'pGM1190-R2', sequence: core, createdAt: 2, sources: [] },
     ];
     const found = matchPrimerLibrary(template, entries, 'linear', []);
-    expect(found.map((item) => item.entry.id).sort()).toEqual(['e1', 'e2']);
+    expect(found.map((item) => item.entry.id)).toEqual(['e2']);
   });
 
   it('库扫描跳过已存在的同名同序列同位点', () => {

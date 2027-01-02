@@ -13,6 +13,9 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import CircularProgress from '@mui/material/CircularProgress';
 import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import MuiLink from '@mui/material/Link';
@@ -29,6 +32,7 @@ import { t } from '../../i18n';
 import { gpT } from '../../i18n/gp';
 import { writeClipboard } from '../../native/clipboard';
 import { openAppSettings } from '../../native/fileTools';
+import { isOcrInstalled, openOcrDownload } from '../../native/ocr';
 import { useUiStore } from '../../store/uiStore';
 import { useAiStore } from '../../store/aiStore';
 import { createDefaultSettings } from '../../store/persist';
@@ -112,6 +116,14 @@ export function SettingsPage(): JSX.Element {
   const [trashOpen, setTrashOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiUsageOpen, setAiUsageOpen] = useState(false);
+  const [ocrOpen, setOcrOpen] = useState(false);
+  const [ocrInstalled, setOcrInstalled] = useState(false);
+
+  useEffect(() => {
+    if (ocrOpen) {
+      void isOcrInstalled().then(setOcrInstalled);
+    }
+  }, [ocrOpen]);
   const aiActive = useAiStore((state) => state.active);
   const aiModel = useAiStore((state) => {
     const provider = state.providers.find((item) => item.id === state.activeProviderId);
@@ -612,6 +624,18 @@ export function SettingsPage(): JSX.Element {
               ),
               () => setAiUsageOpen(true),
             )}
+            <Divider />
+            {linkRow(
+              T('settings.ocr', 'OCR 扩展', 'OCR extension'),
+              ocrInstalled
+                ? T('settings.ocr.installed', '已安装 · 图片先本机识别', 'Installed · images OCR’d locally')
+                : T(
+                    'settings.ocr.missing',
+                    '未安装 · 约 20 MB，纯文本模型也能看图',
+                    'Not installed · ~20 MB, lets text-only models read images',
+                  ),
+              () => setOcrOpen(true),
+            )}
           </>,
         )}
 
@@ -678,6 +702,40 @@ export function SettingsPage(): JSX.Element {
       <LanguageSheet open={dialog === 'language'} onClose={closeDialog} />
       <AiSettingsDialog open={aiOpen} onClose={() => setAiOpen(false)} />
       <AiUsageDialog open={aiUsageOpen} onClose={() => setAiUsageOpen(false)} />
+
+      {/* OCR 扩展：主包不带引擎，按需下载安装 */}
+      <Dialog open={ocrOpen} onClose={() => setOcrOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle sx={{ fontSize: 15, fontWeight: 700 }}>
+          {gpT('settings.ocr', 'OCR 扩展', 'OCR extension')}
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.6 }}>
+            {gpT(
+              'settings.ocr.body',
+              '主包不内置 OCR 引擎（省约 19 MB）。装上扩展后，纯文本模型收到图片会先在本机识别成文字再回答；扩展约 20 MB，来自 GitHub Release，离线可用、图片不出设备。',
+              'The app ships without an OCR engine (saves ~19 MB). With the extension, images are OCR’d on-device and sent as text. ~20 MB from GitHub Releases, offline, images never leave the device.',
+            )}
+          </Typography>
+          <Typography sx={{ fontSize: 12, mt: 1 }}>
+            {ocrInstalled
+              ? gpT('settings.ocr.stateOn', '状态：已安装，发图会自动识别', 'Status: installed, images are OCR’d automatically')
+              : gpT('settings.ocr.stateOff', '状态：未安装', 'Status: not installed')}
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          {!ocrInstalled && (
+            <Button onClick={openOcrDownload}>{gpT('settings.ocr.download', '下载', 'Download')}</Button>
+          )}
+          <Button
+            onClick={() => {
+              void isOcrInstalled().then(setOcrInstalled);
+            }}
+          >
+            {gpT('settings.ocr.check', '检测安装状态', 'Check status')}
+          </Button>
+          <Button onClick={() => setOcrOpen(false)}>{gpT('settings.ocr.close', '关闭', 'Close')}</Button>
+        </DialogActions>
+      </Dialog>
       <EnzymeDataManagerSheet open={enzymeMgrOpen} onClose={() => setEnzymeMgrOpen(false)} />
       <FeatureLibraryManagerSheet open={featureLibOpen} onClose={() => setFeatureLibOpen(false)} />
       <PrimerLibraryManagerSheet open={primerLibOpen} onClose={() => setPrimerLibOpen(false)} />

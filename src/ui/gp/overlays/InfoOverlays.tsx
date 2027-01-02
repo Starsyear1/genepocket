@@ -1468,8 +1468,6 @@ export function AnnotationsOverlay({
             <Box sx={{ maxHeight: '56vh', overflowY: 'auto' }}>
               {primerCandidates.map((item) => {
                 const key = `${item.entry.id}|${item.start}|${item.strand}`;
-                // 5' 端有接头尾巴时，结合区间只覆盖 3' 端真正配对的部分
-                const tail = item.entry.sequence.length - (item.end - item.start);
                 return (
                   <Box
                     key={key}
@@ -1503,13 +1501,6 @@ export function AnnotationsOverlay({
                       <Typography sx={{ fontSize: 10.5, color: p.sub }}>
                         {item.start + 1}–{item.end} · {item.strand === -1 ? '←' : '→'} ·{' '}
                         {item.entry.sequence.length} bp
-                        {tail > 0
-                          ? gpT(
-                              'gp.primerLib.tailHint',
-                              `（5′ 尾巴 ${tail} bp 未配对）`,
-                              ` (5′ tail ${tail} bp not annealed)`,
-                            )
-                          : ''}
                       </Typography>
                     </Box>
                   </Box>

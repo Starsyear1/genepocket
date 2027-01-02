@@ -21,7 +21,6 @@ import {
   listPlugins,
   parsePluginPackage,
   removePlugin,
-  samplePluginPackage,
   setPluginEnabled,
   syncPluginsFromDisk,
   type InstalledPlugin,
@@ -29,7 +28,6 @@ import {
 } from '../../core/ai/plugins';
 import { tokensFor } from '../../theme/tokens';
 import { useThemeMode } from '../../theme/ThemeProvider';
-import { isOcrInstalled, openOcrDownload } from '../../native/ocr';
 
 interface Props {
   open: boolean;
@@ -55,7 +53,6 @@ export function AiPluginSheet(props: Props): JSX.Element {
   const [pending, setPending] = useState<{ manifest: PluginManifest; code: string; assets: Array<{ name: string; text: string }> } | null>(null);
   const [error, setError] = useState('');
   const [scanning, setScanning] = useState(false);
-  const [ocrInstalled, setOcrInstalled] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const refresh = (): void => setPlugins(listPlugins());
@@ -77,7 +74,6 @@ export function AiPluginSheet(props: Props): JSX.Element {
   useEffect(() => {
     if (props.open) {
       void rescan();
-      void isOcrInstalled().then(setOcrInstalled);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.open]);
@@ -109,21 +105,7 @@ export function AiPluginSheet(props: Props): JSX.Element {
     refresh();
   };
 
-  /** 内置示例：一键把「引物批量评估」写到插件目录，用来验证整条链路 */
-  const installSample = async (): Promise<void> => {
-    setError('');
-    const parsed = parsePluginPackage(samplePluginPackage());
-    if ('error' in parsed) {
-      setError(parsed.error);
-      return;
-    }
-    const result = await installPluginPackage(parsed);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    refresh();
-  };
+  /** 导入的 .gpz / .zip 会解到 Download/GenePocket/Plugin/<插件id>/ */
 
   return (
     <Dialog open={props.open} onClose={props.onClose} fullWidth maxWidth="sm">
@@ -141,15 +123,12 @@ export function AiPluginSheet(props: Props): JSX.Element {
 
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           <Button variant="outlined" size="small" onClick={() => inputRef.current?.click()}>
-            {T('ai.plugin.import', '导入插件包（.gpz）', 'Import .gpz package')}
+            {T('ai.plugin.import', '导入文件', 'Import file')}
           </Button>
           <Button variant="text" size="small" disabled={scanning} onClick={() => void rescan()}>
             {scanning
               ? T('ai.plugin.scanning', '扫描中…', 'Scanning…')
               : T('ai.plugin.rescan', '重新扫描目录', 'Rescan folder')}
-          </Button>
-          <Button variant="text" size="small" onClick={() => void installSample()}>
-            {T('ai.plugin.sample', '安装示例插件', 'Install sample')}
           </Button>
         </Box>
         <input
@@ -167,54 +146,7 @@ export function AiPluginSheet(props: Props): JSX.Element {
           <Typography sx={{ fontSize: 12, color: 'error.main', mt: 1 }}>{error}</Typography>
         )}
 
-        {/* OCR 扩展：主包不带 ML Kit，按需安装这个独立 APK */}
-        <Box sx={{ mt: 1.5, p: 1.25, border: `1px solid ${tokens.border}`, borderRadius: '10px' }}>
-          <Typography sx={{ fontSize: 12.5, fontWeight: 700 }}>
-            {T('ai.ocr.title', 'OCR 扩展（可选）', 'OCR extension (optional)')}
-            <Box
-              component="span"
-              sx={{ ml: 0.75, fontSize: 10.5, color: ocrInstalled ? 'success.main' : tokens.text.secondary }}
-            >
-              {ocrInstalled
-                ? T('ai.ocr.installed', '已安装', 'Installed')
-                : T('ai.ocr.missing', '未安装', 'Not installed')}
-            </Box>
-          </Typography>
-          <Typography sx={{ fontSize: 10.5, color: tokens.text.secondary, lineHeight: 1.5, mt: 0.25 }}>
-            {T(
-              'ai.ocr.hint',
-              '主包不内置 OCR 引擎（省约 19 MB）。装上扩展后，纯文本模型收到图片会先在本机识别成文字再回答；扩展来自 GitHub Release，约 20 MB，离线可用、图片不出设备。',
-              'The app ships without an OCR engine (saves ~19 MB). With the extension installed, images are OCR’d on-device and sent as text. The extension comes from GitHub Releases (~20 MB), works offline and never uploads images.',
-            )}
-          </Typography>
-          <Box sx={{ display: 'flex', gap: 1, mt: 0.75, flexWrap: 'wrap' }}>
-            {!ocrInstalled && (
-              <Button variant="outlined" size="small" onClick={openOcrDownload}>
-                {T('ai.ocr.download', '下载 OCR 扩展', 'Download OCR extension')}
-              </Button>
-            )}
-            <Button
-              variant="text"
-              size="small"
-              onClick={() => {
-                void isOcrInstalled().then((value) => {
-                  setOcrInstalled(value);
-                  if (!value) {
-                    setError(
-                      T(
-                        'ai.ocr.notDetected',
-                        '还没有检测到 OCR 扩展：下载 APK 后点一下安装，回来再点「检测」。',
-                        'OCR extension not detected yet: install the downloaded APK, then check again.',
-                      ),
-                    );
-                  }
-                });
-              }}
-            >
-              {T('ai.ocr.check', '检测安装状态', 'Check status')}
-            </Button>
-          </Box>
-        </Box>
+        {/* OCR 扩展已移到 设置 → AI 助手 */}
 
         <Box sx={{ mt: 1.5 }}>
           {plugins.length === 0 ? (

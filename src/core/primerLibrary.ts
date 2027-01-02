@@ -219,6 +219,11 @@ export function matchPrimerLibrary(
   const out: PrimerLibraryMatch[] = [];
   for (const entry of entries) {
     for (const binding of findPrimerBindings(template, entry.sequence, topology)) {
+      // 自动注释只收整条引物完全配对的位点：带 5′ 接头尾巴、只退火一部分的
+      // （例如 34 bp 只有 18 bp 配对）不进候选，避免把测序/组装接头当引物注释。
+      if (binding.end - binding.start !== entry.sequence.length) {
+        continue;
+      }
       if (alreadyBound(existing, entry.sequence, binding.start, binding.end, binding.strand)) {
         continue;
       }
