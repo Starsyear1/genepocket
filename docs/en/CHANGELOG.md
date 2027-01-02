@@ -23,7 +23,7 @@
 
 ### Attachments
 
-- **Any file format can be attached**: a local file is converted to text by an extension-based parser before it reaches the model — `.docx` (unzip, paragraphs and tables), `.xlsx/.xlsm/.xls/.ods` (sheet by sheet), `.pptx` (text per slide), `.pdf` (text layer, page by page), `.zip` (text files inside are expanded), all kinds of plain text; legacy `.doc/.ppt` salvages readable strings, unknown formats are tried as text first, and nothing readable produces an explicit note instead of mojibake. Everything runs on device with the existing dependencies (fflate / SheetJS / pdfjs); nothing is uploaded. The main package grows from about 9.6 MB to about 10.6 MB.
+- **Any file format can be attached**: a local file is converted to text by an extension-based parser before it reaches the model — `.docx` (unzip, paragraphs and tables), `.xlsx/.xlsm/.xls/.ods` (sheet by sheet), `.pptx` (text per slide), `.pdf` (text layer, page by page), `.zip` (text files inside are expanded), all kinds of plain text; legacy `.doc/.ppt` salvages readable strings, unknown formats are tried as text first, and nothing readable produces an explicit note instead of mojibake. Everything reuses dependencies the package already shipped (fflate / SheetJS / pdfjs, previously used for PDF manuals and Excel import), runs on device and is never uploaded, so the APK size barely changes (about 10.1 MB, roughly 13 KB more than before).
 - Context guards: at most 24,000 characters, 30 PDF pages, 300 rows × 30 columns per sheet and 20 expanded text files per archive; the rest is truncated and flagged.
 
 ### Plugins

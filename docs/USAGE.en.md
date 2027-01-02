@@ -508,7 +508,7 @@ The "+" menu has just two entries; everything else is fetched by tools.
 | Attachment | Content | Notes |
 |---|---|---|
 | Image | Picked through the system picker, compressed and sent inline | Longest side 1568 px, JPEG quality 0.82; keep each image ≤ 5 MB |
-| Local file (any format) | Converted to text by an extension-based parser (see 7.5.3), then added to this question | Up to 24,000 characters |
+| Local file | Converted to text by an extension-based parser (see 7.5.3), then added to this question | Up to 24,000 characters |
 
 - The current sequence, primer library, universal primers and common enzymes are no longer attached wholesale; when needed the model reads them with tools (see 7.5.1).
 - Images travel only with that request and are never written to disk; the conversation keeps just the file-name label.
@@ -553,7 +553,7 @@ So: to give the AI some reference material, upload it in any format; to have ann
 
 ### 7.5.3 Format by Format: What the AI Receives
 
-"+" → "Local file (any format)" accepts anything; the app picks a parser by extension, converts the file to text and gives that to the model.
+"+" → "Local file" accepts anything; the app picks a parser by extension, converts the file to text and gives that to the model.
 
 | Format | What the app does | What the AI receives |
 |---|---|---|

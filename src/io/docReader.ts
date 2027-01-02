@@ -9,6 +9,8 @@
 
 import { strFromU8, unzipSync } from 'fflate';
 
+import { extractPdfPages } from '../native/pdfText';
+
 /** 单次转换输出的字符上限 */
 const MAX_CHARS = 24000;
 /** 表格最多保留的行 / 列 */
@@ -170,34 +172,23 @@ async function readSpreadsheet(name: string, bytes: Uint8Array): Promise<DocRead
 
 /** PDF：取文字层；取不到的页提示可能是扫描件 */
 async function readPdf(bytes: Uint8Array): Promise<DocReadResult> {
-  const pdfjs = await import('pdfjs-dist');
-  const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false });
-  const doc = await task.promise;
+  // 与内切酶说明书共用 pdfjs legacy 构建 + 同一个 worker（避免重复打包两份）
+  const { total, pages } = await extractPdfPages(bytes, MAX_PDF_PAGES);
   const out: string[] = [];
   const emptyPages: number[] = [];
-  const total = Math.min(doc.numPages, MAX_PDF_PAGES);
-  for (let pageNo = 1; pageNo <= total; pageNo += 1) {
-    const page = await doc.getPage(pageNo);
-    const content = await page.getTextContent();
-    const text = content.items
-      .map((item) => ('str' in item ? item.str : ''))
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
+  pages.forEach((text, index) => {
     if (text === '') {
-      emptyPages.push(pageNo);
+      emptyPages.push(index + 1);
     }
-    out.push(`[第 ${pageNo} 页]\n${text}`);
-  }
+    out.push(`[第 ${index + 1} 页]\n${text}`);
+  });
   const joined = clip(out.join('\n\n'), 'PDF ');
   const notes: string[] = [];
   if (joined.note !== undefined) {
     notes.push(joined.note);
   }
-  if (doc.numPages > MAX_PDF_PAGES) {
-    notes.push(`共 ${doc.numPages} 页，只读前 ${MAX_PDF_PAGES} 页。`);
+  if (total > MAX_PDF_PAGES) {
+    notes.push(`共 ${total} 页，只读前 ${MAX_PDF_PAGES} 页。`);
   }
   if (emptyPages.length > 0) {
     notes.push(

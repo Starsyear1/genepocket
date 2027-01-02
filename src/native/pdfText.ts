@@ -25,7 +25,20 @@ interface PdfJsModule {
   getDocument(options: Record<string, unknown>): { promise: Promise<PdfDocument> };
 }
 
-export async function extractPdfText(bytes: Uint8Array): Promise<string> {
+export interface PdfPagesResult {
+  /** 文档总页数（不受 maxPages 限制） */
+  total: number;
+  /** 逐页文本，长度不超过 maxPages，索引 0 对应第 1 页 */
+  pages: string[];
+}
+
+/**
+ * 逐页提取 PDF 文字层。
+ *
+ * 与 `extractPdfText` 共用同一份 pdfjs（legacy）与 worker，避免重复打包；
+ * 空页保留空串，调用方可以据此提示「可能是扫描件」。
+ */
+export async function extractPdfPages(bytes: Uint8Array, maxPages = 12): Promise<PdfPagesResult> {
   const pdfjs = (await import('pdfjs-dist/legacy/build/pdf.mjs')) as unknown as PdfJsModule;
   if (pdfjs.GlobalWorkerOptions.workerSrc.length === 0) {
     const worker = (await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')) as {
@@ -42,21 +55,25 @@ export async function extractPdfText(bytes: Uint8Array): Promise<string> {
     disableFontFace: true,
   });
   const doc = await task.promise;
-  const pages = Math.min(doc.numPages, 12);
-  const parts: string[] = [];
-  for (let index = 1; index <= pages; index += 1) {
+  const count = Math.min(doc.numPages, Math.max(1, maxPages));
+  const pages: string[] = [];
+  for (let index = 1; index <= count; index += 1) {
     const page = await doc.getPage(index);
     const content = await page.getTextContent();
-    const text = content.items
-      .map((item) => (typeof item.str === 'string' ? item.str : ''))
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (text.length > 0) {
-      parts.push(text);
-    }
+    pages.push(
+      content.items
+        .map((item) => (typeof item.str === 'string' ? item.str : ''))
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
   }
-  return parts.join('\n');
+  return { total: doc.numPages, pages };
+}
+
+export async function extractPdfText(bytes: Uint8Array): Promise<string> {
+  const { pages } = await extractPdfPages(bytes, 12);
+  return pages.filter((text) => text.length > 0).join('\n');
 }
 
 export default extractPdfText;

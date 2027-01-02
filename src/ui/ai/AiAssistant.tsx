@@ -1141,7 +1141,7 @@ export function AiAssistant(): JSX.Element | null {
             startIcon={<ImageIcon fontSize="small" />}
             sx={{ justifyContent: 'flex-start', fontSize: 13, py: 1 }}
           >
-            {T('ai.attach.image', '电泳图 / 图片', 'Gel image / photo')}
+            {T('ai.attach.image', '图片', 'Image')}
           </Button>
           <Button
             fullWidth
@@ -1149,7 +1149,7 @@ export function AiAssistant(): JSX.Element | null {
             startIcon={<InsertDriveFileIcon fontSize="small" />}
             sx={{ justifyContent: 'flex-start', fontSize: 13, py: 1 }}
           >
-            {T('ai.attach.file', '本地文件（任意格式）', 'Local file (any format)')}
+            {T('ai.attach.file', '本地文件', 'Local file')}
           </Button>
         </Box>
       </Dialog>
